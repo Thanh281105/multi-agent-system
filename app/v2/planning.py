@@ -1891,6 +1891,17 @@ _ANOTHER_BOOK_ONLY_PATTERN = re.compile(
 )
 
 
+# Questions about books already shown ("trong mấy cuốn đó", "2 cuốn đầu",
+# "cuốn thứ hai", "có cuốn nào ...") name no new topic; the remembered one stays.
+_SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
+    r"\btrong\s+(?:mấy|số|các|những)(?:\s+(?:cuốn|quyển))?\s+(?:đó|này|kia|trên)\b"
+    r"|\b(?:\d+|hai|ba|bốn|năm)\s+(?:cuốn|quyển)\s+(?:đầu|cuối)\b"
+    r"|\b(?:cuốn|quyển)\s+(?:đầu|cuối|thứ\s+\w+)\b"
+    r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b",
+    re.IGNORECASE,
+)
+
+
 def _excluded_product_ids(message: str, context: PlanningContext) -> tuple[int, ...]:
     excluded = context.model_context.excluded_product_ids
     if not excluded or _ANOTHER_BOOK_PATTERN.search(message) is None:
@@ -2371,6 +2382,8 @@ def _extract_catalog_query(message: str) -> str | None:
 
     # "cuốn khác đi" asks for more of the remembered topic, not a new title.
     if _ANOTHER_BOOK_ONLY_PATTERN.fullmatch(message.strip()) is not None:
+        return None
+    if _SHOWN_BOOKS_REFERENCE_PATTERN.search(message) is not None:
         return None
 
     # A deictic question names no new title, including when a later sentence

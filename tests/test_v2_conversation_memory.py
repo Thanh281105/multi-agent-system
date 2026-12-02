@@ -88,6 +88,38 @@ def test_another_book_request_is_not_a_catalog_query(message: str) -> None:
     assert "catalog_query" not in keys
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "so sánh 2 cuốn đầu",
+        "Trong mấy cuốn đó cuốn nào rẻ nhất?",
+        "Trong số đó cuốn nào được nhiều người đánh giá nhất?",
+        "Thôi trong mấy cuốn đó lấy cho mình cuốn dày nhất.",
+        "cuốn thứ hai giá bao nhiêu",
+        "Có cuốn nào dày từ 250 trang trở lên không?",
+    ],
+)
+def test_follow_up_about_shown_books_is_not_a_new_topic(message: str) -> None:
+    """A question about earlier results must not overwrite the remembered topic."""
+
+    from app.v2.planning import context_constraints_from_message
+
+    keys = {item.key for item in context_constraints_from_message(message)}
+    assert "catalog_query" not in keys
+
+
+def test_named_title_follow_up_still_sets_a_query() -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    values = {
+        c.key: c.value
+        for c in context_constraints_from_message(
+            "Gợi ý sách kinh tế dưới 200.000 đồng"
+        )
+    }
+    assert values.get("catalog_query") == "kinh tế"
+
+
 @pytest.mark.asyncio
 async def test_exclusion_only_added_for_another_book_requests() -> None:
     planned = await planner.plan(
