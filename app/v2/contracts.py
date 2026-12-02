@@ -642,6 +642,21 @@ class UsageSummary(V2Contract):
         return self
 
 
+class Topology(StrEnum):
+    SINGLE = "single"
+    MULTI = "multi"
+
+
+class RoutingDecision(V2Contract):
+    """Which execution path a turn took, and why (spec §5.1)."""
+
+    topology: Topology
+    rule_id: str = Field(min_length=1, max_length=64)
+    reason_vi: str = Field(min_length=1, max_length=120)
+    router_version: str = Field(min_length=1, max_length=64)
+    features: dict[str, int | str | bool] = Field(default_factory=dict)
+
+
 class MemorySnapshot(V2Contract):
     """What the assistant currently remembers for this conversation."""
 
@@ -667,6 +682,7 @@ class TurnResult(V2Contract):
     )
     warnings: tuple[str, ...] = ()
     memory: MemorySnapshot | None = None
+    routing: RoutingDecision | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> TurnResult:

@@ -11,13 +11,10 @@ input always gives the same decision. Changing a rule means changing
 from __future__ import annotations
 
 import hashlib
-from enum import StrEnum
 from pathlib import Path
 from typing import Literal, Protocol
 
-from pydantic import Field
-
-from app.v2.contracts import V2Contract
+from app.v2.contracts import RoutingDecision, Topology
 from app.v2.conversation_state import CONSTRAINT_CONFLICT, ConversationState
 from app.v2.planning import PlannedTurn
 from app.v2.registry import ServiceId
@@ -30,17 +27,15 @@ EXPERT_SERVICES: frozenset[str] = frozenset(
 _NO_EXECUTION_INTENT_PREFIXES = ("conversation.", "general.unsupported")
 
 
-class Topology(StrEnum):
-    SINGLE = "single"
-    MULTI = "multi"
-
-
-class RoutingDecision(V2Contract):
-    topology: Topology
-    rule_id: str = Field(min_length=1, max_length=64)
-    reason_vi: str = Field(min_length=1, max_length=120)
-    router_version: str = Field(min_length=1, max_length=64)
-    features: dict[str, int | str | bool] = Field(default_factory=dict)
+__all__ = [
+    "FixedRouter",
+    "RoutingDecision",
+    "RuleRouterV1",
+    "Topology",
+    "TurnRouter",
+    "build_router",
+    "router_source_sha256",
+]
 
 
 class TurnRouter(Protocol):

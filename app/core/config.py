@@ -207,6 +207,10 @@ class Settings(BaseSettings):
         ge=60,
         validation_alias="V2_CONVERSATION_STATE_TTL_SECONDS",
     )
+    v2_routing_mode: Literal["hybrid", "single", "multi"] = Field(
+        default="hybrid",
+        validation_alias="V2_ROUTING_MODE",
+    )
     v2_catalog_version_id: str | None = Field(
         default=None,
         pattern=r"^[a-z][a-z0-9_-]{2,127}$",

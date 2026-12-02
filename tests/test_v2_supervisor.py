@@ -278,8 +278,9 @@ class _FakeOperationExecutor:
         access: object,
         operations: tuple[RuntimeOperation, ...],
         plan_revision: int,
+        expert_reasoning: bool = True,
     ) -> OperationBatch:
-        del turn_id, lease_owner, access, plan_revision
+        del turn_id, lease_owner, access, plan_revision, expert_reasoning
         self.calls.append(tuple(operation.capability for operation in operations))
         results = tuple(self._result(operation) for operation in operations)
         return OperationBatch(

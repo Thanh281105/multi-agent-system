@@ -408,6 +408,7 @@ class DurableOperationExecutor:
         access: ResourceAuthorization,
         operations: tuple[RuntimeOperation, ...],
         plan_revision: int,
+        expert_reasoning: bool = True,
     ) -> OperationBatch:
         if not 0 <= plan_revision <= 1:
             raise ValueError("plan revision must be zero or one")
@@ -531,7 +532,8 @@ class DurableOperationExecutor:
                     )
                 result = self._validate_result(operation, result)
                 if (
-                    self.expert_reasoner is not None
+                    expert_reasoning
+                    and self.expert_reasoner is not None
                     and result.status != TaskStatus.FAILED
                 ):
                     deterministic_result = result

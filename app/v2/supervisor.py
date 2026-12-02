@@ -47,6 +47,8 @@ from app.v2.contracts import (
     PlanRevision,
     PlanStep,
     PlanTrace,
+    RoutingDecision,
+    Topology,
     TurnResult,
 )
 from app.v2.conversation_state import (
@@ -77,6 +79,7 @@ from app.v2.registry import (
     MerchantReadInput,
     MerchantReadResult,
 )
+from app.v2.routing import FixedRouter, TurnRouter
 from app.v2.runtime_contracts import (
     EvidenceAssessment,
     EvidenceExcerpt,
@@ -134,6 +137,7 @@ class V2ReadSupervisor:
         action_service: V2ActionService | None = None,
         continuation_enabled: bool = True,
         state_store_factory: Callable[[Session], ConversationStateStore] | None = None,
+        router: TurnRouter | None = None,
     ) -> None:
         if type(continuation_enabled) is not bool:
             raise TypeError("continuation_enabled must be a bool")
@@ -145,6 +149,8 @@ class V2ReadSupervisor:
         self.action_service = action_service
         self.continuation_enabled = continuation_enabled
         self.state_store_factory = state_store_factory
+        # Without a router every turn keeps the legacy multi-agent behaviour.
+        self.router: TurnRouter = router or FixedRouter(Topology.MULTI)
 
     def read_turn_proposal(
         self,
@@ -200,14 +206,20 @@ class V2ReadSupervisor:
     ) -> TurnComputation:
         planned = await self.planner.plan(message, context)
         if self.state_store_factory is None:
-            return await self._run_planned(
+            decision = self.router.route(planned, None, turn_id=turn_id)
+            computation = await self._run_planned(
                 planned,
+                decision,
                 conversation_id=conversation_id,
                 turn_id=turn_id,
                 lease_owner=lease_owner,
                 message=message,
                 context=context,
                 deadline_monotonic=deadline_monotonic,
+            )
+            return replace(
+                computation,
+                result=computation.result.model_copy(update={"routing": decision}),
             )
         current = {
             item.key: item.value for item in context_constraints_from_message(message)
@@ -229,8 +241,10 @@ class V2ReadSupervisor:
         memory = await asyncio.to_thread(
             self._update_memory, conversation_id, context, merge_turn
         )
+        decision = self.router.route(planned, memory, turn_id=turn_id)
         computation = await self._run_planned(
             planned,
+            decision,
             conversation_id=conversation_id,
             turn_id=turn_id,
             lease_owner=lease_owner,
@@ -258,7 +272,9 @@ class V2ReadSupervisor:
         )
         return replace(
             computation,
-            result=computation.result.model_copy(update={"memory": snapshot}),
+            result=computation.result.model_copy(
+                update={"memory": snapshot, "routing": decision}
+            ),
         )
 
     def _update_memory(
@@ -294,6 +310,7 @@ class V2ReadSupervisor:
     async def _run_planned(
         self,
         planned: PlannedTurn,
+        decision: RoutingDecision,
         *,
         conversation_id: str,
         turn_id: str,
@@ -302,6 +319,7 @@ class V2ReadSupervisor:
         context: PlanningContext,
         deadline_monotonic: float,
     ) -> TurnComputation:
+        multi_agent = decision.topology is Topology.MULTI
         fallback_reasons = (
             (planned.fallback_reason,) if planned.fallback_reason is not None else ()
         )
@@ -360,6 +378,7 @@ class V2ReadSupervisor:
         if planned.proposal is not None:
             if planned.initial_operations:
                 return await self._read_and_create_proposal(
+                    expert_reasoning=multi_agent,
                     conversation_id=conversation_id,
                     turn_id=turn_id,
                     lease_owner=lease_owner,
@@ -384,6 +403,7 @@ class V2ReadSupervisor:
             access=context.access,
             operations=planned.initial_operations,
             plan_revision=0,
+            expert_reasoning=multi_agent,
         )
         all_operations = planned.initial_operations
         initial_candidates = _candidate_product_ids(initial.results)
@@ -400,6 +420,7 @@ class V2ReadSupervisor:
                 access=context.access,
                 operations=bound_initial_operations,
                 plan_revision=0,
+                expert_reasoning=multi_agent,
             )
             all_operations = (*all_operations, *bound_initial_operations)
             initial = OperationBatch(
@@ -446,7 +467,7 @@ class V2ReadSupervisor:
                 context,
                 all_operations,
             )
-            if self.continuation_enabled
+            if self.continuation_enabled and multi_agent
             else ()
         )
         continuation: OperationBatch | None = None
@@ -457,6 +478,7 @@ class V2ReadSupervisor:
                 access=context.access,
                 operations=continuation_operations,
                 plan_revision=1,
+                expert_reasoning=multi_agent,
             )
             all_operations = (*all_operations, *continuation_operations)
             all_results = (*all_results, *continuation.results)
@@ -628,6 +650,7 @@ class V2ReadSupervisor:
     async def _read_and_create_proposal(
         self,
         *,
+        expert_reasoning: bool = True,
         conversation_id: str,
         turn_id: str,
         lease_owner: str,
@@ -642,6 +665,7 @@ class V2ReadSupervisor:
             access=context.access,
             operations=planned.initial_operations,
             plan_revision=0,
+            expert_reasoning=expert_reasoning,
         )
         trace = _plan_trace(planned, planned.initial_operations, batch, None)
         records = _execution_records(batch.results, set(batch.reused_step_ids))

@@ -51,6 +51,7 @@ from app.v2.execution import (
 )
 from app.v2.history import V2HistoryService
 from app.v2.planning import BoundedV2Planner, PlanningContext, RuntimeDataVersions
+from app.v2.routing import build_router
 from app.v2.supervisor import (
     GroundedAnswerProducer as SupervisorAnswerProducer,
 )
@@ -470,6 +471,7 @@ class V2RuntimeFactory:
             knowledge_resolver=read_tools.reopen_knowledge,
             action_service=action_service,
             state_store_factory=state_store_factory,
+            router=build_router(self._config.v2_routing_mode),
         )
         pricing_loader = (
             self._pricing_manifest_loader or _default_pricing_manifest_loader
