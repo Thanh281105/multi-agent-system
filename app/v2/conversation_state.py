@@ -339,15 +339,21 @@ class ConversationStateStore:
         }
         try:
             if expected_revision == 0:
+                # An expired row keeps counting up, so a writer that loaded it
+                # before expiry can never match the replacement's revision.
                 replaced = self._session.execute(
                     update(V2ConversationState)
                     .where(
                         V2ConversationState.conversation_id == conversation_id,
                         V2ConversationState.expires_at <= now,
                     )
-                    .values(revision=1, **values)
-                )
-                if _rowcount(replaced) == 0:
+                    .values(revision=V2ConversationState.revision + 1, **values)
+                    .returning(V2ConversationState.revision)
+                ).scalar_one_or_none()
+                if replaced is not None:
+                    self._session.commit()
+                    return int(replaced)
+                else:
                     try:
                         with self._session.begin_nested():
                             self._session.add(

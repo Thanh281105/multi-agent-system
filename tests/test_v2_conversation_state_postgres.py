@@ -156,7 +156,7 @@ def test_expired_state_reads_as_empty_and_purge_removes(
             store.compare_and_set(
                 auth, "conv_state_ttl", expected_revision=0, state=_state(5)
             )
-            == 1
+            == 2
         )
         clock["now"] = NOW + timedelta(seconds=200)
         assert store.purge_expired() >= 1
@@ -166,6 +166,35 @@ def test_expired_state_reads_as_empty_and_purge_removes(
             .where(V2ConversationState.conversation_id == "conv_state_ttl")
         )
         assert count == 0
+
+
+def test_writer_that_loaded_before_expiry_cannot_overwrite_replacement(
+    postgres_sessions: sessionmaker[Session],
+) -> None:
+    clock = {"now": NOW}
+    with postgres_sessions() as session:
+        _conversation(session, "conv_state_aba")
+        store = ConversationStateStore(
+            session, ttl_seconds=60, now=lambda: clock["now"]
+        )
+        auth = _auth()
+        store.compare_and_set(
+            auth, "conv_state_aba", expected_revision=0, state=_state(1)
+        )
+        stale = store.load(auth, "conv_state_aba")
+        assert stale.revision == 1
+        clock["now"] = NOW + timedelta(seconds=61)
+        store.compare_and_set(
+            auth, "conv_state_aba", expected_revision=0, state=_state(5)
+        )
+        with pytest.raises(StateRevisionConflictError):
+            store.compare_and_set(
+                auth,
+                "conv_state_aba",
+                expected_revision=stale.revision,
+                state=_state(9),
+            )
+        assert store.load(auth, "conv_state_aba").state == _state(5)
 
 
 def test_state_is_owner_scoped_and_cascades_on_conversation_delete(
