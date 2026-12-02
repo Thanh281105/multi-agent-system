@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -2014,7 +2014,7 @@ def _expert_model_input(
         "fact_catalog": [],
         "evidence_catalog": [],
     }
-    if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+    if _expert_model_payload_bound(payload, (), ()) > _EXPERT_MODEL_INPUT_BOUND:
         payload.pop("operation_parameters")
     fact_catalog = payload["fact_catalog"]
     evidence_catalog = payload["evidence_catalog"]
@@ -2042,7 +2042,14 @@ def _expert_model_input(
             ],
         }
         fact_catalog.append(item)
-        if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+        if (
+            _expert_model_payload_bound(
+                payload,
+                (*included_fact_ids, representative.fact_id),
+                included_evidence_ids,
+            )
+            > _EXPERT_MODEL_INPUT_BOUND
+        ):
             fact_catalog.pop()
             continue
         included_fact_ids.add(representative.fact_id)
@@ -2063,7 +2070,14 @@ def _expert_model_input(
             # complete checked span.  A prefix keeps this model input bounded.
             reference_item["checked_text_prefix"] = excerpt.exact_text[:600]
         evidence_catalog.append(reference_item)
-        if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+        if (
+            _expert_model_payload_bound(
+                payload,
+                included_fact_ids,
+                (*included_evidence_ids, reference.evidence_id),
+            )
+            > _EXPERT_MODEL_INPUT_BOUND
+        ):
             evidence_catalog.pop()
             continue
         included_evidence_ids.add(reference.evidence_id)
@@ -2081,7 +2095,12 @@ def _expert_model_input(
     )
 
 
-def _expert_model_payload_bound(payload: object) -> int:
+def _expert_model_payload_bound(
+    payload: object,
+    fact_ids: Iterable[str],
+    evidence_ids: Iterable[str],
+) -> int:
+    # The dispatched schema enumerates every allowed ID, so measure that one.
     return structured_generation_payload_token_bound(
         instructions=_EXPERT_MODEL_INSTRUCTIONS,
         input_text=json.dumps(
@@ -2091,7 +2110,9 @@ def _expert_model_payload_bound(payload: object) -> int:
             sort_keys=True,
             separators=(",", ":"),
         ),
-        schema=ExpertEvidenceSelection,
+        schema=_bounded_expert_selection_schema(
+            frozenset(fact_ids), frozenset(evidence_ids)
+        ),
     )
 
 

@@ -2457,3 +2457,49 @@ def _operation_product_ids(operation: RuntimeOperation) -> tuple[int, ...]:
 
 def _unused_session_factory() -> Any:
     raise AssertionError("off-mode supervisor must not query a provider budget scope")
+
+
+def test_expert_payload_preflight_accounts_for_bound_id_enums() -> None:
+    """The real request lists every allowed ID in its schema; it must still fit."""
+
+    from app.shared.model_runtime import structured_generation_payload_token_bound
+    from app.v2.execution import (
+        _EXPERT_MODEL_INPUT_BOUND,
+        _EXPERT_MODEL_INSTRUCTIONS,
+        _bounded_expert_selection_schema,
+    )
+
+    operation = (
+        __import__("asyncio")
+        .run(
+            BoundedV2Planner(runtime_mode="off").plan(
+                "Tìm sách Sapiens", _context(resolved_product_ids=(1,))
+            )
+        )
+        .initial_operations[0]
+    )
+    base = _product_result(operation, (1,))
+    reference = base.evidence.references[0]
+    references = tuple(
+        reference.model_copy(
+            update={
+                "evidence_id": f"evidence_{index:04d}_{'x' * 40}",
+                "span_id": f"span_{index:04d}_{'y' * 40}",
+            }
+        )
+        for index in range(600)
+    )
+    deterministic = base.model_copy(
+        update={"evidence": base.evidence.model_copy(update={"references": references})}
+    )
+    input_text, fact_ids, evidence_ids = _expert_model_input(deterministic)
+
+    assert fact_ids
+    assert (
+        structured_generation_payload_token_bound(
+            instructions=_EXPERT_MODEL_INSTRUCTIONS,
+            input_text=input_text,
+            schema=_bounded_expert_selection_schema(fact_ids, evidence_ids),
+        )
+        <= _EXPERT_MODEL_INPUT_BOUND
+    )
