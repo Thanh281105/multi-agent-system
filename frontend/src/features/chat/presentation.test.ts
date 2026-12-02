@@ -75,13 +75,13 @@ describe("routing and memory presentation", () => {
   it("splits hard constraints and soft preferences into labelled items", () => {
     expect(projectMemory({
       hardConstraints: { max_price_vnd: 200000, catalog_query: "kinh tế" },
-      softPreferences: { "bìa cứng": 2 },
+      softPreferences: { target_price_vnd: 150000 },
       pendingClarification: null,
     })).toEqual({
       items: [
         { label: "Giá tối đa", value: "200.000 ₫", kind: "Bắt buộc" },
         { label: "Chủ đề", value: "kinh tế", kind: "Bắt buộc" },
-        { label: "Mong muốn", value: "bìa cứng", kind: "Mong muốn" },
+        { label: "Giá mong muốn", value: "khoảng 150.000 ₫", kind: "Mong muốn" },
       ],
     })
     expect(projectMemory(null)).toEqual({ items: [] })

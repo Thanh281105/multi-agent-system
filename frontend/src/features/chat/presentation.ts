@@ -429,18 +429,13 @@ export function projectMemory(
   memory: MemorySnapshot | null | undefined,
 ): MemoryView {
   if (!memory) return { items: [] }
-  const hard = Object.entries(memory.hardConstraints).map(([key, value]) => {
+  const item = (key: string, value: number | string, kind: "Bắt buộc" | "Mong muốn") => {
     const text = formatConstraint(key, value)
     const split = text.indexOf(": ")
-    return {
-      label: text.slice(0, split),
-      value: text.slice(split + 2),
-      kind: "Bắt buộc" as const,
-    }
-  })
-  const soft = Object.entries(memory.softPreferences)
-    .sort(([, left], [, right]) => right - left)
-    .map(([tag]) => ({ label: "Mong muốn", value: tag, kind: "Mong muốn" as const }))
+    return { label: text.slice(0, split), value: text.slice(split + 2), kind }
+  }
+  const hard = Object.entries(memory.hardConstraints).map(([key, value]) => item(key, value, "Bắt buộc"))
+  const soft = Object.entries(memory.softPreferences).map(([key, value]) => item(key, value, "Mong muốn"))
   return { items: [...hard, ...soft] }
 }
 

@@ -196,7 +196,7 @@ describe("DurableWorkspace", () => {
         },
         memory: {
           hardConstraints: { max_price_vnd: 200000 },
-          softPreferences: { "bìa cứng": 1 },
+          softPreferences: { target_price_vnd: 150000 },
           pendingClarification: null,
         },
       },
@@ -245,8 +245,8 @@ describe("DurableWorkspace", () => {
     expect(screen.getByText("1.240 token · 6,8 giây")).toBeInTheDocument()
     const conditions = screen.getByRole("region", { name: "Điều kiện đang áp dụng" })
     expect(conditions).toHaveTextContent("Giá tối đa: 200.000 ₫")
-    expect(conditions).toHaveTextContent("Mong muốn: bìa cứng")
-    for (const hidden of ["rule_id", "comparison", "multi", "single", "rules-v1", "candidate_count"]) {
+    expect(conditions).toHaveTextContent("Giá mong muốn: khoảng 150.000 ₫")
+    for (const hidden of ["rule_id", "comparison", "multi", "single", "rules-v1", "candidate_count", "target_price_vnd"]) {
       expect(document.body).not.toHaveTextContent(hidden)
     }
   })
