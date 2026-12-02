@@ -26,6 +26,7 @@ from app.contracts import AuthorizationContext, TaskStatus
 from app.db.base import utc_now
 from app.models.v2 import (
     V2Conversation,
+    V2ConversationState,
     V2Preference,
     V2Proposal,
     V2StepResult,
@@ -513,6 +514,11 @@ class V2HistoryService:
                     V2Preference.principal_id == conversation.principal_id,
                     V2Preference.mode == conversation.mode,
                     V2Preference.store_id == conversation.store_id,
+                )
+            )
+            self._session.execute(
+                delete(V2ConversationState).where(
+                    V2ConversationState.conversation_id == conversation.id
                 )
             )
             conversation.deleted_at = now

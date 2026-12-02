@@ -9,13 +9,25 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from typing import Literal
 
 from pydantic import Field, field_validator
+from sqlalchemy import delete, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
-from app.v2.contracts import V2Contract
+from app.contracts import AuthorizationContext
+from app.db.base import utc_now
+from app.models.v2 import V2Conversation, V2ConversationState
+from app.v2.authorization import (
+    ResourceBinding,
+    ResourceNotFoundError,
+    authorize_resource_access,
+)
+from app.v2.contracts import ConversationMode, V2Contract
 from app.v2.history import ContextConstraint
 
 CONSTRAINT_CONFLICT = "constraint_conflict"
@@ -266,3 +278,149 @@ def state_constraints(state: ConversationState) -> tuple[ContextConstraint, ...]
         ContextConstraint(key=key, value=value)
         for key, value in sorted(state.hard_constraints.items())
     )
+
+
+class VersionedState(V2Contract):
+    revision: int = Field(ge=0)
+    state: ConversationState
+
+
+class StateRevisionConflictError(RuntimeError):
+    """Another turn committed the state first (compare-and-set lost)."""
+
+    code = "conversation_state_conflict"
+
+
+class ConversationStateStore:
+    """Owner-scoped persistence for `ConversationState` with CAS and TTL."""
+
+    def __init__(
+        self,
+        session: Session,
+        *,
+        ttl_seconds: int,
+        now: Callable[[], datetime] = utc_now,
+    ) -> None:
+        if ttl_seconds < 60:
+            raise ValueError("ttl_seconds must be at least 60")
+        self._session = session
+        self._ttl = timedelta(seconds=ttl_seconds)
+        self._now = now
+
+    def load(
+        self, authorization: AuthorizationContext, conversation_id: str
+    ) -> VersionedState:
+        self._conversation(authorization, conversation_id)
+        row = self._session.get(
+            V2ConversationState, conversation_id, populate_existing=True
+        )
+        if row is None or _aware(row.expires_at) <= self._now():
+            return VersionedState(revision=0, state=ConversationState())
+        return VersionedState(
+            revision=row.revision,
+            state=ConversationState.model_validate(row.state_json),
+        )
+
+    def compare_and_set(
+        self,
+        authorization: AuthorizationContext,
+        conversation_id: str,
+        *,
+        expected_revision: int,
+        state: ConversationState,
+    ) -> int:
+        conversation = self._conversation(authorization, conversation_id)
+        now = self._now()
+        payload = state.model_dump(mode="json")
+        values = {
+            "state_json": payload,
+            "updated_at": now,
+            "expires_at": now + self._ttl,
+        }
+        try:
+            if expected_revision == 0:
+                replaced = self._session.execute(
+                    update(V2ConversationState)
+                    .where(
+                        V2ConversationState.conversation_id == conversation_id,
+                        V2ConversationState.expires_at <= now,
+                    )
+                    .values(revision=1, **values)
+                )
+                if _rowcount(replaced) == 0:
+                    try:
+                        with self._session.begin_nested():
+                            self._session.add(
+                                V2ConversationState(
+                                    conversation_id=conversation.id,
+                                    tenant_id=conversation.tenant_id,
+                                    principal_id=conversation.principal_id,
+                                    mode=conversation.mode,
+                                    store_id=conversation.store_id,
+                                    revision=1,
+                                    **values,
+                                )
+                            )
+                    except IntegrityError as exc:
+                        raise StateRevisionConflictError from exc
+                self._session.commit()
+                return 1
+            result = self._session.execute(
+                update(V2ConversationState)
+                .where(
+                    V2ConversationState.conversation_id == conversation_id,
+                    V2ConversationState.revision == expected_revision,
+                    V2ConversationState.expires_at > now,
+                )
+                .values(revision=expected_revision + 1, **values)
+            )
+            if _rowcount(result) == 0:
+                raise StateRevisionConflictError
+            self._session.commit()
+            return expected_revision + 1
+        except Exception:
+            self._session.rollback()
+            raise
+
+    def purge_expired(self) -> int:
+        try:
+            result = self._session.execute(
+                delete(V2ConversationState).where(
+                    V2ConversationState.expires_at <= self._now()
+                )
+            )
+            self._session.commit()
+        except Exception:
+            self._session.rollback()
+            raise
+        return _rowcount(result)
+
+    def _conversation(
+        self, authorization: AuthorizationContext, conversation_id: str
+    ) -> V2Conversation:
+        conversation = self._session.scalar(
+            select(V2Conversation).where(
+                V2Conversation.id == conversation_id,
+                V2Conversation.deleted_at.is_(None),
+            )
+        )
+        if conversation is None:
+            raise ResourceNotFoundError
+        authorize_resource_access(
+            authorization,
+            ResourceBinding(
+                tenant_id=conversation.tenant_id,
+                principal_id=conversation.principal_id,
+                mode=ConversationMode(conversation.mode),
+                store_id=conversation.store_id,
+            ),
+        )
+        return conversation
+
+
+def _rowcount(result: object) -> int:
+    return int(getattr(result, "rowcount", 0) or 0)
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)

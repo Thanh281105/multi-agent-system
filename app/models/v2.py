@@ -307,6 +307,37 @@ class V2Conversation(Base):
     )
 
 
+class V2ConversationState(Base):
+    __tablename__ = "v2_conversation_state"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["conversation_id", *OWNER_COLUMNS],
+            ["v2_conversations.id", *[f"v2_conversations.{c}" for c in OWNER_COLUMNS]],
+            ondelete="CASCADE",
+            name="fk_v2_conversation_state_owner",
+        ),
+        CheckConstraint("revision >= 1", name="ck_v2_conversation_state_revision"),
+        Index("ix_v2_conversation_state_expires_at", "expires_at"),
+    )
+
+    conversation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    principal_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    store_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    state_json: Mapped[dict[str, Any]] = mapped_column(JSON_VALUE, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+        server_default=func.now(),
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
 class V2Turn(Base):
     __tablename__ = "v2_turns"
     __table_args__ = (
