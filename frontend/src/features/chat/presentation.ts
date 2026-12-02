@@ -277,6 +277,7 @@ export interface ConversationTurnView {
   completedAt: string | null
   isActive: boolean
   isStreaming: boolean
+  waitingLabel?: string | null
   error: { code: string; message: string; retryable: boolean } | null
 }
 
@@ -772,10 +773,22 @@ function projectActiveTurn(
     completedAt: null,
     isActive: true,
     isStreaming: isLiveTurnStatus(active.status),
+    waitingLabel: waitingLabel(active),
     error: error
       ? { code: error.code, message: error.message, retryable: error.retryable }
       : null,
   }
+}
+
+function waitingLabel(active: DurableActiveTurn): string {
+  const latest = active.progress.at(-1)
+  if (!latest || !latest.capability) return "Đang đọc câu hỏi của bạn…"
+  if (latest.phase === "step_finished") return "Đang soạn và kiểm tra câu trả lời…"
+  const service = latest.capability.split(".")[0]
+  if (service === "product" || service === "catalog") return "Đang tìm sách phù hợp…"
+  if (service === "review") return "Đang đọc nhận xét của người mua…"
+  if (service === "trust") return "Đang kiểm tra độ tin cậy…"
+  return "Đang tra cứu dữ liệu…"
 }
 
 function projectActiveAssistant(

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import {
   AlertCircle,
   Ban,
@@ -402,8 +402,12 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
   onRetry(): void
 }) {
   const turnId = turn.turnId ?? turn.clientTurnId
+  const itemRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (turn.isStreaming) itemRef.current?.scrollIntoView({ block: "end", behavior: "smooth" })
+  }, [turn.isStreaming])
   return (
-    <li>
+    <li ref={itemRef}>
       <article className={cn("rounded-xl border bg-card p-3 transition-colors", selected && "border-accent/50 bg-accent/5")}>
         <button type="button" className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40" onClick={() => turnId && onSelect(turnId)} disabled={!turnId}>
           <span className="font-mono text-xs text-muted-foreground">{turn.turnId ?? turn.clientTurnId}</span>
@@ -423,7 +427,7 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
             {turn.assistant.actions.length ? <div className="grid gap-2">{turn.assistant.actions.map((item) => <ActionSummary key={item.actionId} action={item} onOpen={onAction} />)}</div> : null}
           </div>
         ) : turn.isStreaming ? (
-          <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin text-accent" />Đang xử lý; tiến trình sẽ được nối lại nếu mất kết nối.</div>
+          <div className="mt-4"><Message><MessageContent><MessageHeader>Evidence Atlas</MessageHeader><Bubble variant="outline"><BubbleContent className="flex items-center gap-3" role="status" aria-live="polite"><span className="flex gap-1" aria-hidden="true"><span className="size-2 animate-bounce rounded-full bg-accent [animation-delay:-0.3s]" /><span className="size-2 animate-bounce rounded-full bg-accent [animation-delay:-0.15s]" /><span className="size-2 animate-bounce rounded-full bg-accent" /></span><span className="text-sm">{turn.waitingLabel ?? "Đang trả lời…"}</span></BubbleContent></Bubble></MessageContent></Message></div>
         ) : null}
         {turn.error ? (
           <Alert variant="destructive" className="mt-3"><AlertCircle /><AlertTitle>{turn.error.code}</AlertTitle><AlertDescription>{turn.error.message}</AlertDescription>{turn.error.retryable ? <AlertAction><Button type="button" size="sm" variant="outline" onClick={onRetry}><RotateCcw />Thử nối lại</Button></AlertAction> : null}</Alert>
