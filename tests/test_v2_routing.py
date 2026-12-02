@@ -1,0 +1,165 @@
+"""Rule-based SA/MA turn router (spec §5.1)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from app.v2.conversation_state import (
+    CONSTRAINT_CONFLICT,
+    ConversationState,
+    CorrectionEntry,
+)
+from app.v2.planning import PlannedTurn
+from app.v2.registry import ServiceId
+from app.v2.routing import (
+    FixedRouter,
+    RuleRouterV1,
+    Topology,
+    build_router,
+    router_source_sha256,
+)
+from app.v2.runtime_contracts import (
+    EvidenceObligation,
+    EvidenceObligationKind,
+    RuntimeOperation,
+)
+
+
+def planned(
+    *,
+    services: list[str] = (),  # type: ignore[assignment]
+    deferred: list[str] = (),  # type: ignore[assignment]
+    obligations: list[str] = (),  # type: ignore[assignment]
+    entity_queries: tuple[str, ...] = (),
+    clarification_code: str | None = None,
+    intent: str = "product.recommend",
+    template_id: str = "recommend",
+) -> PlannedTurn:
+    operations = tuple(
+        RuntimeOperation.model_construct(
+            step_id=f"step_{index}",
+            capability=f"{service}.read",
+            service=ServiceId(service),
+            parameters={},
+        )
+        for index, service in enumerate(services)
+    )
+    return PlannedTurn(
+        plan_id="plan_1",
+        intent=intent,
+        template_id=template_id,
+        obligations=tuple(
+            EvidenceObligation(
+                obligation_id=f"ob_{kind}",
+                kind=EvidenceObligationKind(kind),
+                description="kiểm tra",
+            )
+            for kind in obligations
+        ),
+        desired_capabilities=(),
+        initial_operations=operations,
+        deferred_capabilities=tuple(deferred),
+        candidate_limit=3,
+        query="sách",
+        clarification_code=clarification_code,
+        entity_queries=entity_queries,
+    )
+
+
+@pytest.mark.parametrize(
+    ("case", "topology", "rule_id"),
+    [
+        (
+            planned(clarification_code="catalog_constraint_invalid"),
+            "single",
+            "no_execution",
+        ),
+        (planned(intent="conversation.greeting"), "single", "no_execution"),
+        (planned(services=["product", "review"]), "multi", "multi_expert"),
+        (
+            planned(services=["product"], deferred=["trust.assess"]),
+            "multi",
+            "multi_expert",
+        ),
+        (
+            planned(services=["product"], entity_queries=("A", "B")),
+            "multi",
+            "comparison",
+        ),
+        (planned(services=["review"], obligations=["review"]), "multi", "review_trust"),
+        (planned(services=["product"]), "single", "default_single"),
+    ],
+)
+def test_rule_router_v1(case: PlannedTurn, topology: str, rule_id: str) -> None:
+    decision = RuleRouterV1().route(case, ConversationState(), turn_id="t1")
+    assert (decision.topology, decision.rule_id, decision.router_version) == (
+        topology,
+        rule_id,
+        "rules-v1",
+    )
+    assert decision.reason_vi
+    assert "single" not in decision.reason_vi and "multi" not in decision.reason_vi
+
+
+def test_correction_this_turn_routes_multi() -> None:
+    state = ConversationState(
+        hard_constraints={"max_price_vnd": 150_000},
+        corrections=(
+            CorrectionEntry(
+                key="max_price_vnd", old_value=200_000, new_value=150_000, turn_id="t1"
+            ),
+        ),
+    )
+    case = planned(services=["product"])
+    assert RuleRouterV1().route(case, state, turn_id="t1").rule_id == (
+        "conflict_or_correction"
+    )
+    assert RuleRouterV1().route(case, state, turn_id="t2").rule_id == "default_single"
+
+
+def test_pending_conflict_routes_multi() -> None:
+    state = ConversationState(pending_clarification=CONSTRAINT_CONFLICT)
+    decision = RuleRouterV1().route(planned(services=["product"]), state, turn_id="t9")
+    assert (decision.topology, decision.rule_id) == (
+        Topology.MULTI,
+        "conflict_or_correction",
+    )
+
+
+def test_knowledge_service_alone_is_not_an_expert() -> None:
+    decision = RuleRouterV1().route(
+        planned(services=["product", "knowledge"]), ConversationState(), turn_id="t1"
+    )
+    assert decision.rule_id == "default_single"
+    assert decision.features["expert_count"] == 1
+
+
+def test_router_is_pure_and_deterministic() -> None:
+    case: Any = planned(services=["product", "review"], obligations=["review"])
+    state = ConversationState(hard_constraints={"max_price_vnd": 100_000})
+    router = RuleRouterV1()
+    assert router.route(case, state, turn_id="t1") == router.route(
+        case, state, turn_id="t1"
+    )
+    assert router.route(case, None, turn_id="t1").rule_id == "multi_expert"
+
+
+def test_fixed_router_and_build_router_modes() -> None:
+    case = planned(services=["product", "review"])
+    forced = FixedRouter(Topology.SINGLE).route(case, None, turn_id="t1")
+    assert (forced.topology, forced.rule_id) == (Topology.SINGLE, "forced")
+    assert forced.reason_vi
+    assert isinstance(build_router("hybrid"), RuleRouterV1)
+    assert build_router("single").route(case, None, turn_id="t1").topology == "single"
+    assert (
+        build_router("multi").route(planned(), None, turn_id="t1").topology == "multi"
+    )
+    with pytest.raises(ValueError):
+        build_router("auto")  # type: ignore[arg-type]
+
+
+def test_router_source_hash_is_stable_hex() -> None:
+    digest = router_source_sha256()
+    assert len(digest) == 64 and digest == router_source_sha256()
