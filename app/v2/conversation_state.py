@@ -1,0 +1,268 @@
+"""Typed, versioned in-conversation memory for shopper turns.
+
+The state holds only normalized constraints and product IDs, never raw
+message text. See docs/superpowers/specs/2026-12-02-hybrid-routing-chatbot-design.md
+§5.2 for the rules implemented here.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Mapping, Sequence
+from decimal import Decimal, InvalidOperation
+from typing import Literal
+
+from pydantic import Field, field_validator
+
+from app.v2.contracts import V2Contract
+from app.v2.history import ContextConstraint
+
+CONSTRAINT_CONFLICT = "constraint_conflict"
+MAX_CORRECTIONS = 20
+MAX_SUGGESTED_PRODUCTS = 50
+MAX_SELECTED_PRODUCTS = 8
+
+HARD_CONSTRAINT_KEYS: frozenset[str] = frozenset(
+    {
+        "min_price_vnd",
+        "max_price_vnd",
+        "min_rating",
+        "max_rating",
+        "min_page_count",
+        "max_page_count",
+        "catalog_query",
+        "candidate_limit",
+    }
+)
+SOFT_PREFERENCE_KEYS: frozenset[str] = frozenset({"target_price_vnd"})
+RANGE_PAIRS: tuple[tuple[str, str], ...] = (
+    ("min_price_vnd", "max_price_vnd"),
+    ("min_rating", "max_rating"),
+    ("min_page_count", "max_page_count"),
+)
+
+ConstraintValue = int | float | str
+
+
+class CorrectionEntry(V2Contract):
+    key: str
+    old_value: ConstraintValue | None
+    new_value: ConstraintValue | None
+    turn_id: str
+
+
+class ConversationState(V2Contract):
+    schema_version: Literal[1] = 1
+    hard_constraints: dict[str, ConstraintValue] = Field(default_factory=dict)
+    soft_preferences: dict[str, int] = Field(default_factory=dict)
+    corrections: tuple[CorrectionEntry, ...] = Field(
+        default=(), max_length=MAX_CORRECTIONS
+    )
+    suggested_product_ids: tuple[int, ...] = Field(
+        default=(), max_length=MAX_SUGGESTED_PRODUCTS
+    )
+    selected_product_ids: tuple[int, ...] = Field(
+        default=(), max_length=MAX_SELECTED_PRODUCTS
+    )
+    pending_clarification: str | None = None
+
+    @field_validator("hard_constraints")
+    @classmethod
+    def _known_hard_keys(
+        cls, value: dict[str, ConstraintValue]
+    ) -> dict[str, ConstraintValue]:
+        unknown = set(value) - HARD_CONSTRAINT_KEYS
+        if unknown:
+            raise ValueError(f"unknown hard constraint keys: {sorted(unknown)}")
+        return value
+
+    @field_validator("soft_preferences")
+    @classmethod
+    def _known_soft_keys(cls, value: dict[str, int]) -> dict[str, int]:
+        unknown = set(value) - SOFT_PREFERENCE_KEYS
+        if unknown:
+            raise ValueError(f"unknown soft preference keys: {sorted(unknown)}")
+        return value
+
+
+class StateUpdate(V2Contract):
+    state: ConversationState
+    conflict_code: str | None = None
+
+
+def _fold(message: str) -> str:
+    return " ".join(unicodedata.normalize("NFC", message).casefold().split())
+
+
+_REMOVAL_PATTERN = re.compile(
+    r"\b(?:bỏ|không cần|xóa|xoá)\s+(?:hết\s+|cả\s+)?(?:giới hạn|điều kiện)"
+    r"(?:\s+về)?\s+(?P<field>đánh giá|rating|số trang|chủ đề|từ khóa|từ khoá|giá)"
+)
+_REMOVAL_FIELDS: dict[str, frozenset[str]] = {
+    "giá": frozenset({"min_price_vnd", "max_price_vnd"}),
+    "đánh giá": frozenset({"min_rating", "max_rating"}),
+    "rating": frozenset({"min_rating", "max_rating"}),
+    "số trang": frozenset({"min_page_count", "max_page_count"}),
+    "chủ đề": frozenset({"catalog_query"}),
+    "từ khóa": frozenset({"catalog_query"}),
+    "từ khoá": frozenset({"catalog_query"}),
+}
+
+
+def removal_keys_from_message(message: str) -> frozenset[str]:
+    keys: set[str] = set()
+    for match in _REMOVAL_PATTERN.finditer(_fold(message)):
+        keys |= _REMOVAL_FIELDS[match.group("field")]
+    return frozenset(keys)
+
+
+_APPROXIMATE_PATTERN = re.compile(
+    r"\b(?:tầm|khoảng|cỡ|chừng)\s+(?P<amount>[0-9][0-9.,]*)\s*"
+    r"(?P<unit>k|nghìn|ngàn|triệu|tr|đồng|đ|vnd)?(?![0-9a-zà-ỹ])"
+)
+
+
+def approximate_price_target(message: str) -> int | None:
+    match = _APPROXIMATE_PATTERN.search(_fold(message))
+    if match is None:
+        return None
+    unit = match.group("unit") or ""
+    amount_text = match.group("amount").rstrip(".,")
+    if unit in {"k", "nghìn", "ngàn", "triệu", "tr"}:
+        amount_text = amount_text.replace(",", ".")
+        if amount_text.count(".") > 1:
+            amount_text = amount_text.replace(".", "")
+    else:
+        amount_text = amount_text.replace(".", "").replace(",", "")
+    try:
+        number = Decimal(amount_text)
+    except InvalidOperation:
+        return None
+    if unit in {"k", "nghìn", "ngàn"}:
+        number *= 1_000
+    elif unit in {"triệu", "tr"}:
+        number *= 1_000_000
+    elif not unit and number < 1_000:
+        return None
+    if number != number.to_integral_value() or number <= 0:
+        return None
+    return int(number)
+
+
+def _has_range_conflict(constraints: Mapping[str, ConstraintValue]) -> bool:
+    for low_key, high_key in RANGE_PAIRS:
+        low = constraints.get(low_key)
+        high = constraints.get(high_key)
+        if (
+            isinstance(low, (int, float))
+            and isinstance(high, (int, float))
+            and low > high
+        ):
+            return True
+    return False
+
+
+def reconcile_constraints(
+    state: ConversationState,
+    current: Mapping[str, ConstraintValue],
+    *,
+    removals: frozenset[str],
+    target_price_vnd: int | None,
+    turn_id: str,
+) -> StateUpdate:
+    """Merge this turn's effective constraints into the state.
+
+    Unmentioned keys are kept (never relaxed). A later value replaces an earlier
+    one and is logged as a correction. A min > max result is a conflict: the
+    stored constraints are left unchanged and one clarification is pending.
+    """
+
+    merged: dict[str, ConstraintValue] = dict(state.hard_constraints)
+    corrections = list(state.corrections)
+    changed = False
+    for key in sorted(removals & HARD_CONSTRAINT_KEYS):
+        if key in merged:
+            corrections.append(
+                CorrectionEntry(
+                    key=key, old_value=merged.pop(key), new_value=None, turn_id=turn_id
+                )
+            )
+            changed = True
+    for key, value in current.items():
+        if key not in HARD_CONSTRAINT_KEYS:
+            continue
+        old = merged.get(key)
+        if old == value and type(old) is type(value):
+            continue
+        if old is not None:
+            corrections.append(
+                CorrectionEntry(
+                    key=key, old_value=old, new_value=value, turn_id=turn_id
+                )
+            )
+        merged[key] = value
+        changed = True
+    if _has_range_conflict(merged):
+        return StateUpdate(
+            state=state.model_copy(
+                update={"pending_clarification": CONSTRAINT_CONFLICT}
+            ),
+            conflict_code=CONSTRAINT_CONFLICT,
+        )
+    soft = dict(state.soft_preferences)
+    if target_price_vnd is not None:
+        soft["target_price_vnd"] = target_price_vnd
+        changed = True
+    if "min_price_vnd" in removals or "max_price_vnd" in removals:
+        soft.pop("target_price_vnd", None)
+    pending = None if changed else state.pending_clarification
+    return StateUpdate(
+        state=ConversationState(
+            hard_constraints=merged,
+            soft_preferences=soft,
+            corrections=tuple(corrections[-MAX_CORRECTIONS:]),
+            suggested_product_ids=state.suggested_product_ids,
+            selected_product_ids=state.selected_product_ids,
+            pending_clarification=pending,
+        )
+    )
+
+
+def _bounded_unique(
+    existing: Sequence[int], added: Sequence[int], limit: int
+) -> tuple[int, ...]:
+    ordered = [item for item in existing if item not in set(added)]
+    seen: set[int] = set()
+    for item in added:
+        if item not in seen:
+            ordered.append(item)
+            seen.add(item)
+    return tuple(ordered[-limit:])
+
+
+def record_suggestions(
+    state: ConversationState,
+    product_ids: Sequence[int],
+    *,
+    selected: Sequence[int],
+) -> ConversationState:
+    return state.model_copy(
+        update={
+            "suggested_product_ids": _bounded_unique(
+                state.suggested_product_ids, product_ids, MAX_SUGGESTED_PRODUCTS
+            ),
+            "selected_product_ids": (
+                _bounded_unique((), selected, MAX_SELECTED_PRODUCTS)
+                if selected
+                else state.selected_product_ids
+            ),
+        }
+    )
+
+
+def state_constraints(state: ConversationState) -> tuple[ContextConstraint, ...]:
+    return tuple(
+        ContextConstraint(key=key, value=value)
+        for key, value in sorted(state.hard_constraints.items())
+    )

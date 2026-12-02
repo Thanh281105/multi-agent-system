@@ -11,6 +11,7 @@ from typing import Annotated, Callable, overload
 from pydantic import (
     Field,
     StrictBool,
+    StrictFloat,
     StrictInt,
     StrictStr,
     TypeAdapter,
@@ -64,7 +65,7 @@ MAX_CONTEXT_PREFERENCES = 4
 _PRODUCT_SUBJECT_PATTERN = re.compile(r"^product_(?P<product_id>[1-9][0-9]*)$")
 
 ContextValue = Annotated[
-    StrictStr | StrictInt | StrictBool,
+    StrictStr | StrictInt | StrictBool | StrictFloat,
     Field(union_mode="left_to_right"),
 ]
 ConstraintParser = Callable[[str], Collection["ContextConstraint"]]
