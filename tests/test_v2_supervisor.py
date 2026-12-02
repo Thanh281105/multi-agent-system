@@ -632,7 +632,7 @@ async def test_current_products_and_one_sided_price_override_historical_context(
             "model_context": ModelContext(
                 active_constraints=(
                     ContextConstraint(key="min_price_vnd", value=50_000),
-                    ContextConstraint(key="max_price_vnd", value=100_000),
+                    ContextConstraint(key="max_price_vnd", value=400_000),
                 ),
                 referenced_product_ids=(41, 42),
             )
@@ -642,8 +642,10 @@ async def test_current_products_and_one_sided_price_override_historical_context(
         "So sánh 2 cuốn trên 300 nghìn",
         context,
     )
+    # The mentioned bound replaces the old one; the unmentioned ceiling is kept
+    # (spec 2026-12-02 §5.2 rule 3: never relax a hard constraint silently).
     assert planned.min_price_vnd == 300_000
-    assert planned.max_price_vnd is None
+    assert planned.max_price_vnd == 400_000
     comparison = next(
         operation
         for operation in planned.initial_operations

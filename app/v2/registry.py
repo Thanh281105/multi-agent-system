@@ -7,9 +7,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from app.v2.contracts import (
     IDENTIFIER_PATTERN,
@@ -71,6 +76,17 @@ class CatalogSearchInput(V2Contract):
         ge=1,
         le=MAX_CANDIDATES,
     )
+    exclude_product_ids: tuple[ProductId, ...] = Field(default=(), max_length=50)
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_exclusions(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        # Ordinary searches keep their exact pre-memory canonical form and keys.
+        data: dict[str, Any] = handler(self)
+        if not data.get("exclude_product_ids"):
+            data.pop("exclude_product_ids", None)
+        return data
 
     @model_validator(mode="after")
     def validate_search(self) -> CatalogSearchInput:

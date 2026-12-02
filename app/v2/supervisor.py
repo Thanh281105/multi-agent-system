@@ -1347,6 +1347,11 @@ def _needs_entity_clarification(
 
 
 def _clarification_answer(code: str) -> str:
+    if code == "constraint_conflict":
+        return (
+            "Hai điều kiện về khoảng giá (hoặc điểm, số trang) đang mâu thuẫn "
+            "nhau. Bạn muốn giữ điều kiện nào?"
+        )
     if code == "book_domain_unsupported":
         return "Hiện tôi chỉ hỗ trợ tìm và phân tích sách trong catalog lịch sử."
     if code == "catalog_constraint_invalid":

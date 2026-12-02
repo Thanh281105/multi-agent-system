@@ -1,0 +1,110 @@
+"""Planner behaviour driven by conversation memory (spec §5.2)."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.contracts import AuthorizationContext
+from app.db import session as db_session
+from app.repositories.ecommerce import EcommerceRepository
+from app.v2.authorization import bind_request_authorization
+from app.v2.contracts import ConversationMode
+from app.v2.history import ContextConstraint, ModelContext
+from app.v2.planning import BoundedV2Planner, PlanningContext, RuntimeDataVersions
+from app.v2.registry import CatalogSearchInput
+from app.v2.supervisor import _clarification_answer
+
+
+def ctx(
+    *, excluded: tuple[int, ...] = (), **constraints: int | float | str
+) -> PlanningContext:
+    authorization = AuthorizationContext(
+        principal_id="principal_test",
+        tenant_id="tenant_test",
+        scopes=frozenset({"ecommerce.read"}),
+    )
+    return PlanningContext(
+        access=bind_request_authorization(authorization, ConversationMode.SHOPPER),
+        versions=RuntimeDataVersions(
+            catalog_version_id="catalog_v1",
+            corpus_version_id="corpus_v1",
+            index_manifest_id="index_v1",
+        ),
+        model_context=ModelContext(
+            active_constraints=tuple(
+                ContextConstraint(key=key, value=value)
+                for key, value in constraints.items()
+            ),
+            excluded_product_ids=excluded,
+        ),
+    )
+
+
+planner = BoundedV2Planner(runtime_mode="off")
+
+
+@pytest.mark.asyncio
+async def test_one_sided_price_keeps_other_historical_bound() -> None:
+    planned = await planner.plan(
+        "thôi trên 50.000 đồng cũng được", ctx(max_price_vnd=200_000)
+    )
+    assert (planned.min_price_vnd, planned.max_price_vnd) == (50_000, 200_000)
+
+
+@pytest.mark.asyncio
+async def test_historical_rating_is_kept_when_turn_only_mentions_price() -> None:
+    planned = await planner.plan("Gợi ý sách dưới 150.000 đồng", ctx(min_rating=4.5))
+    assert planned.min_rating == 4.5
+    assert planned.max_price_vnd == 150_000
+
+
+@pytest.mark.asyncio
+async def test_cross_turn_conflict_asks_once_and_runs_nothing() -> None:
+    planned = await planner.plan(
+        "Gợi ý sách trên 200.000 đồng", ctx(max_price_vnd=100_000)
+    )
+    assert planned.clarification_code == "constraint_conflict"
+    assert planned.initial_operations == ()
+
+
+@pytest.mark.asyncio
+async def test_known_constraint_not_reasked_on_followup() -> None:
+    planned = await planner.plan(
+        "cuốn khác đi",
+        ctx(max_price_vnd=200_000, catalog_query="kinh tế", excluded=(11, 12)),
+    )
+    assert planned.clarification_code is None
+    search = planned.initial_operations[0].parameters
+    assert search["max_price_vnd"] == 200_000
+    assert search["exclude_product_ids"] == [11, 12]
+
+
+@pytest.mark.asyncio
+async def test_exclusion_only_added_for_another_book_requests() -> None:
+    planned = await planner.plan(
+        "Gợi ý sách kinh tế dưới 200.000 đồng", ctx(excluded=(11, 12))
+    )
+    assert "exclude_product_ids" not in planned.initial_operations[0].parameters
+
+
+def test_catalog_search_input_accepts_bounded_exclusions() -> None:
+    request = CatalogSearchInput(query="sách", exclude_product_ids=(1, 2))
+    assert request.exclude_product_ids == (1, 2)
+    with pytest.raises(ValueError):
+        CatalogSearchInput(query="sách", exclude_product_ids=tuple(range(1, 52)))
+
+
+def test_catalog_search_excludes_ids() -> None:
+    with db_session.SessionLocal() as session:
+        repository = EcommerceRepository(session)
+        first = repository.search_products(books_only=True, limit=3)
+        excluded_id = int(str(first[0]["id"]))
+        again = repository.search_products(
+            books_only=True, limit=3, exclude_ids=(excluded_id,)
+        )
+    assert excluded_id not in {int(str(row["id"])) for row in again}
+    assert len(again) == 3
+
+
+def test_conflict_clarification_text_is_plain_vietnamese() -> None:
+    assert "khoảng giá" in _clarification_answer("constraint_conflict")

@@ -63,6 +63,7 @@ MAX_CONTEXT_TURNS = 8
 MAX_CONTEXT_CONSTRAINTS = 16
 MAX_CONTEXT_PRODUCTS = 8
 MAX_CONTEXT_PREFERENCES = 4
+MAX_EXCLUDED_PRODUCTS = 50
 _PRODUCT_SUBJECT_PATTERN = re.compile(r"^product_(?P<product_id>[1-9][0-9]*)$")
 
 ContextValue = Annotated[
@@ -111,6 +112,9 @@ class ModelContext(V2Contract):
     )
     preferences: tuple[PreferenceRecord, ...] = Field(
         default=(), max_length=MAX_CONTEXT_PREFERENCES
+    )
+    excluded_product_ids: tuple[ProductId, ...] = Field(
+        default=(), max_length=MAX_EXCLUDED_PRODUCTS
     )
 
     @model_validator(mode="after")

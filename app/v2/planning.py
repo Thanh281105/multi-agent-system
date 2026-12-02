@@ -442,6 +442,7 @@ class PlannedTurn:
     min_page_count: int | None = None
     max_page_count: int | None = None
     entity_queries: tuple[str, ...] = ()
+    exclude_product_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -463,6 +464,7 @@ class _DeterministicRequest:
     min_page_count: int | None = None
     max_page_count: int | None = None
     entity_queries: tuple[str, ...] = ()
+    exclude_product_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -529,6 +531,9 @@ class BoundedV2Planner:
                 # into a write proposal the user did not ask for.
                 if restated.proposal is None:
                     request = restated
+        excluded = _excluded_product_ids(message, context)
+        if excluded:
+            request = replace(request, exclude_product_ids=excluded)
         policy_request = self._apply_rag_policy(request)
         plan_id = _plan_id(
             message,
@@ -556,6 +561,7 @@ class BoundedV2Planner:
                 min_page_count=request.min_page_count,
                 max_page_count=request.max_page_count,
                 entity_queries=request.entity_queries,
+                exclude_product_ids=request.exclude_product_ids,
             )
 
         if request.proposal is not None:
@@ -646,6 +652,7 @@ class BoundedV2Planner:
             min_page_count=request.min_page_count,
             max_page_count=request.max_page_count,
             entity_queries=request.entity_queries,
+            exclude_product_ids=request.exclude_product_ids,
         )
 
     def _apply_rag_policy(
@@ -1289,15 +1296,42 @@ def _deterministic_request(
         historical_limit = historical.get("candidate_limit")
         if type(historical_limit) is int and 1 <= historical_limit <= MAX_CANDIDATES:
             candidate_limit = historical_limit
-    if min_price is None and max_price is None and price_error is None:
+    # Merge remembered constraints key by key: a bound the user did not
+    # mention this turn is kept, never silently dropped (spec §5.2 rule 3).
+    if price_error is None:
         historical_min = historical.get("min_price_vnd")
         historical_max = historical.get("max_price_vnd")
         if historical_max is None:
             historical_max = historical.get("max_budget_vnd")
-        if type(historical_min) is int and historical_min >= 0:
+        if min_price is None and type(historical_min) is int and historical_min >= 0:
             min_price = historical_min
-        if type(historical_max) is int and historical_max >= 0:
+        if max_price is None and type(historical_max) is int and historical_max >= 0:
             max_price = historical_max
+    min_rating = _historical_rating(
+        parsed_context.min_rating, historical.get("min_rating")
+    )
+    max_rating = _historical_rating(
+        parsed_context.max_rating, historical.get("max_rating")
+    )
+    min_page_count = _historical_pages(
+        parsed_context.min_page_count, historical.get("min_page_count")
+    )
+    max_page_count = _historical_pages(
+        parsed_context.max_page_count, historical.get("max_page_count")
+    )
+    memory_conflict = (
+        (min_price is not None and max_price is not None and min_price > max_price)
+        or (
+            min_rating is not None
+            and max_rating is not None
+            and min_rating > max_rating
+        )
+        or (
+            min_page_count is not None
+            and max_page_count is not None
+            and min_page_count > max_page_count
+        )
+    )
     if catalog_query is None:
         historical_query = historical.get("catalog_query")
         if isinstance(historical_query, str) and historical_query:
@@ -1366,6 +1400,8 @@ def _deterministic_request(
 
     mode = context.access.binding.mode
     clarification = count_error or price_error
+    if memory_conflict:
+        clarification = clarification or "constraint_conflict"
     if write_requested:
         clarification = clarification or "write_action_requires_package_5"
     if has_inventory and mode != ConversationMode.MERCHANT:
@@ -1426,10 +1462,10 @@ def _deterministic_request(
             or has_price
         )
         is_multi_constraint = has_price and (
-            parsed_context.min_rating is not None
-            or parsed_context.max_rating is not None
-            or parsed_context.min_page_count is not None
-            or parsed_context.max_page_count is not None
+            min_rating is not None
+            or max_rating is not None
+            or min_page_count is not None
+            or max_page_count is not None
         )
         if needs_candidates:
             if is_multi_constraint:
@@ -1539,10 +1575,10 @@ def _deterministic_request(
         and catalog_query is None
         and min_price is None
         and max_price is None
-        and parsed_context.min_rating is None
-        and parsed_context.max_rating is None
-        and parsed_context.min_page_count is None
-        and parsed_context.max_page_count is None
+        and min_rating is None
+        and max_rating is None
+        and min_page_count is None
+        and max_page_count is None
     ):
         catalog_query = "sách"
     return _DeterministicRequest(
@@ -1557,10 +1593,10 @@ def _deterministic_request(
         min_price_vnd=min_price,
         max_price_vnd=max_price,
         clarification_code=clarification,
-        min_rating=parsed_context.min_rating,
-        max_rating=parsed_context.max_rating,
-        min_page_count=parsed_context.min_page_count,
-        max_page_count=parsed_context.max_page_count,
+        min_rating=min_rating,
+        max_rating=max_rating,
+        min_page_count=min_page_count,
+        max_page_count=max_page_count,
         entity_queries=parsed_context.entity_queries,
     )
 
@@ -1820,6 +1856,35 @@ def _action_price_vnd(amount_text: str, unit_text: str | None) -> int:
     return amount
 
 
+_ANOTHER_BOOK_PATTERN = re.compile(
+    r"\b(?:cuốn|quyển|sách|cái|bộ)\s+khác\b", re.IGNORECASE
+)
+
+
+def _excluded_product_ids(message: str, context: PlanningContext) -> tuple[int, ...]:
+    excluded = context.model_context.excluded_product_ids
+    if not excluded or _ANOTHER_BOOK_PATTERN.search(message) is None:
+        return ()
+    return tuple(excluded)
+
+
+def _historical_rating(current: float | None, remembered: object) -> float | None:
+    if current is not None:
+        return current
+    if isinstance(remembered, (int, float)) and not isinstance(remembered, bool):
+        if 0 <= remembered <= 5:
+            return float(remembered)
+    return None
+
+
+def _historical_pages(current: int | None, remembered: object) -> int | None:
+    if current is not None:
+        return current
+    if type(remembered) is int and 1 <= remembered <= 20_000:
+        return remembered
+    return None
+
+
 def _is_confirmation_only(message: str) -> bool:
     return _CONFIRMATION_ONLY_PATTERN.fullmatch(message.strip()) is not None
 
@@ -1843,6 +1908,7 @@ def _request_from_plan(planned: PlannedTurn) -> _DeterministicRequest:
         min_page_count=planned.min_page_count,
         max_page_count=planned.max_page_count,
         entity_queries=planned.entity_queries,
+        exclude_product_ids=planned.exclude_product_ids,
     )
 
 
@@ -1855,7 +1921,7 @@ def _operation_payload(
     expanded_knowledge: bool,
 ) -> dict[str, object]:
     if capability in {"product.catalog.search", "product.rank"}:
-        return {
+        payload: dict[str, object] = {
             "query": request.catalog_query,
             "entity_queries": request.entity_queries,
             "min_price_vnd": request.min_price_vnd,
@@ -1866,6 +1932,10 @@ def _operation_payload(
             "max_page_count": request.max_page_count,
             "candidate_limit": request.candidate_limit,
         }
+        # Only present when non-empty so existing operation keys are unchanged.
+        if request.exclude_product_ids:
+            payload["exclude_product_ids"] = list(request.exclude_product_ids)
+        return payload
     if capability in _PRODUCT_INPUT_CAPABILITIES:
         return {"product_ids": list(product_ids)}
     if capability == "knowledge.retrieve":

@@ -297,6 +297,7 @@ class V2ReadTools:
                     books_only=True,
                     source_ids=self.catalog_snapshot.source_ids,
                     limit=request.candidate_limit,
+                    exclude_ids=request.exclude_product_ids,
                 )
                 product_ids = tuple(int(str(row["id"])) for row in rows)
                 products = self._products(repository, product_ids)
@@ -969,6 +970,8 @@ def _matches_sandbox_catalog(
     offer: V2Offer,
     request: CatalogSearchInput,
 ) -> bool:
+    if product.id in request.exclude_product_ids:
+        return False
     if request.query and not request.entity_queries:
         query = request.query.strip().casefold()
         values = (

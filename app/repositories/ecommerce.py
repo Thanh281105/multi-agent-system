@@ -49,6 +49,7 @@ class EcommerceRepository:
         source_ids: tuple[int, ...] | None = None,
         title_only: bool = False,
         limit: int = 10,
+        exclude_ids: tuple[int, ...] = (),
     ) -> list[dict[str, object]]:
         """Return products matching structured filters and text search."""
 
@@ -79,6 +80,8 @@ class EcommerceRepository:
                 filters.append(book_product_filter())
             if source_ids is not None:
                 filters.append(Product.source_id.in_(source_ids))
+            if exclude_ids:
+                filters.append(Product.id.not_in(exclude_ids))
             if category:
                 filters.append(Product.category.ilike(category.strip()))
             if author and not python_metadata_filter:
