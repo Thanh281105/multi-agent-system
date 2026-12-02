@@ -15,6 +15,8 @@ import {
   v2ConversationSummary,
   v2HistoryTurn,
   v2PreferenceRecord,
+  v2TerminalEvent,
+  v2UsageSummary,
 } from "@/test/v2-fixtures"
 
 vi.mock("sonner", () => ({
@@ -158,6 +160,95 @@ describe("DurableWorkspace", () => {
       "Chưa thể xác nhận đề xuất đã được từ chối. Trạng thái hiện tại được giữ lại.",
     )
     expect(within(dialog).getByRole("button", { name: "Từ chối" })).toBeEnabled()
+  })
+
+  it("shows no processing line or conditions for old turns without routing or memory", () => {
+    render(
+      <DurableWorkspace
+        controller={createDurableController()}
+        onCredentialRequest={vi.fn()}
+        onProvenanceRequest={vi.fn()}
+        onTurnSelect={vi.fn()}
+      />,
+    )
+    expect(screen.getByText(v2HistoryTurn.userMessage!)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent("Cách xử lý")
+    expect(document.body).not.toHaveTextContent("Điều kiện đang áp dụng")
+  })
+
+  it("explains how a routed turn was handled and lists the active conditions", () => {
+    const routedTurn: HistoryTurn = {
+      ...v2HistoryTurn,
+      outcome: "answered",
+      actionCards: [],
+      completedAt: "2026-09-09T08:00:06.800Z",
+      assistantResult: {
+        ...v2HistoryTurn.assistantResult!,
+        outcome: "answered",
+        actionCards: [],
+        artifacts: [],
+        routing: {
+          topology: "multi",
+          ruleId: "comparison",
+          reasonVi: "cần so sánh nhiều cuốn sách",
+          routerVersion: "rules-v1",
+          features: { candidate_count: 3, needs_multi: true },
+        },
+        memory: {
+          hardConstraints: { max_price_vnd: 200000 },
+          softPreferences: { "bìa cứng": 1 },
+          pendingClarification: null,
+        },
+      },
+    }
+    const hydrated = chatReducer(createInitialChatState({ credentialConfigured: true }), {
+      type: "durable.history.hydrated",
+      generation: 1,
+      conversation: v2ConversationSummary,
+      turns: [routedTurn],
+    })
+    const state = {
+      ...hydrated,
+      durable: {
+        ...hydrated.durable,
+        activeTurn: {
+          generation: 1,
+          conversationId: v2ConversationSummary.conversationId,
+          turnId: routedTurn.turnId,
+          clientTurnId: routedTurn.clientTurnId,
+          message: routedTurn.userMessage!,
+          status: "completed" as const,
+          progress: [],
+          streamedAnswer: "",
+          lastSequence: v2TerminalEvent.sequence,
+          terminal: {
+            ...v2TerminalEvent,
+            payload: {
+              ...v2TerminalEvent.payload,
+              usage: { ...v2UsageSummary, inputTokens: 1000, outputTokens: 240, totalTokens: 1240 },
+            },
+          } as typeof v2TerminalEvent,
+          cancellationPending: false,
+          serverSettled: true,
+        },
+      },
+    }
+    render(
+      <DurableWorkspace
+        controller={createDurableController({}, state)}
+        onCredentialRequest={vi.fn()}
+        onProvenanceRequest={vi.fn()}
+        onTurnSelect={vi.fn()}
+      />,
+    )
+    expect(screen.getByText("Cách xử lý: Nhiều chuyên gia · Lý do: cần so sánh nhiều cuốn sách")).toBeInTheDocument()
+    expect(screen.getByText("1.240 token · 6,8 giây")).toBeInTheDocument()
+    const conditions = screen.getByRole("region", { name: "Điều kiện đang áp dụng" })
+    expect(conditions).toHaveTextContent("Giá tối đa: 200.000 ₫")
+    expect(conditions).toHaveTextContent("Mong muốn: bìa cứng")
+    for (const hidden of ["rule_id", "comparison", "multi", "single", "rules-v1", "candidate_count"]) {
+      expect(document.body).not.toHaveTextContent(hidden)
+    }
   })
 
   it("renders cancelled, interrupted, expired, and conflicted states explicitly", () => {

@@ -610,6 +610,22 @@ export const wireUsageSummarySchema = z.strictObject({
   ]), { error: "estimated cost must equal all cost components" }),
 )
 
+export const routingTopologySchema = z.enum(["single", "multi"])
+
+export const wireRoutingDecisionSchema = z.strictObject({
+  topology: routingTopologySchema,
+  rule_id: nonEmptyString(64),
+  reason_vi: nonEmptyString(120),
+  router_version: nonEmptyString(64),
+  features: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])),
+})
+
+export const wireMemorySnapshotSchema = z.strictObject({
+  hard_constraints: z.record(z.string(), z.union([z.number(), z.string()])),
+  soft_preferences: z.record(z.string(), z.int()),
+  pending_clarification: z.nullable(z.string()),
+})
+
 export const wireTurnResultSchema = z.strictObject({
   outcome: dialogueOutcomeSchema,
   answer: nonEmptyString(20_000),
@@ -621,6 +637,8 @@ export const wireTurnResultSchema = z.strictObject({
   plan: z.nullable(wirePlanTraceSchema),
   executions: z.array(wireExecutionRecordSchema).check(z.maxLength(MAX_V2_EXPERT_STEPS)),
   warnings: z.array(z.string()),
+  routing: z.optional(z.nullable(wireRoutingDecisionSchema)),
+  memory: z.optional(z.nullable(wireMemorySnapshotSchema)),
 }).check(
   z.refine(validateTurnResultReferences, { error: "turn result references are invalid" }),
 )
@@ -976,6 +994,10 @@ export type Camelize<Value> =
       ? { [Key in keyof Value as Key extends string ? SnakeToCamel<Key> : Key]: Camelize<Value[Key]> }
       : Value
 
+// Free-form maps whose own keys are data (constraint names, preference tags,
+// router features), so they must keep their wire spelling after camelizing.
+const dataKeyedRecords = new Set(["features", "hard_constraints", "soft_preferences"])
+
 function camelizeKeys<Value>(value: Value): Camelize<Value> {
   if (Array.isArray(value)) {
     return value.map((item) => camelizeKeys(item)) as Camelize<Value>
@@ -983,7 +1005,7 @@ function camelizeKeys<Value>(value: Value): Camelize<Value> {
   if (value !== null && typeof value === "object") {
     const entries = Object.entries(value).map(([key, item]) => [
       key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()),
-      camelizeKeys(item),
+      dataKeyedRecords.has(key) ? item : camelizeKeys(item),
     ])
     return Object.fromEntries(entries) as Camelize<Value>
   }
@@ -1088,6 +1110,14 @@ export const turnArtifactSchema = z.pipe(
 )
 export const usageSummarySchema = z.pipe(
   wireUsageSummarySchema,
+  z.transform((value) => camelizeKeys(value)),
+)
+export const routingDecisionSchema = z.pipe(
+  wireRoutingDecisionSchema,
+  z.transform((value) => camelizeKeys(value)),
+)
+export const memorySnapshotSchema = z.pipe(
+  wireMemorySnapshotSchema,
   z.transform((value) => camelizeKeys(value)),
 )
 export const turnResultSchema = z.pipe(
@@ -1256,6 +1286,9 @@ export type OrderArtifact = z.infer<typeof orderArtifactSchema>
 export type ActionArtifact = z.infer<typeof actionArtifactSchema>
 export type TurnArtifact = z.infer<typeof turnArtifactSchema>
 export type UsageSummary = z.infer<typeof usageSummarySchema>
+export type RoutingTopology = z.infer<typeof routingTopologySchema>
+export type RoutingDecision = z.infer<typeof routingDecisionSchema>
+export type MemorySnapshot = z.infer<typeof memorySnapshotSchema>
 export type TurnResult = z.infer<typeof turnResultSchema>
 export type HistoryTurn = z.infer<typeof historyTurnSchema>
 export type TurnSummary = z.infer<typeof turnSummarySchema>

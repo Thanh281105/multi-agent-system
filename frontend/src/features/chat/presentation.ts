@@ -15,7 +15,9 @@ import type {
   EvidenceKind,
   EvidenceReference,
   HistoryTurn,
+  MemorySnapshot,
   PreferenceRecord,
+  RoutingDecision,
   TurnArtifact,
   TurnResult,
   TurnSseProgressEvent,
@@ -279,6 +281,18 @@ export interface ConversationTurnView {
   isStreaming: boolean
   waitingLabel?: string | null
   error: { code: string; message: string; retryable: boolean } | null
+  routing?: RoutingView
+  totalTokens?: number | null
+  durationSeconds?: number | null
+}
+
+export type RoutingView = {
+  label: "Một tác tử" | "Nhiều chuyên gia"
+  reason: string
+} | null
+
+export interface MemoryView {
+  items: { label: string; value: string; kind: "Bắt buộc" | "Mong muốn" }[]
 }
 
 export interface ModelCallView {
@@ -369,6 +383,92 @@ export function formatVnd(value: number): string {
     currency: "VND",
     maximumFractionDigits: 0,
   }).format(value)
+}
+
+const viNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 })
+const viOneDecimal = new Intl.NumberFormat("vi-VN", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+function formatPlainVnd(value: number): string {
+  return viNumber.format(value) + " ₫"
+}
+
+const constraintFormats: Record<string, [string, (value: number | string) => string]> = {
+  min_price_vnd: ["Giá tối thiểu", (value) => formatPlainVnd(Number(value))],
+  max_price_vnd: ["Giá tối đa", (value) => formatPlainVnd(Number(value))],
+  target_price_vnd: ["Giá mong muốn", (value) => "khoảng " + formatPlainVnd(Number(value))],
+  min_rating: ["Đánh giá từ", (value) => viNumber.format(Number(value)) + " sao"],
+  max_rating: ["Đánh giá tối đa", (value) => viNumber.format(Number(value)) + " sao"],
+  min_page_count: ["Số trang từ", (value) => viNumber.format(Number(value))],
+  max_page_count: ["Số trang tối đa", (value) => viNumber.format(Number(value))],
+  catalog_query: ["Chủ đề", (value) => String(value)],
+  candidate_limit: ["Số gợi ý", (value) => viNumber.format(Number(value))],
+}
+
+export function formatConstraint(key: string, value: number | string): string {
+  const known = constraintFormats[key]
+  if (known) return known[0] + ": " + known[1](value)
+  const words = key.split(/[._-]+/).filter(Boolean).join(" ")
+  const label = words.charAt(0).toUpperCase() + words.slice(1) || "Điều kiện"
+  return label + ": " + (typeof value === "number" ? viNumber.format(value) : value)
+}
+
+export function projectRouting(
+  routing: RoutingDecision | null | undefined,
+): RoutingView {
+  if (!routing) return null
+  return {
+    label: routing.topology === "multi" ? "Nhiều chuyên gia" : "Một tác tử",
+    reason: routing.reasonVi,
+  }
+}
+
+export function projectMemory(
+  memory: MemorySnapshot | null | undefined,
+): MemoryView {
+  if (!memory) return { items: [] }
+  const hard = Object.entries(memory.hardConstraints).map(([key, value]) => {
+    const text = formatConstraint(key, value)
+    const split = text.indexOf(": ")
+    return {
+      label: text.slice(0, split),
+      value: text.slice(split + 2),
+      kind: "Bắt buộc" as const,
+    }
+  })
+  const soft = Object.entries(memory.softPreferences)
+    .sort(([, left], [, right]) => right - left)
+    .map(([tag]) => ({ label: "Mong muốn", value: tag, kind: "Mong muốn" as const }))
+  return { items: [...hard, ...soft] }
+}
+
+export function formatTurnStats(turn: ConversationTurnView): string | null {
+  const parts: string[] = []
+  if (turn.totalTokens != null) parts.push(viNumber.format(turn.totalTokens) + " token")
+  if (turn.durationSeconds != null) parts.push(viOneDecimal.format(turn.durationSeconds) + " giây")
+  return parts.length ? parts.join(" · ") : null
+}
+
+export function selectActiveConditions(state: ChatState): MemoryView {
+  if (!hasDurablePresentation(state)) return { items: [] }
+  const results = state.durable.history
+    .filter((turn) => turn.status === "completed")
+    .map((turn) => turn.assistantResult)
+  const active = state.durable.activeTurn
+  const activeResult =
+    active?.terminal?.payload.status === "completed"
+      ? active.terminal.payload.result
+      : state.durable.terminalResult
+  const activeInHistory = active !== null && state.durable.history.some(
+    (turn) =>
+      (active.turnId !== null && turn.turnId === active.turnId) ||
+      turn.clientTurnId === active.clientTurnId,
+  )
+  if (activeResult && !activeInHistory) results.push(activeResult)
+  const latest = results.findLast((result) => result?.memory != null)
+  return projectMemory(latest?.memory)
 }
 
 export function formatEvidenceLabel(evidence: EvidenceView): string {
@@ -538,6 +638,8 @@ export function selectConversationTurnViews(
     const authoritative = views[matchingIndex]
     views[matchingIndex] = {
       ...authoritative,
+      totalTokens:
+        active.terminal?.payload.usage.totalTokens ?? authoritative.totalTokens,
       isActive: true,
       isStreaming: isLiveTurnStatus(authoritative.status),
       assistant:
@@ -734,6 +836,9 @@ function projectHistoryTurn(
     outcomeLabel: turn.outcome ? dialogueOutcomeLabels[turn.outcome] : null,
     createdAt: turn.createdAt,
     completedAt: turn.completedAt,
+    routing: projectRouting(result?.routing),
+    totalTokens: null,
+    durationSeconds: turnDurationSeconds(turn),
     isActive: false,
     isStreaming: isLiveTurnStatus(turn.status),
     error: turn.error
@@ -744,6 +849,12 @@ function projectHistoryTurn(
         }
       : null,
   }
+}
+
+function turnDurationSeconds(turn: HistoryTurn): number | null {
+  if (turn.status !== "completed" || !turn.completedAt) return null
+  const milliseconds = Date.parse(turn.completedAt) - Date.parse(turn.createdAt)
+  return Number.isFinite(milliseconds) && milliseconds >= 0 ? milliseconds / 1_000 : null
 }
 
 function projectActiveTurn(
@@ -771,6 +882,13 @@ function projectActiveTurn(
     outcomeLabel: outcome ? dialogueOutcomeLabels[outcome] : null,
     createdAt: null,
     completedAt: null,
+    routing: projectRouting(
+      terminal?.status === "completed"
+        ? terminal.result.routing
+        : state.durable.terminalResult?.routing,
+    ),
+    totalTokens: terminal?.usage.totalTokens ?? null,
+    durationSeconds: null,
     isActive: true,
     isStreaming: isLiveTurnStatus(active.status),
     waitingLabel: waitingLabel(active),

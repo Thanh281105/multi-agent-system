@@ -55,13 +55,16 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   actionStatusLabels,
   formatArtifactLabel,
+  formatTurnStats,
   formatVnd,
   projectActionCard,
+  selectActiveConditions,
   selectConversationTurnViews,
   type ActionCardView,
   type ArtifactView,
   type CitationTargetView,
   type ConversationTurnView,
+  type MemoryView,
 } from "@/features/chat/presentation"
 import type { ChatController } from "@/features/chat/use-chat-controller"
 import { cn } from "@/lib/utils"
@@ -103,6 +106,7 @@ export function DurableWorkspace({
   const [busy, setBusy] = useState(false)
   const [action, setAction] = useState<ActionCardView | null>(null)
   const turns = selectConversationTurnViews(state)
+  const conditions = selectActiveConditions(state)
   const activeBusy = Boolean(
     state.durable.activeTurn && !state.durable.activeTurn.serverSettled &&
       state.durable.activeTurn.status !== "cancelled" && !state.durable.failure,
@@ -252,6 +256,7 @@ export function DurableWorkspace({
             </Empty>
           )}
 
+          <ConditionsPanel conditions={conditions} />
           <MemoryPanel controller={controller} turns={turns} disabled={busy || activeBusy} />
         </div>
       </ScrollArea>
@@ -422,6 +427,7 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
         {turn.assistant ? (
           <div className="mt-4 space-y-3">
             <Message><MessageContent><MessageHeader>Evidence Atlas · câu trả lời có nguồn</MessageHeader><Bubble variant="outline" className="w-full max-w-full"><BubbleContent className="whitespace-pre-wrap leading-7">{renderCitedAnswer(turn.assistant.text, turn.assistant.citations, onEvidence)}</BubbleContent></Bubble></MessageContent></Message>
+            <ProcessLine turn={turn} />
             {turn.assistant.warnings.length ? <Alert><CircleAlert /><AlertTitle>Lưu ý</AlertTitle><AlertDescription>{turn.assistant.warnings.join(" · ")}</AlertDescription></Alert> : null}
             {turn.assistant.artifacts.length ? <ArtifactGrid artifacts={turn.assistant.artifacts} /> : null}
             {turn.assistant.actions.length ? <div className="grid gap-2">{turn.assistant.actions.map((item) => <ActionSummary key={item.actionId} action={item} onOpen={onAction} />)}</div> : null}
@@ -436,6 +442,33 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
         ) : null}
       </article>
     </li>
+  )
+}
+
+function ProcessLine({ turn }: { turn: ConversationTurnView }) {
+  if (!turn.routing) return null
+  const stats = formatTurnStats(turn)
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs text-muted-foreground">
+      <span>Cách xử lý: {turn.routing.label} · Lý do: {turn.routing.reason}</span>
+      {stats ? <span className="tabular-nums">{stats}</span> : null}
+    </p>
+  )
+}
+
+function ConditionsPanel({ conditions }: { conditions: MemoryView }) {
+  if (!conditions.items.length) return null
+  return (
+    <section aria-label="Điều kiện đang áp dụng" className="rounded-xl border bg-card p-3">
+      <h2 className="text-sm font-semibold">Điều kiện đang áp dụng</h2>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {conditions.items.map((item) => (
+          <li key={`${item.kind}-${item.label}-${item.value}`} className="rounded-lg border border-accent/25 bg-accent/5 px-2.5 py-1 text-xs">
+            {item.label}: {item.value}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
