@@ -1,0 +1,268 @@
+{
+ "split": "test",
+ "scored_rows": 1575,
+ "failed_or_unjudged_scored_turns": [
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_074",
+   "ordinal": 2,
+   "variant_id": "sa_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "turn_execution_failed",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  }
+ ],
+ "claim_support": {
+  "sa_rag": 0.5529865125240848,
+  "ma_rag": 0.5384615384615384,
+  "hybrid_rag": 0.5711538461538461
+ },
+ "usd_total": {
+  "sa_rag": "1.87242285",
+  "ma_rag": "2.65905255",
+  "hybrid_rag": "2.23531635"
+ },
+ "usd_per_turn": {
+  "sa_rag": "0.003228315258620689655172413793",
+  "ma_rag": "0.004584573362068965517241379310",
+  "hybrid_rag": "0.003853993706896551724137931034"
+ },
+ "turns_run": {
+  "sa_rag": 580,
+  "hybrid_rag": 580,
+  "ma_rag": 580
+ },
+ "outcomes": {
+  "sa_rag": {
+   "answered": 296,
+   "needs_clarification": 199,
+   "abstained": 79,
+   "failed": 6
+  },
+  "ma_rag": {
+   "answered": 310,
+   "abstained": 80,
+   "needs_clarification": 185,
+   "failed": 5
+  },
+  "hybrid_rag": {
+   "answered": 294,
+   "abstained": 78,
+   "needs_clarification": 203,
+   "failed": 5
+  }
+ },
+ "hybrid_rule_counts": {
+  "comparison:multi": 43,
+  "conflict_or_correction:multi": 43,
+  "default_single:single": 282,
+  "multi_expert:multi": 174,
+  "no_execution:single": 33
+ },
+ "task_completion_by_category": {
+  "comparison": {
+   "sa_rag": 0.32727272727272727,
+   "ma_rag": 0.38181818181818183,
+   "hybrid_rag": 0.32727272727272727
+  },
+  "constrained_suggestion": {
+   "sa_rag": 0.6,
+   "ma_rag": 0.6,
+   "hybrid_rag": 0.6363636363636364
+  },
+  "insufficient_conflict": {
+   "sa_rag": 0.36363636363636365,
+   "ma_rag": 0.45454545454545453,
+   "hybrid_rag": 0.4
+  },
+  "multi_constraint": {
+   "sa_rag": 0.4909090909090909,
+   "ma_rag": 0.509090909090909,
+   "hybrid_rag": 0.5636363636363636
+  },
+  "multi_expert": {
+   "sa_rag": 0.015384615384615385,
+   "ma_rag": 0.015384615384615385,
+   "hybrid_rag": 0.0
+  },
+  "multi_turn_memory": {
+   "sa_rag": 0.056,
+   "ma_rag": 0.072,
+   "hybrid_rag": 0.072
+  },
+  "review_trust": {
+   "sa_rag": 0.05454545454545454,
+   "ma_rag": 0.07272727272727272,
+   "hybrid_rag": 0.05454545454545454
+  },
+  "single_lookup": {
+   "sa_rag": 0.18333333333333332,
+   "ma_rag": 0.25,
+   "hybrid_rag": 0.18333333333333332
+  }
+ },
+ "descriptive_contrasts_pp": {
+  "ma_rag-sa_rag": [
+   3.0476190476190474,
+   -0.18352871219843694,
+   6.363636363636363
+  ],
+  "hybrid_rag-sa_rag": [
+   1.7142857142857142,
+   -0.43956043956043955,
+   4.137931034482759
+  ]
+ },
+ "memory": {
+  "sa_rag": {
+   "retention_rate": 0.872,
+   "reask_rate": 0.3274336283185841,
+   "wrongful_relaxation_count": 16
+  },
+  "ma_rag": {
+   "retention_rate": 0.88,
+   "reask_rate": 0.30265486725663715,
+   "wrongful_relaxation_count": 15
+  },
+  "hybrid_rag": {
+   "retention_rate": 0.88,
+   "reask_rate": 0.3345132743362832,
+   "wrongful_relaxation_count": 15
+  }
+ }
+}
