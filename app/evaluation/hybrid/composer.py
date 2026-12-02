@@ -108,7 +108,12 @@ class HybridModelCallRecorder:
         for metadata in calls:
             if metadata.model != PINNED_GENERATION_MODEL_V3:
                 raise HybridConfigurationError("hybrid_observed_model_drift")
-            if metadata.fallback_used:
+            # A grounded-answer repair is another pinned model call, flagged as a
+            # fallback by the answer producer; only non-model fallbacks break
+            # the required-mode contract.
+            if metadata.fallback_used and not (
+                metadata.fallback_reason or ""
+            ).startswith("answer_repair"):
                 raise HybridConfigurationError("hybrid_fallback_observed")
             if metadata.stage == "v2_expert_reasoning" and self.variant_id == "sa_rag":
                 raise HybridConfigurationError("single_agent_expert_call_observed")

@@ -116,3 +116,22 @@ def test_v3_package7_policies_untouched() -> None:
         "ma_adaptive_no_rag",
     ]
     assert package7_variant_policy("sa_shared_tools_rag").continuation_enabled is False
+
+
+def test_model_answer_repair_is_recorded_not_rejected() -> None:
+    recorder = HybridModelCallRecorder("sa_rag")
+    for call, reason in (
+        (5, "answer_repair"),
+        (6, "answer_repair_removed_unsupported_claims"),
+    ):
+        repair: ModelCallMetadata = _metadata(
+            call, stage="answer.repair", agent_id="answerer"
+        )
+        recorder.record(
+            [
+                repair.model_copy(
+                    update={"fallback_used": True, "fallback_reason": reason}
+                )
+            ]
+        )
+    assert len(recorder.snapshot()) == 2
