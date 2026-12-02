@@ -342,6 +342,50 @@ class ModelPlanChoice(V2Contract):
         return self
 
 
+class ModelMessageUnderstanding(V2Contract):
+    """Model reading of a shopper message, restated in parser-supported wording.
+
+    The restatement is plain text that still goes through the deterministic
+    parser, so the model cannot author tool parameters directly.
+    """
+
+    kind: Literal["book_request", "greeting", "out_of_scope"]
+    restated_request: str = Field(max_length=500)
+
+
+_UNDERSTANDING_INSTRUCTIONS = """\
+You read one Vietnamese message sent to a book shopping assistant that only \
+searches a historical Tiki book catalog. Classify it and, for book requests, \
+restate it in the fixed Vietnamese wording below so a rule-based parser can \
+read it. Never invent books, prices or facts that the user did not say.
+
+kind:
+- "greeting": greetings, thanks, small talk, or asking what you can do.
+- "out_of_scope": not about books (other products, weather, coding...).
+- "book_request": anything about finding, recommending, comparing or \
+reviewing books. restated_request must be filled.
+
+Wording for restated_request (combine as needed, keep it to one sentence):
+- Start with "Gợi ý sách" for suggestions, "Tìm sách" for lookups.
+- Topic, genre, keyword or author name: put it in double quotes, e.g. \
+Gợi ý sách "lịch sử". Use the shortest Vietnamese keyword (e.g. "lịch sử", \
+"kinh tế", "thiếu nhi", "Nguyễn Nhật Ánh"). Only one quoted keyword.
+- Price: "dưới X đồng", "trên X đồng" or "từ X đồng đến Y đồng", with X as a \
+full number with dots (200.000). "tầm/khoảng/cỡ X" means from X minus 25% to \
+X plus 25%, e.g. tầm 200k -> từ 150.000 đồng đến 250.000 đồng. "rẻ" without a \
+number means dưới 100.000 đồng.
+- Rating: "rating ít nhất 4.5". "đánh giá tốt/được khen" means rating ít \
+nhất 4.5.
+- A number of books: "Gợi ý 3 sách ...".
+- Comparing named books: So sánh sách "A" với sách "B".
+- Reviews of a named book: Khách hàng đánh giá sách "A" thế nào?
+- Questions about a named book's author or content: keep the question and \
+put the book title in double quotes.
+- If the message refers to an earlier book ("cuốn đó", "cuốn này", "nó"), \
+keep that reference word as written.
+For greeting and out_of_scope, set restated_request to an empty string."""
+
+
 @dataclass(frozen=True, slots=True)
 class PlannedProposal:
     """Server-parsed action semantics; never model-authored action input."""
@@ -450,6 +494,7 @@ class BoundedV2Planner:
         model: str = "gpt-6-luna",
         reasoning_effort: ReasoningEffort = "none",
         rag_enabled: bool = True,
+        message_understanding: bool = False,
     ) -> None:
         if type(rag_enabled) is not bool:
             raise TypeError("rag_enabled must be a bool")
@@ -459,9 +504,31 @@ class BoundedV2Planner:
         self.model = model
         self.reasoning_effort = reasoning_effort
         self.rag_enabled = rag_enabled
+        self.message_understanding = message_understanding
 
     async def plan(self, message: str, context: PlanningContext) -> PlannedTurn:
         request = _deterministic_request(message, context)
+        understood = await self._understand_message(message, request, context)
+        if understood is not None:
+            if understood.kind == "greeting":
+                return _conversation_greeting_turn(
+                    _plan_id(message, context, candidate_limit=MAX_CANDIDATES),
+                    message,
+                )
+            if understood.kind == "out_of_scope":
+                request = replace(
+                    _action_clarification_request(message, "book_domain_unsupported"),
+                    intent="general.unsupported",
+                    template_id="book_domain_unsupported",
+                )
+            elif understood.restated_request.strip():
+                restated = _deterministic_request(
+                    understood.restated_request.strip(), context
+                )
+                # A restatement may only refine a read request, never turn it
+                # into a write proposal the user did not ask for.
+                if restated.proposal is None:
+                    request = restated
         policy_request = self._apply_rag_policy(request)
         plan_id = _plan_id(
             message,
@@ -871,6 +938,44 @@ class BoundedV2Planner:
             mark_model_call_fallback(generated.metadata, "shadow_mode")
             return generated.value, "shadow_mode"
         return generated.value, None
+
+    async def _understand_message(
+        self,
+        message: str,
+        request: _DeterministicRequest,
+        context: PlanningContext,
+    ) -> ModelMessageUnderstanding | None:
+        """Let the model read a shopper message; None keeps the parser result."""
+        if (
+            not self.message_understanding
+            or self.runtime_mode not in {"hybrid", "required"}
+            or self.model_runtime is None
+            or current_provider_budget() is None
+            or context.access.binding.mode != ConversationMode.SHOPPER
+            or request.proposal is not None
+            or request.intent == "conversation.acknowledgment"
+            or request.template_id == "prompt_injection_rejected"
+        ):
+            return None
+        try:
+            generated = await self.model_runtime.generate_structured(
+                stage="v2_message_understanding",
+                agent_id="supervisor",
+                model=self.model,
+                instructions=_UNDERSTANDING_INSTRUCTIONS,
+                input_text=message[:2_000],
+                schema=ModelMessageUnderstanding,
+                max_output_tokens=_MODEL_OUTPUT_TOKEN_BOUND,
+                reasoning_effort=self.reasoning_effort,
+            )
+        except asyncio.CancelledError:
+            raise
+        except BudgetError:
+            raise
+        except ModelRuntimeError as exc:
+            mark_model_call_fallback(exc.metadata, "v2_rule_based_understanding")
+            return None
+        return generated.value
 
     def _unavailable_model(
         self,
@@ -1654,6 +1759,20 @@ def _deterministic_action_request(
         max_price_vnd=None,
         clarification_code=None,
         proposal=proposal,
+    )
+
+
+def _conversation_greeting_turn(plan_id: str, message: str) -> PlannedTurn:
+    return PlannedTurn(
+        plan_id=plan_id,
+        intent="conversation.greeting",
+        template_id="conversation_greeting",
+        obligations=(),
+        desired_capabilities=(),
+        initial_operations=(),
+        deferred_capabilities=(),
+        candidate_limit=MAX_CANDIDATES,
+        query=message[:500],
     )
 
 

@@ -425,6 +425,7 @@ class V2RuntimeFactory:
             runtime_mode=self._config.model_runtime_mode,
             model=self._config.openai_planning_model,
             reasoning_effort=self._config.openai_reasoning_effort,
+            message_understanding=self._config.v2_message_understanding,
         )
         expert_model = (
             self._config.openai_specialist_model

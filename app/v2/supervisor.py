@@ -195,6 +195,20 @@ class V2ReadSupervisor:
                 result=result,
                 fallback_reasons=fallback_reasons,
             )
+        if planned.intent == "conversation.greeting":
+            result = TurnResult(
+                outcome=DialogueOutcome.ANSWERED,
+                answer=(
+                    "Chào bạn! Mình là Evidence Atlas, trợ lý tư vấn sách. Bạn có "
+                    "thể nhờ mình gợi ý sách theo chủ đề, tác giả hoặc khoảng giá, "
+                    "so sánh hai cuốn, hay xem người mua nhận xét một cuốn thế nào."
+                ),
+                plan=_plan_trace(planned, (), None, None),
+            )
+            return TurnComputation(
+                result=result,
+                fallback_reasons=fallback_reasons,
+            )
         if planned.clarification_code is not None:
             outcome = (
                 DialogueOutcome.ABSTAINED

@@ -27,6 +27,7 @@ PostgreSQL corpus/index đã pin. Repository không seed Qdrant knowledge corpus
 | `V2_CATALOG_VERSION_ID` | Expected catalog ID | Optional; nếu đặt, factory từ chối snapshot khác pin |
 | `V2_CORPUS_VERSION_ID` | Published v2 corpus ID | Bắt buộc khi resolve API v2 |
 | `V2_INDEX_MANIFEST_ID` | Published v2 index ID | Optional chỉ khi corpus có một complete index; production nên pin rõ |
+| `V2_MESSAGE_UNDERSTANDING` | `false` | `true`: model đọc câu người mua và diễn đạt lại theo mẫu parser hiểu, thêm nhánh chào hỏi. Thêm sau đợt đánh giá; tắt khi tái lập kết quả benchmark |
 | `GATEWAY_API_KEYS` | Bắt buộc, không demo | `principal:secret[,principal:secret]` |
 | `GATEWAY_PRINCIPAL_POLICIES` | Bắt buộc | `principal:tenant:scope1|scope2` |
 | `OPERATIONS_API_KEY` | Bắt buộc, ≥16 chars | Tách khỏi user key |

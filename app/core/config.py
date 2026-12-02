@@ -198,6 +198,10 @@ class Settings(BaseSettings):
         le=3_072,
         validation_alias="OPENAI_EMBEDDING_DIMENSIONS",
     )
+    v2_message_understanding: bool = Field(
+        default=False,
+        validation_alias="V2_MESSAGE_UNDERSTANDING",
+    )
     v2_catalog_version_id: str | None = Field(
         default=None,
         pattern=r"^[a-z][a-z0-9_-]{2,127}$",
