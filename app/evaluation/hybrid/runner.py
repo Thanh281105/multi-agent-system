@@ -167,13 +167,30 @@ def shopper_planning_context(versions: Any) -> PlanningContextFactory:
     return build
 
 
-def sql_conversation_creator(session_factory: Any) -> ConversationCreator:
-    """Insert the owner-bound conversation row a durable turn requires."""
+def sql_conversation_creator(
+    session_factory: Any, *, seed_offers: Any = None
+) -> ConversationCreator:
+    """Insert the owner-bound conversation row a durable turn requires.
+
+    Shopper catalog reads only see products with an offer in the caller's
+    tenant and store, so the demo offers are seeded once per store first
+    (insert-only, as the v3 executor does).
+    """
 
     from app.models.v2 import V2Conversation
 
+    if seed_offers is None:
+        from app.v2.sandbox_seed import seed_demo_offers as seed_offers
+    seeded: set[tuple[str, str]] = set()
+
     def create(conversation_id: str, context: Any, title: str) -> None:
         binding = context.access.binding
+        store = (binding.tenant_id, binding.store_id)
+        if store not in seeded:
+            seed_offers(
+                session_factory, tenant_id=binding.tenant_id, store_id=binding.store_id
+            )
+            seeded.add(store)
         with session_factory() as session, session.begin():
             session.add(
                 V2Conversation(

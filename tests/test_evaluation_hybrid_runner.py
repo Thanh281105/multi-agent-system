@@ -315,3 +315,34 @@ async def test_conversation_ids_differ_between_budget_accounts(tmp_path: Path) -
     first_ids = {conv for _, conv, _ in first.log}
     second_ids = {conv for _, conv, _ in second.log}
     assert first_ids and second_ids and not first_ids & second_ids
+
+
+def test_sql_conversation_creator_seeds_shopper_offers_once_per_store() -> None:
+    from contextlib import contextmanager, nullcontext
+
+    from app.evaluation.hybrid.runner import sql_conversation_creator
+
+    added: list[Any] = []
+
+    @contextmanager
+    def session_factory():
+        yield SimpleNamespace(add=added.append, begin=nullcontext)
+
+    seeded: list[tuple[str, str]] = []
+
+    def seed(factory: Any, *, tenant_id: str, store_id: str) -> None:
+        assert factory is session_factory
+        seeded.append((tenant_id, store_id))
+
+    binding = SimpleNamespace(
+        tenant_id="evaluation",
+        principal_id="hybrid_runner",
+        mode=SimpleNamespace(value="shopper"),
+        store_id="demo",
+    )
+    context = SimpleNamespace(access=SimpleNamespace(binding=binding))
+    create = sql_conversation_creator(session_factory, seed_offers=seed)
+    create("hyb-a", context, "hybrid:a")
+    create("hyb-b", context, "hybrid:b")
+    assert [row.id for row in added] == ["hyb-a", "hyb-b"]
+    assert seeded == [("evaluation", "demo")]
