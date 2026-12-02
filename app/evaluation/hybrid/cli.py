@@ -1,7 +1,7 @@
 """Command line for the hybrid routing benchmark.
 
-Subcommands: ``validate``, ``dry-run`` (no provider call), ``run``, ``judge``
-and ``analyze``. Output files live in ``--out``: ``observations.jsonl``,
+Subcommands: ``validate``, ``dry-run`` (no provider call), ``run``, ``judge``,
+``calibrate`` and ``analyze``. Output files live in ``--out``: ``observations.jsonl``,
 ``judge-journal.jsonl``, ``analysis.json`` and ``summary.md``.
 """
 
@@ -32,6 +32,9 @@ from app.evaluation.hybrid.runner import (
 
 JUDGE_MODEL = "gpt-6-luna"
 JUDGE_MAX_OUTPUT_TOKENS = 300
+# Reference labeller for judge calibration: another model family (spec §5.4).
+REFERENCE_MODEL = "gpt-5.4-nano-2026-03-17"
+CALIBRATION_THRESHOLD = Decimal("0.25")
 # Conservative pre-pilot defaults; the pilot replaces them with measured means.
 DEFAULT_PER_TURN_USD: dict[HybridVariantId, Decimal] = {
     "sa_rag": Decimal("0.004"),
@@ -48,7 +51,7 @@ class HybridCLIError(RuntimeError):
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m app.evaluation.hybrid.cli")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("validate", "dry-run", "run", "judge", "analyze"):
+    for name in ("validate", "dry-run", "run", "judge", "calibrate", "analyze"):
         command = sub.add_parser(name)
         command.add_argument("--cases", type=Path, required=True)
         command.add_argument("--expected-sha256", required=True)
@@ -67,6 +70,8 @@ def _parser() -> argparse.ArgumentParser:
             "--judge-per-answer-usd", type=Decimal, default=DEFAULT_JUDGE_PER_ANSWER_USD
         )
         command.add_argument("--database-url", default=None)
+        command.add_argument("--reference-model", default=REFERENCE_MODEL)
+        command.add_argument("--sample-size", type=int, default=20)
     return parser
 
 
@@ -195,15 +200,13 @@ async def _run(case_set: CaseSet, args: argparse.Namespace) -> int:
     return 0
 
 
-async def _judge(case_set: CaseSet, args: argparse.Namespace) -> int:
+async def _judge_with(
+    observations: Sequence[Any], case_set: CaseSet, journal: Path, model: str
+) -> Any:
     from app.core.config import Settings
     from app.evaluation.hybrid.judge import judge_observations, model_runtime_judge
     from app.shared import OpenAIModelRuntime
 
-    out = _out(args)
-    observations = [
-        row for row in load_observations(out / "observations.jsonl") if row.answer
-    ]
     api_key = Settings().openai_api_key_value
     if not api_key:
         raise HybridCLIError("OPENAI_API_KEY is not configured")
@@ -214,18 +217,77 @@ async def _judge(case_set: CaseSet, args: argparse.Namespace) -> int:
         max_output_tokens=JUDGE_MAX_OUTPUT_TOKENS,
         max_concurrency=1,
     )
-    summary = await judge_observations(
+    return await judge_observations(
         observations,
         case_set,
-        journal_path=out / "judge-journal.jsonl",
+        journal_path=journal,
         judge=model_runtime_judge(
             runtime,
-            model=JUDGE_MODEL,
+            model=model,
             reasoning_effort="none",
             max_output_tokens=JUDGE_MAX_OUTPUT_TOKENS,
         ),
     )
+
+
+async def _judge(case_set: CaseSet, args: argparse.Namespace) -> int:
+    out = _out(args)
+    observations = [
+        row for row in load_observations(out / "observations.jsonl") if row.answer
+    ]
+    summary = await _judge_with(
+        observations, case_set, out / "judge-journal.jsonl", JUDGE_MODEL
+    )
     print(summary.model_dump_json(indent=1))
+    return 0
+
+
+async def _calibrate(case_set: CaseSet, args: argparse.Namespace) -> int:
+    from app.evaluation.hybrid.calibration import (
+        calibration_report,
+        calibration_sample,
+    )
+    from app.evaluation.hybrid.judge import load_judge_records, opaque_answer_id
+
+    out = _out(args)
+    observations = [
+        row for row in load_observations(out / "observations.jsonl") if row.answer
+    ]
+
+    def labels(journal: Path) -> dict[str, int]:
+        return {
+            key: record.task_completion
+            for key, record in load_judge_records(journal).items()
+            if record.task_completion is not None
+        }
+
+    judge = labels(out / "judge-journal.jsonl")
+    by_id = {
+        opaque_answer_id(o.case_id, o.ordinal, o.variant_id, o.repetition): o
+        for o in observations
+    }
+    sample = calibration_sample(
+        [key for key in by_id if key in judge], size=args.sample_size
+    )
+    reference_journal = out / "reference-journal.jsonl"
+    summary = await _judge_with(
+        [by_id[key] for key in sample],
+        case_set,
+        reference_journal,
+        args.reference_model,
+    )
+    report = calibration_report(
+        observations,
+        case_set,
+        judge=judge,
+        reference=labels(reference_journal),
+        threshold=CALIBRATION_THRESHOLD,
+    )
+    report["reference_model"] = args.reference_model
+    report["reference_judging"] = summary.model_dump(mode="json")
+    text = json.dumps(report, ensure_ascii=False, indent=1) + "\n"
+    (out / "calibration.json").write_text(text, encoding="utf-8")
+    print(text)
     return 0
 
 
@@ -310,6 +372,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return asyncio.run(_run(case_set, args))
         if args.command == "judge":
             return asyncio.run(_judge(case_set, args))
+        if args.command == "calibrate":
+            return asyncio.run(_calibrate(case_set, args))
         return _analyze(case_set, args)
     except (HybridCLIError, HybridBudgetError) as exc:
         print(str(exc), file=sys.stderr)
