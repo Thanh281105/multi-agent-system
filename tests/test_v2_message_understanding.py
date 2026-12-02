@@ -123,3 +123,34 @@ async def test_merchant_messages_are_not_restated() -> None:
             "xin chào", _context(mode=ConversationMode.MERCHANT)
         )
     assert "v2_message_understanding" not in runtime.stages
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("message", "restated"),
+    [
+        (
+            "Có cuốn nào dày từ 250 trang trở lên không?",
+            "Tìm sách dày từ 250 trang trở lên",
+        ),
+        (
+            "Trong mấy cuốn đó cuốn nào rẻ nhất?",
+            "Trong các cuốn đó, cuốn nào rẻ nhất?",
+        ),
+    ],
+)
+async def test_restatement_of_follow_up_keeps_remembered_topic(
+    message: str, restated: str
+) -> None:
+    """A follow-up naming no topic keeps it, whatever the restatement says."""
+
+    from tests.test_v2_conversation_memory import ctx
+
+    runtime = _UnderstandingRuntime(
+        {"kind": "book_request", "restated_request": restated}
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            message, ctx(catalog_query="kỹ năng sống", max_price_vnd=80_000)
+        )
+    assert planned.catalog_query == "kỹ năng sống"

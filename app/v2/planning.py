@@ -221,7 +221,7 @@ _MEMORY_ACKNOWLEDGMENT_PATTERN = re.compile(
 )
 _QUERY_PREFIX_PATTERN = re.compile(
     r"^(?:(?:hãy|vui lòng|giúp(?:\s+(?:mình|tôi))?|cho tôi|cho mình|"
-    r"mình muốn|tôi muốn)\s+)*"
+    r"mình muốn|tôi muốn|(?:mình|tôi|em)\s+đang)\s+)*"
     r"(?:(?:xem\s+)?(?:review|đánh giá|nhận xét)|"
     r"tìm|kiếm|xem|gợi ý|đề xuất|recommend|find|search|so sánh|compare|"
     r"(?:khách hàng|người mua)\s+(?:review|đánh giá|nhận xét)|"
@@ -235,7 +235,8 @@ _QUERY_PREFIX_PATTERN = re.compile(
 _QUERY_TRAILING_CLAUSE_PATTERN = re.compile(
     r"\s*(?:,|;|\bvà\b|\band\b)\s*"
     r"(?:cho biết|xem|kiểm tra|so sánh|compare|review|đánh giá|nhận xét|"
-    r"phàn nàn|khiếu nại|chủ đề|nội dung|giá|price)\b.*$",
+    r"phàn nàn|khiếu nại|chủ đề|nội dung|giá|price|"
+    r"chỉ\s+(?:lấy|cần|chọn|muốn))\b.*$",
     re.IGNORECASE,
 )
 _GENERIC_QUERY_TERMS = frozenset(
@@ -539,6 +540,14 @@ class BoundedV2Planner:
                 # A restatement may only refine a read request, never turn it
                 # into a write proposal the user did not ask for.
                 if restated.proposal is None:
+                    # A follow-up that names no new topic keeps the remembered
+                    # one; a restatement must not turn filler into a keyword.
+                    remembered = _remembered_catalog_query(context)
+                    if (
+                        remembered is not None
+                        and _extract_catalog_query(message.strip()) is None
+                    ):
+                        restated = replace(restated, catalog_query=remembered)
                     request = restated
         excluded = _excluded_product_ids(message, context)
         if excluded:
@@ -1236,6 +1245,10 @@ def context_constraints_from_message(message: str) -> tuple[ContextConstraint, .
             constraints.append(
                 ContextConstraint(key="max_price_vnd", value=parsed.max_price_vnd)
             )
+    for key in ("min_rating", "max_rating", "min_page_count", "max_page_count"):
+        value = getattr(parsed, key)
+        if value is not None:
+            constraints.append(ContextConstraint(key=key, value=value))
     if parsed.catalog_query is not None:
         constraints.append(
             ContextConstraint(key="catalog_query", value=parsed.catalog_query)
@@ -1900,6 +1913,13 @@ _SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
     r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b",
     re.IGNORECASE,
 )
+
+
+def _remembered_catalog_query(context: PlanningContext) -> str | None:
+    for constraint in context.model_context.active_constraints:
+        if constraint.key == "catalog_query" and isinstance(constraint.value, str):
+            return constraint.value[:300] or None
+    return None
 
 
 def _excluded_product_ids(message: str, context: PlanningContext) -> tuple[int, ...]:

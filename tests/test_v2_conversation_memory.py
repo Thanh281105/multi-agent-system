@@ -160,3 +160,30 @@ async def test_thanks_only_turn_runs_nothing_and_keeps_memory(message: str) -> N
     assert planned.intent == "conversation.thanks"
     assert planned.initial_operations == ()
     assert context_constraints_from_message(message) == ()
+
+
+def test_rating_and_page_bounds_are_remembered() -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    values = {
+        c.key: c.value
+        for c in context_constraints_from_message(
+            "Tìm sách kỹ năng sống từ 4.5 sao trở lên, dày từ 250 trang"
+        )
+    }
+    assert values.get("min_rating") == 4.5
+    assert values.get("min_page_count") == 250
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Mình đang tìm sách học tiếng Anh, chỉ lấy loại đánh giá từ 4.7 sao trở lên.",
+        "Tôi đang tìm sách học tiếng Anh",
+    ],
+)
+def test_shopper_lead_in_is_not_part_of_the_topic(message: str) -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    values = {c.key: c.value for c in context_constraints_from_message(message)}
+    assert values.get("catalog_query") == "học tiếng Anh"
