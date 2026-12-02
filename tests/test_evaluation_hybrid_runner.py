@@ -326,7 +326,7 @@ def test_sql_conversation_creator_seeds_shopper_offers_once_per_store() -> None:
 
     @contextmanager
     def session_factory():
-        yield SimpleNamespace(add=added.append, begin=nullcontext)
+        yield SimpleNamespace(add=added.append, begin=nullcontext, get=lambda *_: None)
 
     seeded: list[tuple[str, str]] = []
 
@@ -359,3 +359,37 @@ async def test_discarded_output_starts_new_conversations(tmp_path: Path) -> None
     first_ids = {conv for _, conv, _ in first.log}
     second_ids = {conv for _, conv, _ in second.log}
     assert first_ids and second_ids and not first_ids & second_ids
+
+
+@pytest.mark.asyncio
+async def test_resume_skips_a_conversation_left_by_a_crash_before_any_row(
+    tmp_path: Path,
+) -> None:
+    """A crash before a cell's first row leaves its conversation but no record."""
+
+    from app.evaluation.hybrid.runner import ConversationExistsError
+
+    existing: set[str] = set()
+
+    def create(conversation_id: str, context: Any, title: str) -> None:
+        if conversation_id in existing:
+            raise ConversationExistsError(conversation_id)
+        existing.add(conversation_id)
+
+    composer = _Composer()
+    path = tmp_path / "obs.jsonl"
+    await _run(composer, path, repetitions=1, create_conversation=create)
+    rows = load_observations(path)
+    crashed = next(row.conversation_id for row in rows if row.case_id == "case_a")
+    kept = [
+        line
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if json.loads(line)["conversation_id"] != crashed
+    ]
+    path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+
+    summary = await _run(composer, path, repetitions=1, create_conversation=create)
+
+    assert summary.cells_run == 1
+    rerun = [row for row in load_observations(path) if row.case_id == "case_a"]
+    assert {row.conversation_id for row in rerun} - {crashed}

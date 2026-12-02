@@ -101,6 +101,10 @@ PlanningContextFactory = Callable[[HybridVariantId, GoldCase, int], Any]
 ConversationCreator = Callable[[str, Any, str], None]
 
 
+class ConversationExistsError(RuntimeError):
+    """The conversation id is already taken, e.g. by a crashed earlier attempt."""
+
+
 def cell_key(case_id: str, variant_id: str, repetition: int) -> str:
     return f"{case_id}|{variant_id}|{repetition}"
 
@@ -193,6 +197,8 @@ def sql_conversation_creator(
             )
             seeded.add(store)
         with session_factory() as session, session.begin():
+            if session.get(V2Conversation, conversation_id) is not None:
+                raise ConversationExistsError(conversation_id)
             session.add(
                 V2Conversation(
                     id=conversation_id,
@@ -365,10 +371,17 @@ async def run_cells(
                     stopped = True
                     continue
                 attempt = attempts.get(key, 0) + 1
-                conversation_id = _conversation_id(namespace, key, attempt)
                 runtime = runtimes[variant]
                 context = context_for(variant, case, repetition)
-                create(conversation_id, context, f"hybrid:{key}")
+                # A crash before a cell's first row leaves its conversation
+                # behind without an attempt record; move past such ids.
+                while True:
+                    conversation_id = _conversation_id(namespace, key, attempt)
+                    try:
+                        create(conversation_id, context, f"hybrid:{key}")
+                        break
+                    except ConversationExistsError:
+                        attempt += 1
                 for turn in case.turns:
                     outcome, error_code, latency = await _run_turn(
                         runtime.turn_service,
