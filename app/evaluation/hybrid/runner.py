@@ -189,8 +189,10 @@ def sql_conversation_creator(session_factory: Any) -> ConversationCreator:
     return create
 
 
-def _conversation_id(key: str, attempt: int) -> str:
-    digest = hashlib.sha256(f"{key}|{attempt}".encode()).hexdigest()[:24]
+def _conversation_id(namespace: str, key: str, attempt: int) -> str:
+    # The namespace (budget account + case set) keeps separate runs from
+    # colliding on the durable conversation rows of an earlier run.
+    digest = hashlib.sha256(f"{namespace}|{key}|{attempt}".encode()).hexdigest()[:24]
     return f"hyb-{digest}"
 
 
@@ -312,6 +314,7 @@ async def run_cells(
     context_for = planning_context or shopper_planning_context(shared.versions)
     create = create_conversation or sql_conversation_creator(shared.session_factory)
     runtimes = {variant: composer.compose(variant) for variant in variants}
+    namespace = f"{shared.budget_account_id}|{case_set.sha256()}"
 
     existing = _read_rows(out_path)
     spent = sum((row.estimated_cost_usd for row in existing), _ZERO)
@@ -340,7 +343,7 @@ async def run_cells(
                     stopped = True
                     continue
                 attempt = attempts.get(key, 0) + 1
-                conversation_id = _conversation_id(key, attempt)
+                conversation_id = _conversation_id(namespace, key, attempt)
                 runtime = runtimes[variant]
                 context = context_for(variant, case, repetition)
                 create(conversation_id, context, f"hybrid:{key}")

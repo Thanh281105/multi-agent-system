@@ -304,3 +304,14 @@ async def test_each_cell_creates_its_own_conversation_first(tmp_path: Path) -> N
     assert len(created) == 12 == len({conv for conv, _ in created})
     assert {conv for _, conv, _ in composer.log} == {conv for conv, _ in created}
     assert all(title.startswith("hybrid:") for _, title in created)
+
+
+@pytest.mark.asyncio
+async def test_conversation_ids_differ_between_budget_accounts(tmp_path: Path) -> None:
+    first, second = _Composer(), _Composer()
+    second.shared_services.budget_account_id = "hybrid-other-account"
+    await _run(first, tmp_path / "a.jsonl", repetitions=1)
+    await _run(second, tmp_path / "b.jsonl", repetitions=1)
+    first_ids = {conv for _, conv, _ in first.log}
+    second_ids = {conv for _, conv, _ in second.log}
+    assert first_ids and second_ids and not first_ids & second_ids
