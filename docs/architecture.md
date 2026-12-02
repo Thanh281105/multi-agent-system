@@ -133,6 +133,19 @@ lease, usage ledger, evidence binding và terminal result được lưu để re
 resume đọc lại trạng thái đã settle. V2 không dùng transcript memory của fixture
 Phase 1 làm authority.
 
+Với chế độ shopper, mỗi lượt còn có hai bước sau planner (xem
+[spec định tuyến lai](superpowers/specs/2026-12-02-hybrid-routing-chatbot-design.md)):
+
+- **Trạng thái hội thoại.** Bảng `v2_conversation_state` giữ điều kiện
+  cứng (giá, chủ đề, tác giả…), sở thích mềm, lần sửa và cuốn đã gợi ý. Lượt
+  mới được hợp nhất với trạng thái cũ trước khi lập kế hoạch; trạng thái được
+  ghi bằng compare-and-swap theo chủ sở hữu và hết hạn sau `V2_CONVERSATION_STATE_TTL_SECONDS`.
+- **Bộ định tuyến luật.** `RuleRouterV1` (`app/v2/routing.py`) đọc đặc trưng của
+  kế hoạch đã duyệt và chọn `single` (một agent trả lời) hoặc `multi` (gọi thêm
+  ý kiến chuyên gia, cho phép lượt tiếp nối). `V2_ROUTING_MODE=hybrid|single|multi`
+  chọn bộ định tuyến luật hoặc ép một cấu hình cố định. Quyết định được trả về
+  trong `TurnResult.routing` và không đổi hành vi kiểm tra quyền hay ngân sách.
+
 Correlation IDs được truyền xuyên suốt. Model modes:
 
 | Mode | Semantics |
