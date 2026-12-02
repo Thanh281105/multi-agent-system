@@ -187,3 +187,17 @@ def test_shopper_lead_in_is_not_part_of_the_topic(message: str) -> None:
 
     values = {c.key: c.value for c in context_constraints_from_message(message)}
     assert values.get("catalog_query") == "học tiếng Anh"
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Cho mình xem mấy cuốn sách thiếu nhi không quá 60 nghìn.",
+        "Gợi ý vài cuốn sách thiếu nhi",
+    ],
+)
+def test_vague_quantity_is_not_part_of_the_topic(message: str) -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    values = {c.key: c.value for c in context_constraints_from_message(message)}
+    assert values.get("catalog_query") == "thiếu nhi"

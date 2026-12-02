@@ -229,6 +229,7 @@ _QUERY_PREFIX_PATTERN = re.compile(
     r"(?:(?:cho tôi|giúp tôi|cho mình|giúp mình)\s+)?"
     rf"(?:(?:tối đa\s+)?(?:{_COUNT_VALUE_PATTERN})\s*"
     r"(?:cuốn|quyển|sách|books?)\s+)?"
+    r"(?:(?:mấy|vài|một vài|một số)\s+)?"
     r"(?:(?:cuốn|quyển)\s+)?(?:cuốn sách|quyển sách|sách|books?)?\s*(?:của\s+)?",
     re.IGNORECASE,
 )
