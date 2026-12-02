@@ -642,6 +642,14 @@ class UsageSummary(V2Contract):
         return self
 
 
+class MemorySnapshot(V2Contract):
+    """What the assistant currently remembers for this conversation."""
+
+    hard_constraints: dict[str, int | float | str] = Field(default_factory=dict)
+    soft_preferences: dict[str, int] = Field(default_factory=dict)
+    pending_clarification: str | None = None
+
+
 class TurnResult(V2Contract):
     outcome: DialogueOutcome
     answer: str = Field(min_length=1, max_length=20_000)
@@ -658,6 +666,7 @@ class TurnResult(V2Contract):
         default=(), max_length=MAX_EXPERT_STEPS
     )
     warnings: tuple[str, ...] = ()
+    memory: MemorySnapshot | None = None
 
     @model_validator(mode="after")
     def validate_references(self) -> TurnResult:

@@ -43,6 +43,7 @@ from app.v2.authorization import (
     bind_request_authorization,
 )
 from app.v2.contracts import ConversationMode, ConversationSummary
+from app.v2.conversation_state import ConversationStateStore
 from app.v2.execution import (
     DurableOperationExecutor,
     DurableReadTurnExecutor,
@@ -456,6 +457,11 @@ class V2RuntimeFactory:
             draft_max_output_tokens=self._config.openai_max_output_tokens,
             verifier_max_output_tokens=self._config.openai_max_output_tokens,
         )
+        state_ttl = self._config.v2_conversation_state_ttl_seconds
+
+        def state_store_factory(session: Session) -> ConversationStateStore:
+            return ConversationStateStore(session, ttl_seconds=state_ttl)
+
         supervisor = V2ReadSupervisor(
             session_factory,
             planner=planner,
@@ -463,6 +469,7 @@ class V2RuntimeFactory:
             answer_producer=cast(SupervisorAnswerProducer, answer_producer),
             knowledge_resolver=read_tools.reopen_knowledge,
             action_service=action_service,
+            state_store_factory=state_store_factory,
         )
         pricing_loader = (
             self._pricing_manifest_loader or _default_pricing_manifest_loader
@@ -475,6 +482,7 @@ class V2RuntimeFactory:
             session_factory,
             supervisor,
             budget_ledger=budget_ledger,
+            state_store_factory=state_store_factory,
         )
         turn_service = V2TurnService(executor)
         model_snapshot = V2ModelSnapshot(

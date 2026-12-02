@@ -77,6 +77,15 @@ async def test_known_constraint_not_reasked_on_followup() -> None:
     search = planned.initial_operations[0].parameters
     assert search["max_price_vnd"] == 200_000
     assert search["exclude_product_ids"] == [11, 12]
+    assert search["query"] == "kinh tế"
+
+
+@pytest.mark.parametrize("message", ["cuốn khác đi", "Cho mình quyển khác nhé"])
+def test_another_book_request_is_not_a_catalog_query(message: str) -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    keys = {item.key for item in context_constraints_from_message(message)}
+    assert "catalog_query" not in keys
 
 
 @pytest.mark.asyncio
@@ -108,3 +117,14 @@ def test_catalog_search_excludes_ids() -> None:
 
 def test_conflict_clarification_text_is_plain_vietnamese() -> None:
     assert "khoảng giá" in _clarification_answer("constraint_conflict")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("message", ["cảm ơn bạn", "Cám ơn nhiều nhé!", "ok cảm ơn"])
+async def test_thanks_only_turn_runs_nothing_and_keeps_memory(message: str) -> None:
+    from app.v2.planning import context_constraints_from_message
+
+    planned = await planner.plan(message, ctx(catalog_query="kinh tế"))
+    assert planned.intent == "conversation.thanks"
+    assert planned.initial_operations == ()
+    assert context_constraints_from_message(message) == ()

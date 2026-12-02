@@ -43,17 +43,33 @@ from app.v2.contracts import (
     EvidenceKind,
     EvidenceReference,
     ExecutionRecord,
+    MemorySnapshot,
     PlanRevision,
     PlanStep,
     PlanTrace,
     TurnResult,
 )
+from app.v2.conversation_state import (
+    ConversationState,
+    ConversationStateStore,
+    StateRevisionConflictError,
+    approximate_price_target,
+    reconcile_constraints,
+    record_suggestions,
+    removal_keys_from_message,
+)
 from app.v2.execution import (
+    DurableExecutionError,
     DurableOperationExecutor,
     OperationBatch,
     TurnComputation,
 )
-from app.v2.planning import BoundedV2Planner, PlannedTurn, PlanningContext
+from app.v2.planning import (
+    BoundedV2Planner,
+    PlannedTurn,
+    PlanningContext,
+    context_constraints_from_message,
+)
 from app.v2.registry import (
     CartReadInput,
     CheckoutInput,
@@ -117,6 +133,7 @@ class V2ReadSupervisor:
         knowledge_resolver: KnowledgeResolver | None = None,
         action_service: V2ActionService | None = None,
         continuation_enabled: bool = True,
+        state_store_factory: Callable[[Session], ConversationStateStore] | None = None,
     ) -> None:
         if type(continuation_enabled) is not bool:
             raise TypeError("continuation_enabled must be a bool")
@@ -127,6 +144,7 @@ class V2ReadSupervisor:
         self.knowledge_resolver = knowledge_resolver
         self.action_service = action_service
         self.continuation_enabled = continuation_enabled
+        self.state_store_factory = state_store_factory
 
     def read_turn_proposal(
         self,
@@ -181,6 +199,109 @@ class V2ReadSupervisor:
         deadline_monotonic: float,
     ) -> TurnComputation:
         planned = await self.planner.plan(message, context)
+        if self.state_store_factory is None:
+            return await self._run_planned(
+                planned,
+                conversation_id=conversation_id,
+                turn_id=turn_id,
+                lease_owner=lease_owner,
+                message=message,
+                context=context,
+                deadline_monotonic=deadline_monotonic,
+            )
+        current = {
+            item.key: item.value for item in context_constraints_from_message(message)
+        }
+        removals = removal_keys_from_message(message)
+        target = approximate_price_target(message)
+
+        def merge_turn(state: ConversationState) -> ConversationState:
+            return reconcile_constraints(
+                state,
+                current,
+                removals=removals,
+                target_price_vnd=target,
+                turn_id=turn_id,
+            ).state
+
+        # Memory is committed before any tool runs, so a failed or retried
+        # turn never loses what the shopper already said.
+        memory = await asyncio.to_thread(
+            self._update_memory, conversation_id, context, merge_turn
+        )
+        computation = await self._run_planned(
+            planned,
+            conversation_id=conversation_id,
+            turn_id=turn_id,
+            lease_owner=lease_owner,
+            message=message,
+            context=context,
+            deadline_monotonic=deadline_monotonic,
+        )
+        suggested = computation.candidate_product_ids
+        if suggested:
+            try:
+                memory = await asyncio.to_thread(
+                    self._update_memory,
+                    conversation_id,
+                    context,
+                    lambda state: record_suggestions(state, suggested, selected=()),
+                )
+            except DurableExecutionError:
+                # The answer is already grounded; losing the suggestion list
+                # only means "cuốn khác" may repeat a book next turn.
+                pass
+        snapshot = MemorySnapshot(
+            hard_constraints=dict(memory.hard_constraints),
+            soft_preferences=dict(memory.soft_preferences),
+            pending_clarification=memory.pending_clarification,
+        )
+        return replace(
+            computation,
+            result=computation.result.model_copy(update={"memory": snapshot}),
+        )
+
+    def _update_memory(
+        self,
+        conversation_id: str,
+        context: PlanningContext,
+        change: Callable[[ConversationState], ConversationState],
+    ) -> ConversationState:
+        assert self.state_store_factory is not None
+        binding = context.access.binding
+        authorization = AuthorizationContext(
+            tenant_id=binding.tenant_id,
+            principal_id=binding.principal_id,
+            scopes=context.access.scopes,
+        )
+        for _attempt in range(2):
+            with self.session_factory() as session:
+                store = self.state_store_factory(session)
+                loaded = store.load(authorization, conversation_id)
+                updated = change(loaded.state)
+                try:
+                    store.compare_and_set(
+                        authorization,
+                        conversation_id,
+                        expected_revision=loaded.revision,
+                        state=updated,
+                    )
+                except StateRevisionConflictError:
+                    continue
+                return updated
+        raise DurableExecutionError("conversation_state_conflict")
+
+    async def _run_planned(
+        self,
+        planned: PlannedTurn,
+        *,
+        conversation_id: str,
+        turn_id: str,
+        lease_owner: str,
+        message: str,
+        context: PlanningContext,
+        deadline_monotonic: float,
+    ) -> TurnComputation:
         fallback_reasons = (
             (planned.fallback_reason,) if planned.fallback_reason is not None else ()
         )
@@ -189,6 +310,16 @@ class V2ReadSupervisor:
                 outcome=DialogueOutcome.ANSWERED,
                 answer="Được, mình sẽ giữ cuốn sách vừa nêu làm ngữ cảnh cho lượt "
                 "tiếp theo.",
+                plan=_plan_trace(planned, (), None, None),
+            )
+            return TurnComputation(
+                result=result,
+                fallback_reasons=fallback_reasons,
+            )
+        if planned.intent == "conversation.thanks":
+            result = TurnResult(
+                outcome=DialogueOutcome.ANSWERED,
+                answer="Không có gì! Khi cần tìm thêm sách, bạn cứ nhắn mình nhé.",
                 plan=_plan_trace(planned, (), None, None),
             )
             return TurnComputation(
@@ -491,6 +622,7 @@ class V2ReadSupervisor:
             fallback_reasons=fallback_reasons,
             knowledge_retrievals=assessment.knowledge_retrievals_used,
             draft_repairs=grounded.draft_repairs,
+            candidate_product_ids=tuple(assessment.candidate_product_ids),
         )
 
     async def _read_and_create_proposal(

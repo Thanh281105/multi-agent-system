@@ -509,6 +509,15 @@ class BoundedV2Planner:
         self.message_understanding = message_understanding
 
     async def plan(self, message: str, context: PlanningContext) -> PlannedTurn:
+        if _is_thanks_only(message):
+            return replace(
+                _conversation_greeting_turn(
+                    _plan_id(message, context, candidate_limit=MAX_CANDIDATES),
+                    message,
+                ),
+                intent="conversation.thanks",
+                template_id="conversation_thanks",
+            )
         request = _deterministic_request(message, context)
         understood = await self._understand_message(message, request, context)
         if understood is not None:
@@ -1203,6 +1212,7 @@ def context_constraints_from_message(message: str) -> tuple[ContextConstraint, .
     price_text = _QUOTED_QUERY_PATTERN.sub(" ", cleaned)
     if (
         _is_confirmation_only(cleaned)
+        or _is_thanks_only(cleaned)
         or _CHECKOUT_ACTION_PATTERN.fullmatch(cleaned) is not None
         or _PRICE_ACTION_MARKER.search(price_text) is not None
         or _EMBEDDED_PRICE_ACTION_MARKER.search(price_text) is not None
@@ -1861,6 +1871,26 @@ _ANOTHER_BOOK_PATTERN = re.compile(
 )
 
 
+_THANKS_ONLY_PATTERN = re.compile(
+    r"(?:(?:ok|oke|okay|vâng|dạ|được rồi)[\s,.!]*)?"
+    r"(?:cảm ơn|cám ơn|thanks|thank you)"
+    r"(?:\s+(?:bạn|nhé|nha|nhiều|rất nhiều|ạ|nhé bạn))*\s*[.!]*",
+    re.IGNORECASE,
+)
+
+
+def _is_thanks_only(message: str) -> bool:
+    return _THANKS_ONLY_PATTERN.fullmatch(message.strip()) is not None
+
+
+_ANOTHER_BOOK_ONLY_PATTERN = re.compile(
+    r"(?:(?:cho|gợi ý|tìm)\s+(?:mình|tôi|em)?\s*)?"
+    r"(?:một\s+|1\s+)?(?:cuốn|quyển|sách|cái|bộ)\s+khác"
+    r"(?:\s+(?:đi|nhé|nha|nhỉ|được không|với|xem|nữa))*\s*[.!?]*",
+    re.IGNORECASE,
+)
+
+
 def _excluded_product_ids(message: str, context: PlanningContext) -> tuple[int, ...]:
     excluded = context.model_context.excluded_product_ids
     if not excluded or _ANOTHER_BOOK_PATTERN.search(message) is None:
@@ -2337,6 +2367,10 @@ def _extract_catalog_query(message: str) -> str | None:
         return quoted.group("query").strip()[:300]
 
     if _is_memory_acknowledgment(message):
+        return None
+
+    # "cuốn khác đi" asks for more of the remembered topic, not a new title.
+    if _ANOTHER_BOOK_ONLY_PATTERN.fullmatch(message.strip()) is not None:
         return None
 
     # A deictic question names no new title, including when a later sentence

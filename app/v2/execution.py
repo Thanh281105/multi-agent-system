@@ -74,6 +74,11 @@ from app.v2.contracts import (
     UsageSummary,
     V2Contract,
 )
+from app.v2.conversation_state import (
+    ConversationStateStore,
+    removal_keys_from_message,
+    state_constraints,
+)
 from app.v2.history import ModelContext, V2HistoryService
 from app.v2.planning import (
     PlanningContext,
@@ -287,6 +292,7 @@ class TurnComputation:
     fallback_reasons: tuple[str, ...] = ()
     knowledge_retrievals: int = 0
     draft_repairs: int = 0
+    candidate_product_ids: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if not 0 <= self.knowledge_retrievals <= MAX_KNOWLEDGE_RETRIEVALS:
@@ -891,6 +897,7 @@ class DurableReadTurnExecutor:
         budget_ledger: SQLProviderBudgetLedger | None = None,
         model_call_observer: FinalizedModelCallObserver | None = None,
         allowed_budget_purposes: frozenset[BudgetPurpose] = frozenset({"chat"}),
+        state_store_factory: Callable[[Session], ConversationStateStore] | None = None,
     ) -> None:
         if not allowed_budget_purposes or not allowed_budget_purposes <= {
             "chat",
@@ -909,6 +916,7 @@ class DurableReadTurnExecutor:
         self.budget_ledger = budget_ledger
         self.model_call_observer = model_call_observer
         self.allowed_budget_purposes = allowed_budget_purposes
+        self.state_store_factory = state_store_factory
 
     async def execute(
         self,
@@ -1431,14 +1439,37 @@ class DurableReadTurnExecutor:
     def _build_model_context(
         self, request: DurableTurnRequest, context: PlanningContext
     ) -> ModelContext:
+        authorization = _authorization(context.access)
         with self.session_factory() as session:
-            return V2HistoryService(session).build_model_context(
-                _authorization(context.access),
+            remembered = None
+            excluded: tuple[int, ...] = ()
+            if self.state_store_factory is not None:
+                loaded = self.state_store_factory(session).load(
+                    authorization, request.conversation_id
+                )
+                # An empty (new or expired) state falls back to the recent-turn
+                # parse so conversations started before memory keep working.
+                if loaded.revision > 0:
+                    removals = removal_keys_from_message(request.message)
+                    remembered = tuple(
+                        item
+                        for item in state_constraints(loaded.state)
+                        if item.key not in removals
+                    )
+                    excluded = loaded.state.suggested_product_ids
+            model_context = V2HistoryService(session).build_model_context(
+                authorization,
                 request.conversation_id,
                 current_constraints=context_constraints_from_message(request.message),
                 current_referenced_product_ids=context.resolved_product_ids,
                 constraint_parser=context_constraints_from_message,
+                state_constraints=remembered,
             )
+        if excluded:
+            model_context = model_context.model_copy(
+                update={"excluded_product_ids": excluded}
+            )
+        return model_context
 
     def _complete_turn(
         self,

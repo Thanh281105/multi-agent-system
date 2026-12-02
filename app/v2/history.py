@@ -348,8 +348,13 @@ class V2HistoryService:
         relevant_preference_keys: Collection[PreferenceKind] | None = None,
         turn_limit: int = MAX_CONTEXT_TURNS,
         constraint_parser: ConstraintParser | None = None,
+        state_constraints: Collection[ContextConstraint] | None = None,
     ) -> ModelContext:
-        """Build bounded context, overlaying validated current request data last."""
+        """Build bounded context, overlaying validated current request data last.
+
+        When ``state_constraints`` is given (durable conversation memory), it
+        replaces constraints re-parsed from the bounded recent-turn window.
+        """
 
         _validate_limit(turn_limit, MAX_CONTEXT_TURNS, "context turn limit")
         conversation = self._live_conversation(authorization, conversation_id)
@@ -383,7 +388,10 @@ class V2HistoryService:
         )
         recent_turns = tuple(_history_turn(row) for row in reversed(rows))
         historical_constraints: tuple[ContextConstraint, ...] = ()
-        if constraint_parser is not None:
+        if state_constraints is not None:
+            historical_constraints = tuple(state_constraints)
+            _validate_unique_constraint_keys(historical_constraints)
+        elif constraint_parser is not None:
             for turn in recent_turns:
                 if turn.user_message is None:
                     continue
