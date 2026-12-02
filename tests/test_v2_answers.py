@@ -1301,3 +1301,115 @@ async def test_real_tool_draft_repair_and_verifier_payloads_fit_shared_bound(
     )
     assert "source_version_id" not in runtime.calls[0]["input_text"]
     assert "data_version_id" not in runtime.calls[0]["input_text"]
+
+
+@pytest.mark.asyncio
+async def test_repair_for_missing_field_keeps_grounded_draft_claims() -> None:
+    price, price_excerpt, price_ref = _catalog_fact(
+        "alpha_kept_price",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="snapshot_price_vnd",
+        value=191000,
+        unit="VND",
+    )
+    pages, pages_excerpt, pages_ref = _catalog_fact(
+        "alpha_missing_pages",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="page_count",
+        value=600,
+        unit="page",
+    )
+    runtime = QueueRuntime(
+        [
+            _fact_draft(price.fact_id),
+            _fact_draft(pages.fact_id, "claim_repaired_fact"),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="required", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_keep_draft_scope")):
+        result = await producer.produce(
+            user_request="Book Alpha giá bao nhiêu, dày bao nhiêu trang?",
+            evidence=ToolEvidence(
+                facts=(price, pages),
+                excerpts=(price_excerpt, pages_excerpt),
+                references=(price_ref, pages_ref),
+            ),
+            allowed_subject_ids=frozenset({"product_1"}),
+            allow_repair=True,
+            requirements=(
+                EvidenceRequirement(
+                    EvidenceKind.CATALOG, subject_id="product_1", field="page_count"
+                ),
+            ),
+        )
+
+    assert [call["stage"] for call in runtime.calls] == [
+        "answer.draft",
+        "answer.repair",
+    ]
+    assert "191000" in result.answer.replace(".", "").replace(",", "")
+    assert "600" in result.answer
+    assert result.draft_repairs == 1
+    assert "answer_draft_repaired" in result.warnings
+
+
+@pytest.mark.asyncio
+async def test_kept_draft_claim_gets_unique_claim_id() -> None:
+    price, price_excerpt, price_ref = _catalog_fact(
+        "alpha_clash_price",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="snapshot_price_vnd",
+        value=191000,
+        unit="VND",
+    )
+    pages, pages_excerpt, pages_ref = _catalog_fact(
+        "alpha_clash_pages",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="page_count",
+        value=600,
+        unit="page",
+    )
+    runtime = QueueRuntime(
+        [
+            _fact_draft(price.fact_id, "claim_1"),
+            _fact_draft(pages.fact_id, "claim_1"),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="required", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_clash_scope")):
+        result = await producer.produce(
+            user_request="Book Alpha giá bao nhiêu, dày bao nhiêu trang?",
+            evidence=ToolEvidence(
+                facts=(price, pages),
+                excerpts=(price_excerpt, pages_excerpt),
+                references=(price_ref, pages_ref),
+            ),
+            allowed_subject_ids=frozenset({"product_1"}),
+            allow_repair=True,
+            requirements=(
+                EvidenceRequirement(
+                    EvidenceKind.CATALOG, subject_id="product_1", field="page_count"
+                ),
+            ),
+        )
+
+    assert [call["stage"] for call in runtime.calls] == [
+        "answer.draft",
+        "answer.repair",
+    ]
+    assert "191000" in result.answer.replace(".", "").replace(",", "")
+    assert "600" in result.answer
+    assert result.draft_repairs == 1
+    assert "answer_draft_repaired" in result.warnings
+    ids = [claim.claim_id for claim in result.claims]
+    assert len(ids) == 2 == len(set(ids))

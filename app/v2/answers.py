@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from types import GenericAlias, UnionType
 from typing import Any, Literal, cast
@@ -521,8 +521,9 @@ class GroundedAnswerProducer:
                 requirements=requirements,
             )
 
+        repaired_claims = _keep_draft_claims(check.claims, repaired_check.claims)
         repaired_missing = _missing_requirements(
-            repaired_check.claims, evidence, requirements
+            repaired_claims, evidence, requirements
         )
         repair_warnings = tuple(
             dict.fromkeys(
@@ -538,18 +539,18 @@ class GroundedAnswerProducer:
         )
         if repaired_check.grounded and not repaired_missing:
             return _assemble_result(
-                repaired_check.claims,
+                repaired_claims,
                 evidence,
                 warnings=(*repair_warnings, "answer_draft_repaired"),
                 draft_repairs=1,
             )
         rejection_codes: set[str] = {item.code for item in repaired_check.rejections}
-        if not repaired_missing and repaired_check.claims:
+        if not repaired_missing and repaired_claims:
             _mark_fallback(
                 repaired.metadata, "answer_repair_removed_unsupported_claims"
             )
             return _assemble_result(
-                repaired_check.claims,
+                repaired_claims,
                 evidence,
                 warnings=(
                     *repair_warnings,
@@ -1567,6 +1568,33 @@ def _json_fact_value(value: str | int | Decimal | bool) -> str | int | bool:
     if isinstance(value, Decimal):
         return format(value, "f")
     return value
+
+
+def _keep_draft_claims(
+    draft: tuple[CheckedClaim, ...], repaired: tuple[CheckedClaim, ...]
+) -> tuple[CheckedClaim, ...]:
+    """Keep the draft's checked claims next to the repair's.
+
+    A repair only sees the evidence for missing requirements, so it cannot
+    restate the draft's already-checked claims; dropping them would lose facts
+    the user asked for. Duplicates and claim-ID clashes are resolved here.
+    """
+
+    def key(claim: CheckedClaim) -> tuple[object, ...]:
+        return (claim.kind, claim.fact_ids, claim.evidence_ids, claim.text)
+
+    merged: list[CheckedClaim] = []
+    seen: set[tuple[object, ...]] = set()
+    used_ids: set[str] = set()
+    for claim in (*draft, *repaired):
+        if key(claim) in seen:
+            continue
+        seen.add(key(claim))
+        if claim.claim_id in used_ids:
+            claim = replace(claim, claim_id=f"claim_{len(merged) + 1}_kept")
+        used_ids.add(claim.claim_id)
+        merged.append(claim)
+    return tuple(merged[:_MAX_PUBLIC_CLAIMS])
 
 
 def _assemble_result(
