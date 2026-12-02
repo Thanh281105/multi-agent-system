@@ -207,7 +207,6 @@ nhắn**:
   khác".
 - `selected_product_ids`: sách người dùng đang nói tới hoặc đã chọn. Phần này thay cho
   `_historical_product_ids`.
-- `list_cursor`: dấu vân tay truy vấn, vị trí đang xem và `expires_at` riêng.
 - `pending_clarification`: mã câu hỏi lại đang chờ trả lời, nếu có.
 
 **Quy tắc** (lấy từ nhatrovn):
@@ -238,7 +237,8 @@ kiểm tra khi khởi động):
 | Biến | Mặc định (quyết định của người viết spec) | Tối thiểu |
 |---|---|---|
 | `V2_CONVERSATION_STATE_TTL_SECONDS` | 2.592.000 (30 ngày) | 60 |
-| `V2_LIST_CURSOR_TTL_SECONDS` | 3.600 (1 giờ) | 1 |
+"Cuốn khác" được xử lý bằng cách loại `suggested_product_ids` khỏi lần tìm tiếp theo,
+nên không cần con trỏ danh sách hay TTL riêng cho nó (cập nhật khi viết kế hoạch).
 
 Trạng thái hết hạn được coi như chưa có. Dòng hết hạn được dọn khi có lượt ghi mới, hoặc
 qua lệnh dọn dẹp trong `app/db`. Không cần thêm cache "sách đã kiểm tra" như nhatrovn, vì
