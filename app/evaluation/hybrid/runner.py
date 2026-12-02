@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import random
+import secrets
 from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from pathlib import Path
@@ -207,8 +208,8 @@ def sql_conversation_creator(
 
 
 def _conversation_id(namespace: str, key: str, attempt: int) -> str:
-    # The namespace (budget account + case set) keeps separate runs from
-    # colliding on the durable conversation rows of an earlier run.
+    # The namespace (budget account, case set and the output's run id) keeps
+    # separate or discarded runs from reusing an earlier run's conversations.
     digest = hashlib.sha256(f"{namespace}|{key}|{attempt}".encode()).hexdigest()[:24]
     return f"hyb-{digest}"
 
@@ -331,7 +332,6 @@ async def run_cells(
     context_for = planning_context or shopper_planning_context(shared.versions)
     create = create_conversation or sql_conversation_creator(shared.session_factory)
     runtimes = {variant: composer.compose(variant) for variant in variants}
-    namespace = f"{shared.budget_account_id}|{case_set.sha256()}"
 
     existing = _read_rows(out_path)
     spent = sum((row.estimated_cost_usd for row in existing), _ZERO)
@@ -343,6 +343,11 @@ async def run_cells(
         finished.setdefault(key, set()).add(row.ordinal)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    run_id_path = out_path.with_name(out_path.stem + ".run-id")
+    if not run_id_path.exists():
+        run_id_path.write_text(secrets.token_hex(8) + "\n", encoding="utf-8")
+    run_id = run_id_path.read_text(encoding="utf-8").strip()
+    namespace = f"{shared.budget_account_id}|{case_set.sha256()}|{run_id}"
     cells_total = cells_run = cells_skipped = turns_run = 0
     stopped = False
     for repetition in range(repetitions):

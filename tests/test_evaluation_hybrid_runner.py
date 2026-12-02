@@ -346,3 +346,16 @@ def test_sql_conversation_creator_seeds_shopper_offers_once_per_store() -> None:
     create("hyb-b", context, "hybrid:b")
     assert [row.id for row in added] == ["hyb-a", "hyb-b"]
     assert seeded == [("evaluation", "demo")]
+
+
+@pytest.mark.asyncio
+async def test_discarded_output_starts_new_conversations(tmp_path: Path) -> None:
+    first, second = _Composer(), _Composer()
+    path = tmp_path / "run" / "obs.jsonl"
+    await _run(first, path, repetitions=1)
+    for item in path.parent.iterdir():
+        item.unlink()
+    await _run(second, path, repetitions=1)
+    first_ids = {conv for _, conv, _ in first.log}
+    second_ids = {conv for _, conv, _ in second.log}
+    assert first_ids and second_ids and not first_ids & second_ids
