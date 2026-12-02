@@ -27,8 +27,11 @@ SPLITS = {
         HERE / "dev-cases.json",
         "fdaef04c9a64951ad13a09b483537e84afcd9786a9dc47ebcee2993ed6ed8ba0",
     ),
-    # Filled in when the test set is locked (Task B7).
-    "test": (HERE / "test-cases.json", os.environ.get("HYBRID_TEST_SHA256", "")),
+    # Locked by the preregistration (Task B7).
+    "test": (
+        HERE / "test-cases.json",
+        "4a1f623b92d20687688c3af7ba9d82c32a4c1087709d218b0bb540451a341013",
+    ),
 }
 
 
