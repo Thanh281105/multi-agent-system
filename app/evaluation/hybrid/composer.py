@@ -3,7 +3,8 @@
 All variants share tools, corpus, planner settings, message understanding and
 conversation memory. They differ only in the router: ``sa_rag`` always runs a
 single agent, ``ma_rag`` always runs the expert team, ``hybrid_rag`` lets the
-rule router decide per turn.
+rule router decide per turn. ``hybrid_no_rag`` is ``hybrid_rag`` with document
+retrieval switched off.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from typing import TypeVar, cast
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.evaluation.hybrid.models import HYBRID_VARIANT_ORDER, HybridVariantId
+from app.evaluation.hybrid.models import HYBRID_ALL_VARIANTS, HybridVariantId
 from app.evaluation.v3_variant_runtime import (
     PINNED_GENERATION_MODEL_V3,
     PINNED_MAX_OUTPUT_TOKENS_V3,
@@ -117,6 +118,11 @@ class HybridModelCallRecorder:
                 raise HybridConfigurationError("hybrid_fallback_observed")
             if metadata.stage == "v2_expert_reasoning" and self.variant_id == "sa_rag":
                 raise HybridConfigurationError("single_agent_expert_call_observed")
+            if (
+                metadata.stage == "knowledge_query_plan"
+                and self.variant_id == "hybrid_no_rag"
+            ):
+                raise HybridConfigurationError("retrieval_call_observed_without_rag")
         with self._lock:
             for metadata in calls:
                 if metadata.call_id in self._seen:
@@ -161,8 +167,9 @@ class HybridVariantComposer:
         self.state_ttl_seconds = state_ttl_seconds
 
     def compose(self, variant_id: HybridVariantId) -> HybridVariantRuntime:
-        if variant_id not in HYBRID_VARIANT_ORDER:
+        if variant_id not in HYBRID_ALL_VARIANTS:
             raise HybridConfigurationError("hybrid_variant_unknown")
+        rag_enabled = variant_id != "hybrid_no_rag"
         shared = self.shared_services
         runtime = cast(ModelRuntime, HybridLogicalModelRuntime(self.model_runtime))
         registry = shared.read_tools.registry
@@ -192,7 +199,7 @@ class HybridVariantComposer:
             runtime_mode="required",
             model=PINNED_GENERATION_MODEL_V3,
             reasoning_effort=PINNED_REASONING_EFFORT_V3,
-            rag_enabled=True,
+            rag_enabled=rag_enabled,
             message_understanding=True,
         )
         operation_executor = DurableOperationExecutor(
@@ -205,7 +212,7 @@ class HybridVariantComposer:
                 model=PINNED_GENERATION_MODEL_V3,
                 reasoning_effort=PINNED_REASONING_EFFORT_V3,
             ),
-            rag_enabled=True,
+            rag_enabled=rag_enabled,
         )
         answer_producer = GroundedAnswerProducer(
             runtime,
@@ -226,7 +233,7 @@ class HybridVariantComposer:
             planner=planner,
             operation_executor=operation_executor,
             answer_producer=cast(SupervisorAnswerProducer, answer_producer),
-            knowledge_resolver=read_tools.reopen_knowledge,
+            knowledge_resolver=read_tools.reopen_knowledge if rag_enabled else None,
             action_service=shared.action_service,
             continuation_enabled=True,
             state_store_factory=state_store_factory,

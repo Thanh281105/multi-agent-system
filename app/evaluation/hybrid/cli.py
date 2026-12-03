@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from app.evaluation.hybrid.models import (
+    HYBRID_ALL_VARIANTS,
     HYBRID_VARIANT_ORDER,
     CaseSet,
     CaseSetHashMismatchError,
@@ -40,6 +41,7 @@ DEFAULT_PER_TURN_USD: dict[HybridVariantId, Decimal] = {
     "sa_rag": Decimal("0.004"),
     "ma_rag": Decimal("0.008"),
     "hybrid_rag": Decimal("0.007"),
+    "hybrid_no_rag": Decimal("0.007"),
 }
 DEFAULT_JUDGE_PER_ANSWER_USD = Decimal("0.0004")
 
@@ -77,7 +79,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def _variants(raw: str) -> tuple[HybridVariantId, ...]:
     names = tuple(part.strip() for part in raw.split(",") if part.strip())
-    unknown = [name for name in names if name not in HYBRID_VARIANT_ORDER]
+    unknown = [name for name in names if name not in HYBRID_ALL_VARIANTS]
     if unknown or not names:
         raise HybridCLIError(f"unknown variants: {unknown or raw!r}")
     return cast(tuple[HybridVariantId, ...], names)
@@ -87,7 +89,7 @@ def _per_turn(raw: str) -> dict[HybridVariantId, Decimal]:
     prices = dict(DEFAULT_PER_TURN_USD)
     for part in filter(None, (p.strip() for p in raw.split(","))):
         name, _, value = part.partition("=")
-        if name not in HYBRID_VARIANT_ORDER:
+        if name not in HYBRID_ALL_VARIANTS:
             raise HybridCLIError(f"unknown variant in --per-turn-usd: {name!r}")
         prices[name] = Decimal(value)
     return prices

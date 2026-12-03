@@ -11,8 +11,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.evaluation.v3_gold import AnswerabilityV3, RequiredResponseModeV3
 
-HybridVariantId = Literal["sa_rag", "ma_rag", "hybrid_rag"]
+HybridVariantId = Literal["sa_rag", "ma_rag", "hybrid_rag", "hybrid_no_rag"]
 HYBRID_VARIANT_ORDER: tuple[HybridVariantId, ...] = ("sa_rag", "ma_rag", "hybrid_rag")
+# Added after the main run; kept out of the seeded order so it stays unchanged.
+HYBRID_EXTRA_VARIANTS: tuple[HybridVariantId, ...] = ("hybrid_no_rag",)
+HYBRID_ALL_VARIANTS: tuple[HybridVariantId, ...] = (
+    HYBRID_VARIANT_ORDER + HYBRID_EXTRA_VARIANTS
+)
 CaseCategory = Literal[
     "single_lookup",
     "constrained_suggestion",

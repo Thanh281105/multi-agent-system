@@ -135,3 +135,27 @@ def test_model_answer_repair_is_recorded_not_rejected() -> None:
             ]
         )
     assert len(recorder.snapshot()) == 2
+
+
+def test_hybrid_no_rag_keeps_hybrid_router_and_turns_retrieval_off() -> None:
+    runtime = _composer().compose("hybrid_no_rag")
+    supervisor = runtime.executor.handler
+    assert isinstance(supervisor.router, RuleRouterV1)
+    assert runtime.router_version == "rules-v1.1"
+    assert supervisor.planner.rag_enabled is False
+    assert supervisor.operation_executor.rag_enabled is False
+    assert supervisor.knowledge_resolver is None
+    assert supervisor.planner.message_understanding is True
+    assert supervisor.continuation_enabled is True
+
+
+def test_hybrid_no_rag_rejects_a_retrieval_model_call() -> None:
+    recorder = HybridModelCallRecorder("hybrid_no_rag")
+    with pytest.raises(HybridConfigurationError):
+        recorder.record(
+            [_metadata(7, stage="knowledge_query_plan", agent_id="knowledge")]
+        )
+    recorder.record(
+        [_metadata(8, stage="v2_expert_reasoning", agent_id="product_expert")]
+    )
+    assert len(recorder.snapshot()) == 1

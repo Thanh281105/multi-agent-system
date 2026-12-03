@@ -244,7 +244,7 @@ async def test_actual_spend_stops_before_exceeding_budget(tmp_path: Path) -> Non
 
 def test_variant_order_is_seeded_and_balanced() -> None:
     assert variant_order("case_a", 0) == variant_order("case_a", 0)
-    assert sorted(variant_order("case_a", 0)) == sorted(HYBRID_VARIANT_ORDER)
+    assert sorted(variant_order("case_a", 0)[:3]) == sorted(HYBRID_VARIANT_ORDER)
     first = Counter(
         variant_order(f"case_{i}", rep)[0] for i in range(40) for rep in range(5)
     )
@@ -447,3 +447,31 @@ async def test_cli_analyze_rejects_turns_with_missing_runs(
     path.write_text("\n".join(rows[:-1]) + "\n", encoding="utf-8")
     assert cli_main(argv) == 3
     assert "incomplete_runs" in capsys.readouterr().err
+
+
+def test_extra_variant_runs_after_the_original_seeded_order() -> None:
+    assert HYBRID_VARIANT_ORDER == ("sa_rag", "ma_rag", "hybrid_rag")
+    order = variant_order("case_a", 0)
+    assert order[:3] == tuple(v for v in order if v in HYBRID_VARIANT_ORDER)
+    assert order[3:] == ("hybrid_no_rag",)
+
+
+def test_cli_dry_run_accepts_hybrid_no_rag(tmp_path: Path, capsys: Any) -> None:
+    path = tmp_path / "cases.json"
+    path.write_text(_case_set().canonical_json(), encoding="utf-8")
+    code = cli_main(
+        [
+            "dry-run",
+            "--cases",
+            str(path),
+            "--expected-sha256",
+            _case_set().sha256(),
+            "--repetitions",
+            "5",
+            "--variants",
+            "hybrid_no_rag",
+        ]
+    )
+    out = capsys.readouterr().out
+    assert code == 0
+    assert "cells: 10" in out and "turns: 15" in out

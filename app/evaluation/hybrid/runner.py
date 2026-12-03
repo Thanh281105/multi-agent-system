@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.db.v2_repository import canonical_turn_id
 from app.evaluation.hybrid.models import (
+    HYBRID_EXTRA_VARIANTS,
     HYBRID_VARIANT_ORDER,
     CaseSet,
     GoldCase,
@@ -114,7 +115,7 @@ def variant_order(case_id: str, repetition: int) -> tuple[HybridVariantId, ...]:
 
     order = list(HYBRID_VARIANT_ORDER)
     random.Random(f"{ORDER_SEED}|{case_id}|{repetition}").shuffle(order)
-    return tuple(order)
+    return tuple(order) + HYBRID_EXTRA_VARIANTS
 
 
 def estimate_cost(
