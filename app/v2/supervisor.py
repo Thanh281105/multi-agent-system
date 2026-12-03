@@ -102,6 +102,9 @@ KnowledgeResolver = Callable[
 ]
 
 
+MEMORY_PURGE_INTERVAL_SECONDS = 3600.0
+
+
 class GroundedAnswerProducer(Protocol):
     async def produce(
         self,
@@ -149,6 +152,7 @@ class V2ReadSupervisor:
         self.action_service = action_service
         self.continuation_enabled = continuation_enabled
         self.state_store_factory = state_store_factory
+        self._next_purge_at = 0.0
         # Without a router every turn keeps the legacy multi-agent behaviour.
         self.router: TurnRouter = router or FixedRouter(Topology.MULTI)
 
@@ -259,7 +263,9 @@ class V2ReadSupervisor:
                     self._update_memory,
                     conversation_id,
                     context,
-                    lambda state: record_suggestions(state, suggested, selected=()),
+                    lambda state: record_suggestions(
+                        state, suggested, selected=(), turn_id=turn_id
+                    ),
                 )
             except DurableExecutionError:
                 # The answer is already grounded; losing the suggestion list
@@ -290,6 +296,7 @@ class V2ReadSupervisor:
             principal_id=binding.principal_id,
             scopes=context.access.scopes,
         )
+        self._purge_expired_memory()
         for _attempt in range(2):
             with self.session_factory() as session:
                 store = self.state_store_factory(session)
@@ -306,6 +313,19 @@ class V2ReadSupervisor:
                     continue
                 return updated
         raise DurableExecutionError("conversation_state_conflict")
+
+    def _purge_expired_memory(self) -> None:
+        """Delete expired memory of all conversations, at most once an hour."""
+
+        assert self.state_store_factory is not None
+        if monotonic() < self._next_purge_at:
+            return
+        self._next_purge_at = monotonic() + MEMORY_PURGE_INTERVAL_SECONDS
+        try:
+            with self.session_factory() as session:
+                self.state_store_factory(session).purge_expired()
+        except Exception:  # noqa: BLE001 - cleanup must never fail a turn
+            pass
 
     async def _run_planned(
         self,

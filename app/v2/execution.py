@@ -76,6 +76,7 @@ from app.v2.contracts import (
 )
 from app.v2.conversation_state import (
     ConversationStateStore,
+    excluded_product_ids,
     removal_keys_from_message,
     state_constraints,
 )
@@ -1449,16 +1450,15 @@ class DurableReadTurnExecutor:
                 loaded = self.state_store_factory(session).load(
                     authorization, request.conversation_id
                 )
-                # An empty (new or expired) state falls back to the recent-turn
-                # parse so conversations started before memory keep working.
-                if loaded.revision > 0:
-                    removals = removal_keys_from_message(request.message)
-                    remembered = tuple(
-                        item
-                        for item in state_constraints(loaded.state)
-                        if item.key not in removals
-                    )
-                    excluded = loaded.state.suggested_product_ids
+                # Memory is the only source of remembered conditions: an
+                # expired state stays empty instead of re-reading old turns.
+                removals = removal_keys_from_message(request.message)
+                remembered = tuple(
+                    item
+                    for item in state_constraints(loaded.state)
+                    if item.key not in removals
+                )
+                excluded = excluded_product_ids(loaded.state, request.turn_id)
             model_context = V2HistoryService(session).build_model_context(
                 authorization,
                 request.conversation_id,

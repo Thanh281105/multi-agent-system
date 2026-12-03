@@ -78,6 +78,12 @@ class ConversationState(V2Contract):
         default=(), max_length=MAX_SELECTED_PRODUCTS
     )
     pending_clarification: str | None = None
+    # The turn that last added suggestions, and the list before it did, so a
+    # retried turn does not exclude the books it suggested itself.
+    suggestion_turn_id: str | None = None
+    suggested_before_turn: tuple[int, ...] = Field(
+        default=(), max_length=MAX_SUGGESTED_PRODUCTS
+    )
 
     @field_validator("hard_constraints")
     @classmethod
@@ -237,6 +243,8 @@ def reconcile_constraints(
             suggested_product_ids=state.suggested_product_ids,
             selected_product_ids=state.selected_product_ids,
             pending_clarification=pending,
+            suggestion_turn_id=state.suggestion_turn_id,
+            suggested_before_turn=state.suggested_before_turn,
         )
     )
 
@@ -258,9 +266,17 @@ def record_suggestions(
     product_ids: Sequence[int],
     *,
     selected: Sequence[int],
+    turn_id: str,
 ) -> ConversationState:
+    before = (
+        state.suggested_before_turn
+        if state.suggestion_turn_id == turn_id
+        else state.suggested_product_ids
+    )
     return state.model_copy(
         update={
+            "suggestion_turn_id": turn_id,
+            "suggested_before_turn": before,
             "suggested_product_ids": _bounded_unique(
                 state.suggested_product_ids, product_ids, MAX_SUGGESTED_PRODUCTS
             ),
@@ -271,6 +287,14 @@ def record_suggestions(
             ),
         }
     )
+
+
+def excluded_product_ids(state: ConversationState, turn_id: str) -> tuple[int, ...]:
+    """Books earlier turns suggested; a retried turn keeps its own."""
+
+    if state.suggestion_turn_id == turn_id:
+        return state.suggested_before_turn
+    return state.suggested_product_ids
 
 
 def state_constraints(state: ConversationState) -> tuple[ContextConstraint, ...]:

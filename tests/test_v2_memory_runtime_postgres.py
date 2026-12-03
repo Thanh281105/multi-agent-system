@@ -289,6 +289,54 @@ async def test_turn_result_exposes_memory_snapshot_without_raw_text(
         assert "dưới 200.000" not in str(row.state_json)
 
 
+def _expire_memory(sessions: sessionmaker[Session], conversation_id: str) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    with sessions() as session, session.begin():
+        row = session.get(V2ConversationState, conversation_id)
+        assert row is not None
+        row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+
+
+@pytest.mark.asyncio
+async def test_expired_memory_does_not_reapply_old_conditions(store: _Store) -> None:
+    tools = read_tools(store.sessions)
+    dispatcher = _RecordingDispatcher(tools)
+    runtime = _runtime(store.sessions, dispatcher)
+    context = _context(tools)
+    _new_conversation(store.sessions, context, "conv_mem_expired")
+    await _turn(
+        runtime,
+        context,
+        "conv_mem_expired",
+        1,
+        "Gợi ý sách công nghệ dưới 200.000 đồng",
+    )
+    assert _searches(dispatcher)[-1]["max_price_vnd"] == 200_000
+    _expire_memory(store.sessions, "conv_mem_expired")
+    dispatcher.operations.clear()
+    await _turn(runtime, context, "conv_mem_expired", 2, "Gợi ý sách kinh tế")
+    assert _searches(dispatcher)
+    assert _searches(dispatcher)[-1].get("max_price_vnd") is None
+
+
+@pytest.mark.asyncio
+async def test_turns_purge_expired_memory_of_other_conversations(
+    store: _Store,
+) -> None:
+    tools = read_tools(store.sessions)
+    runtime = _runtime(store.sessions, _RecordingDispatcher(tools))
+    context = _context(tools)
+    _new_conversation(store.sessions, context, "conv_mem_stale")
+    await _turn(runtime, context, "conv_mem_stale", 1, "Gợi ý sách dưới 150.000 đồng")
+    _expire_memory(store.sessions, "conv_mem_stale")
+    runtime = _runtime(store.sessions, _RecordingDispatcher(tools))
+    _new_conversation(store.sessions, context, "conv_mem_fresh")
+    await _turn(runtime, context, "conv_mem_fresh", 1, "Gợi ý sách dưới 150.000 đồng")
+    with store.sessions() as session:
+        assert session.get(V2ConversationState, "conv_mem_stale") is None
+
+
 @pytest.mark.asyncio
 async def test_v3_lane_without_store_is_unchanged(store: _Store) -> None:
     tools = read_tools(store.sessions)

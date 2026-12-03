@@ -9,6 +9,7 @@ from app.v2.conversation_state import (
     ConversationState,
     CorrectionEntry,
     approximate_price_target,
+    excluded_product_ids,
     reconcile_constraints,
     record_suggestions,
     removal_keys_from_message,
@@ -176,13 +177,38 @@ def test_corrections_bounded_to_twenty_newest() -> None:
 
 
 def test_suggestions_bounded_unique_newest_kept() -> None:
-    s = record_suggestions(ConversationState(), list(range(1, 61)), selected=[3])
+    s = record_suggestions(
+        ConversationState(), list(range(1, 61)), selected=[3], turn_id="t1"
+    )
     assert len(s.suggested_product_ids) == 50 and s.suggested_product_ids[-1] == 60
     assert s.selected_product_ids == (3,)
-    again = record_suggestions(s, [11, 60], selected=[])
+    again = record_suggestions(s, [11, 60], selected=[], turn_id="t2")
     assert again.suggested_product_ids.count(60) == 1
     assert again.suggested_product_ids[-2:] == (11, 60)
     assert again.selected_product_ids == (3,)
+
+
+def test_retried_turn_does_not_exclude_its_own_suggestions() -> None:
+    first = record_suggestions(ConversationState(), [1, 2], selected=(), turn_id="t1")
+    second = record_suggestions(first, [3, 4], selected=(), turn_id="t2")
+    assert excluded_product_ids(second, "t3") == (1, 2, 3, 4)
+    # t2 is retried: only what earlier turns suggested is excluded.
+    assert excluded_product_ids(second, "t2") == (1, 2)
+    retried = record_suggestions(second, [5], selected=(), turn_id="t2")
+    assert excluded_product_ids(retried, "t2") == (1, 2)
+    assert excluded_product_ids(retried, "t3") == (1, 2, 3, 4, 5)
+
+
+def test_suggestion_bookkeeping_survives_constraint_merge() -> None:
+    state = record_suggestions(ConversationState(), [1], selected=(), turn_id="t1")
+    merged = reconcile_constraints(
+        state,
+        {"max_price_vnd": 100_000},
+        removals=frozenset(),
+        target_price_vnd=None,
+        turn_id="t2",
+    ).state
+    assert excluded_product_ids(merged, "t1") == ()
 
 
 def test_state_rejects_unknown_keys_and_raw_text_fields() -> None:
