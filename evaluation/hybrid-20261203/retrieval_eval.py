@@ -1,0 +1,162 @@
+"""Đo riêng phần truy hồi tri thức (books-v3) theo đúng đường gọi của ứng dụng.
+
+Với mỗi sách có ghi chú tác phẩm (``exact_work``), hỏi hai câu tự nhiên (nội
+dung, tác giả) qua công cụ ``knowledge.retrieve`` với sách đã xác định, rồi xem
+ghi chú của chính sách đó có nằm trong đoạn trích trả về không. Chạy với hai
+tenant: ``default`` (tenant ghi trong manifest nguồn) và ``evaluation`` (tenant
+mà bộ chạy benchmark dùng), để kiểm tra quyền đọc tri thức trong benchmark.
+
+Chỉ gọi API embedding (vài trăm câu ngắn, chi phí không đáng kể).
+Cách dùng: python evaluation/hybrid-20261203/retrieval_eval.py
+[--tenants default,evaluation]
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import sys
+import uuid
+from collections import defaultdict
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = ROOT / "evaluation" / "hybrid-20261203"
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(HERE))
+
+from run_live import runtime_env  # noqa: E402
+
+_QUESTIONS = {
+    "content": "Sách {title} nói về nội dung gì?",
+    "author": "Ai là tác giả của {title}?",
+}
+
+
+def _short_title(name: str) -> str:
+    for mark in (" (", " - ", " – ", ": "):
+        name = name.split(mark, 1)[0] if mark in name and name.index(mark) > 3 else name
+    return name.strip()
+
+
+async def _main(tenants: tuple[str, ...], out: Path) -> int:
+    os.environ.update(runtime_env("retrieval"))
+    os.chdir(ROOT)
+    from app.evaluation.hybrid import cli
+    from app.models.product import Product
+    from app.shared.budget import ProviderBudgetContext, provider_budget_scope
+    from app.v2.authorization import ResourceAuthorization, ResourceBinding
+    from app.v2.contracts import ConversationMode
+    from app.v2.registry import KnowledgeRetrieveInput
+
+    _model, services = cli._live_runtimes(None)
+    cli._ensure_account(services, Decimal("1"))
+    ledger = services.budget_ledger
+    mappings = json.loads(
+        (ROOT / "data/knowledge/books-v3/mappings.json").read_text(encoding="utf-8")
+    )["mappings"]
+    v1 = {
+        item["product_id"]
+        for item in json.loads(
+            (ROOT / "data/knowledge/books-v1/mappings.json").read_text(encoding="utf-8")
+        )["mappings"]
+        if item["mapping_status"] == "exact_work"
+    }
+    exact = [item for item in mappings if item["mapping_status"] == "exact_work"]
+    with services.session_factory() as session:
+        names = {
+            product.id: product.name
+            for product in session.query(Product).filter(
+                Product.id.in_([item["product_id"] for item in exact])
+            )
+        }
+    rows = []
+    for tenant in tenants:
+        access = ResourceAuthorization(
+            binding=ResourceBinding(
+                tenant_id=tenant,
+                principal_id="retrieval_eval",
+                mode=ConversationMode.SHOPPER,
+                store_id="demo",
+            ),
+            scopes=frozenset({"ecommerce.read"}),
+        )
+        for item in exact:
+            product_id = item["product_id"]
+            title = _short_title(names[product_id])
+            for kind, template in _QUESTIONS.items():
+                scope = f"retrieval-eval-{uuid.uuid4().hex[:20]}"
+                ledger.create_scope(
+                    scope_id=scope,
+                    account_id=services.budget_account_id,
+                    purpose="chat",
+                    max_concurrency=1,
+                )
+                request = KnowledgeRetrieveInput(
+                    query=template.format(title=title), product_ids=(product_id,)
+                )
+                error = None
+                sources: list[str] = []
+                try:
+                    with provider_budget_scope(
+                        ProviderBudgetContext(
+                            ledger=ledger, scope_id=scope, purpose="chat"
+                        )
+                    ):
+                        _result, evidence = await services.read_tools._knowledge(
+                            request, access
+                        )
+                    sources = [excerpt.source_id for excerpt in evidence.excerpts]
+                except Exception as exc:  # recorded, not retried
+                    error = getattr(exc, "code", type(exc).__name__)
+                rows.append(
+                    {
+                        "tenant": tenant,
+                        "product_id": product_id,
+                        "kind": kind,
+                        "new_in_v3": product_id not in v1,
+                        "expected": item["source_ids"],
+                        "returned": sources,
+                        "hit": bool(set(item["source_ids"]) & set(sources)),
+                        "error": error,
+                    }
+                )
+    summary: dict[str, dict[str, object]] = {}
+    groups: dict[tuple[str, str], list[dict[str, object]]] = defaultdict(list)
+    for row in rows:
+        groups[(str(row["tenant"]), str(row["kind"]))].append(row)
+        groups[(str(row["tenant"]), "all")].append(row)
+    for (tenant, kind), items in sorted(groups.items()):
+        summary[f"{tenant}/{kind}"] = {
+            "questions": len(items),
+            "hit_rate": sum(bool(r["hit"]) for r in items) / len(items),
+            "empty_rate": sum(not r["returned"] for r in items) / len(items),
+            "errors": sum(r["error"] is not None for r in items),
+            "hit_rate_new_in_v3": (
+                sum(bool(r["hit"]) for r in items if r["new_in_v3"])
+                / max(1, sum(bool(r["new_in_v3"]) for r in items))
+            ),
+        }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps({"summary": summary, "rows": rows}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    print(json.dumps(summary, ensure_ascii=False, indent=1))
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tenants", default="default,evaluation")
+    parser.add_argument("--out", type=Path, default=HERE / "results" / "retrieval.json")
+    args = parser.parse_args()
+    tenants = tuple(part.strip() for part in args.tenants.split(",") if part.strip())
+    return asyncio.run(_main(tenants, args.out))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

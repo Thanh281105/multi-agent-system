@@ -1,0 +1,2523 @@
+{
+  "split": "test",
+  "cases": [
+    {
+      "case_id": "ho_001",
+      "work_group_id": "wg_h_tra_hoa_nu",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Trà Hoa Nữ là của Dumas cha hay Dumas con vậy shop? Tên gốc tiếng Pháp là gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "thn_author",
+              "statement": "Nguồn tri thức xác định tác giả là Alexandre Dumas con (Dumas fils), dù danh mục chỉ ghi 'Alexandre Dumas'",
+              "evidence_ref": "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+            },
+            {
+              "fact_id": "thn_title",
+              "statement": "Tên gốc là La Dame aux camélias",
+              "evidence_ref": "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_002",
+      "work_group_id": "wg_h_trump_rich",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "cuốn Tại Sao Chúng Tôi Muốn Bạn Giàu có phải mình ông Trump viết ko, nghe đâu còn ai viết chung nữa",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "rich_coauthor",
+              "statement": "Sách do Donald Trump viết chung với Robert Kiyosaki (danh mục chỉ ghi Trump)",
+              "evidence_ref": "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_003",
+      "work_group_id": "wg_h_diamond_cutter",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Năng Đoạn Kim Cương giá nhiu z, bản tiếng Anh tên gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "diamond_price",
+              "statement": "Năng Đoạn Kim Cương giá 85.800 đồng",
+              "evidence_ref": "product_66"
+            },
+            {
+              "fact_id": "diamond_title",
+              "statement": "Tên gốc là The Diamond Cutter: The Buddha on Managing Your Business and Your Life",
+              "evidence_ref": "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_004",
+      "work_group_id": "wg_h_detective_dead",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "tham tu da chet la truyen ve gi vay, nhan vat chinh la ai",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tdc_plot",
+              "statement": "Cậu học sinh Kimizuka Kimihiko trở thành trợ thủ của nữ thám tử Siesta và cùng giải các vụ án",
+              "evidence_ref": "src_v3_the_detective_is_already_dead_nigozyu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_005",
+      "work_group_id": "wg_h_gut",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Ruột Ơi Là Ruột bao nhiêu trang, ai viết? Bản gốc viết bằng tiếng gì vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "gut_pages",
+              "statement": "Ruột Ơi Là Ruột dày 352 trang, tác giả Giulia Enders",
+              "evidence_ref": "product_163"
+            },
+            {
+              "fact_id": "gut_lang",
+              "statement": "Sách ban đầu xuất bản bằng tiếng Đức (Darm mit Charme)",
+              "evidence_ref": "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_006",
+      "work_group_id": "wg_h_tu_vi",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cuốn Tử Vi Hàm Số bìa cứng là của tác giả nào, bên mình bán bao nhiêu?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tuvi_author",
+              "statement": "Tử Vi Hàm Số của tác giả Nguyễn Phát Lộc",
+              "evidence_ref": "product_147"
+            },
+            {
+              "fact_id": "tuvi_price",
+              "statement": "Giá 117.100 đồng",
+              "evidence_ref": "product_147"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_007",
+      "work_group_id": "wg_h_silk_roads",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Những con đường tơ lụa dày cỡ nào, mình sợ cầm mỏi tay. Mà giá nhiêu?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "silk_pages",
+              "statement": "Những con đường tơ lụa dày 858 trang",
+              "evidence_ref": "product_136"
+            },
+            {
+              "fact_id": "silk_price",
+              "statement": "Giá 385.000 đồng",
+              "evidence_ref": "product_136"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_008",
+      "work_group_id": "wg_h_vu_tich",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "b ơi Vũ Tịch là truyện về ai thế, có phải tiểu thuyết lịch sử ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "vt_genre",
+              "statement": "Vũ Tịch là tiểu thuyết lịch sử của Trường An, bối cảnh sau khi nhà Lê sụp đổ và Tây Sơn lên nắm quyền",
+              "evidence_ref": "src_v3_vu_tich_truong_an"
+            },
+            {
+              "fact_id": "vt_hero",
+              "statement": "Truyện kể về cuộc đời công chúa Lê Ngọc Bình, con gái út vua Lê Hiển Tông",
+              "evidence_ref": "src_v3_vu_tich_truong_an"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_009",
+      "work_group_id": "wg_h_oscar",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Oscar và bà áo hồng nội dung thế nào vậy? Nghe bạn bảo đọc buồn lắm",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "oscar_plot",
+              "statement": "Oscar là cậu bé 10 tuổi mắc bệnh bạch cầu trong bệnh viện, viết thư cho Chúa với sự giúp đỡ của bà tình nguyện viên áo hồng",
+              "evidence_ref": "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+            },
+            {
+              "fact_id": "oscar_author",
+              "statement": "Tác giả là Éric-Emmanuel Schmitt",
+              "evidence_ref": "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_010",
+      "work_group_id": "wg_h_bay_thanh",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bảy Thanh Hung Giản 2 được chấm mấy sao, có nhiu người đánh giá rồi shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bth_rating",
+              "statement": "Bảy Thanh Hung Giản 2 được 4.8 sao với 172 lượt đánh giá",
+              "evidence_ref": "product_50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_011",
+      "work_group_id": "wg_h_animorphs",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Animorphs tập 6 Tù Nhân bản tiếng Anh tên gì vậy, tập này có chuyện gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ani_title",
+              "statement": "Tên gốc là Animorphs #6: The Capture",
+              "evidence_ref": "src_v3_animorphs_6_the_capture_k_a_applegate"
+            },
+            {
+              "fact_id": "ani_plot",
+              "statement": "Trong tập này Jake phải đối mặt với việc người thân bị Yeerk điều khiển",
+              "evidence_ref": "src_v3_animorphs_6_the_capture_k_a_applegate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_012",
+      "work_group_id": "wg_h_shiller",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Lạc Quan Tếu là sách của ai mà đặt tên nghe lạ vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "shiller_author",
+              "statement": "Lạc Quan Tếu (Irrational Exuberance) là sách của Robert J. Shiller, về bong bóng thị trường chứng khoán và nhà đất",
+              "evidence_ref": "src_v3_irrational_exuberance_robert_j_shiller"
+            },
+            {
+              "fact_id": "shiller_name",
+              "statement": "Tên sách lấy từ lời cảnh báo năm 1996 của Alan Greenspan",
+              "evidence_ref": "src_v3_irrational_exuberance_robert_j_shiller"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_013",
+      "work_group_id": "wg_h_kiem_hiep",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có truyện kiếm hiệp nào dưới 2 trăm nghìn hông shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kh_pick",
+              "statement": "Bảy Thanh Hung Giản 2 giá 138.000 đồng, dưới 200.000 đồng (Tru Tiên trọn bộ 410.001 đồng vượt ngân sách)",
+              "evidence_ref": "product_50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_014",
+      "work_group_id": "wg_h_money_cheap",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình sinh viên, muốn đọc chút về tiền bạc, tự do tài chính mà rẻ nhất có thể, dưới 100k. Cuốn nào rẻ nhất vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "money_cheapest",
+              "statement": "21 Nguyên Tắc Tự Do Tài Chính giá 38.500 đồng là cuốn rẻ nhất",
+              "evidence_ref": "product_37"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_015",
+      "work_group_id": "wg_h_thai",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sắp qua Bangkok làm việc, có sách tự học tiếng Thái nào dưới trăm rưỡi ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "thai_pick",
+              "statement": "Cẩm nang hướng dẫn tự học tiếng Thái – trình độ sơ cấp giá 120.000 đồng",
+              "evidence_ref": "product_67"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_016",
+      "work_group_id": "wg_h_ehon",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm ehon cho bé nhà mình, ngân sách dưới 120k nha",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ehon_pick",
+              "statement": "Bộ Ehon song ngữ Anh Việt 10 cuốn cho bé 0-6 tuổi giá 106.000 đồng",
+              "evidence_ref": "product_33"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_017",
+      "work_group_id": "wg_h_smartphone",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có cuốn phóng sự, ký sự nào dưới trăm không? Nó viết về chuyện gì vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tas_price",
+              "statement": "Thiện, Ác Và Smart Phone của Đặng Hoàng Giang giá 63.000 đồng",
+              "evidence_ref": "product_150"
+            },
+            {
+              "fact_id": "tas_topic",
+              "statement": "Sách bàn về văn hóa làm nhục và căm ghét trên mạng xã hội qua các câu chuyện thời sự",
+              "evidence_ref": "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_018",
+      "work_group_id": "wg_h_piano",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Con mình mới học piano năm đầu, có giáo trình nào dưới 100k ko? Sách đó ai soạn vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "piano_price",
+              "statement": "Méthode Rose - Phương pháp hồng 1 giá 91.001 đồng",
+              "evidence_ref": "product_98"
+            },
+            {
+              "fact_id": "piano_author",
+              "statement": "Đây là giáo trình piano nhập môn cho năm học đầu tiên của Ernest Van de Velde",
+              "evidence_ref": "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_019",
+      "work_group_id": "wg_h_physics",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "can so tay cong thuc vat ly 12 duoi 50k",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "phy_pick",
+              "statement": "Sổ Tay Công Thức Giải Nhanh Vật Lý 12 giá 46.000 đồng",
+              "evidence_ref": "product_90"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_020",
+      "work_group_id": "wg_h_toeic",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình mất gốc tiếng Anh, muốn luyện TOEIC từ đầu, có sách nào dưới 160 nghìn không? Trong sách có đề thi thử ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "toeic_price",
+              "statement": "Very Easy Toeic 1 - Introduction giá 150.400 đồng",
+              "evidence_ref": "product_159"
+            },
+            {
+              "fact_id": "toeic_test",
+              "statement": "Sách có bài kiểm tra nhỏ sau mỗi đơn vị và một đề thi thử đầy đủ",
+              "evidence_ref": "src_v3_very_easy_toeic_1_anne_taylor"
+            },
+            {
+              "fact_id": "toeic_answers",
+              "statement": "Một số đánh giá phàn nàn không tìm thấy phần đáp án",
+              "evidence_ref": "product_159"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_021",
+      "work_group_id": "wg_h_karaoke",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Gợi ý truyện tranh Nhật kiểu hài hài đọc giải trí, dưới 50k nhé",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kara_price",
+              "statement": "Đi Hát Karaoke Đi giá 35.001 đồng",
+              "evidence_ref": "product_111"
+            },
+            {
+              "fact_id": "kara_plot",
+              "statement": "Đây là manga hài của Yama Wayama: một cậu học sinh trưởng ban hợp xướng bị tay yakuza nhờ dạy hát",
+              "evidence_ref": "src_v3_karaoke_iko_yama_wayama"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_022",
+      "work_group_id": "wg_h_simple_living",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dạo này mình áp lực công việc quá, muốn đọc gì đó về sống giản dị, buông bớt cho nhẹ đầu. Dưới 60 nghìn thôi, có cuốn nào ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "simple_price",
+              "statement": "Sống Đơn Giản Cho Mình Thanh Thản của Shunmyo Masuno giá 59.500 đồng",
+              "evidence_ref": "product_54"
+            },
+            {
+              "fact_id": "simple_topic",
+              "statement": "Sách gợi ý sống giản dị: bớt gánh nặng không cần thiết, sắp xếp, buông bỏ và biết đủ",
+              "evidence_ref": "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_023",
+      "work_group_id": "wg_h_byakuya",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm truyện trinh thám dày hơn 600 trang mà dưới trăm rưỡi, có cuốn nào ko? Người mua có chê gì không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bdh_pick",
+              "statement": "Bạch Dạ Hành giá 125.400 đồng, dày 628 trang",
+              "evidence_ref": "product_5"
+            },
+            {
+              "fact_id": "bdh_complaint",
+              "statement": "Các đánh giá thấp chủ yếu chê sách bị móp méo, rách do đóng gói không có chống sốc",
+              "evidence_ref": "product_5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_024",
+      "work_group_id": "wg_h_otome",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "light novel nao tren 500 trang ma tu 4.8 sao tro len vay, ke ve gi",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "otome_pick",
+              "statement": "Thế Giới Otomegame Thật Khắc Nghiệt Với Nhân Vật Quần Chúng dày 516 trang, 4.8 sao, giá 110.001 đồng",
+              "evidence_ref": "product_97"
+            },
+            {
+              "fact_id": "otome_plot",
+              "statement": "Nhân vật chính tái sinh thành Leon, một nhân vật quần chúng trong thế giới trò chơi otome, và muốn sống yên ổn",
+              "evidence_ref": "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_025",
+      "work_group_id": "wg_h_age_faith",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sách lịch sử thế giới mỏng thôi, dưới 400 trang, giá dưới 150k có ko shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "faith_pick",
+              "statement": "Lịch Sử Văn Minh Thế Giới - Phần IV 'Thời Đại Đức Tin' dày 372 trang, giá 138.450 đồng",
+              "evidence_ref": "product_103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_026",
+      "work_group_id": "wg_h_han_tu",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có sách học chữ Hán nào dưới 150k mà được từ 4.8 sao trở lên không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "han_pick",
+              "statement": "Luyện Nhớ 3300 Chữ Hán Tập 1 giá 149.000 đồng, 4.8 sao",
+              "evidence_ref": "product_17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_027",
+      "work_group_id": "wg_h_einstein_bio",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình thích đọc tiểu sử danh nhân dày dặn, từ 700 trang trở lên, 4.8 sao trở lên, giá dưới 250 nghìn. Có không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ein_pick",
+              "statement": "Einstein Cuộc Đời Và Vũ Trụ dày 720 trang, 4.8 sao, giá 227.500 đồng",
+              "evidence_ref": "product_68"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_028",
+      "work_group_id": "wg_h_kinh_dich_thick",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Kiếm giúp sách phong thủy, kinh dịch từ 500 trang trở lên, 4.8 sao trở lên, giá dưới 140k",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kd_pick",
+              "statement": "Kinh Dịch Đạo Của Người Quân Tử (Nguyễn Hiến Lê) dày 512 trang, 4.8 sao, giá 136.600 đồng",
+              "evidence_ref": "product_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_029",
+      "work_group_id": "wg_h_charlotte",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm truyện cho bé đọc trước giờ ngủ, dày hơn 150 trang, từ 4.8 sao, mà rẻ thôi dưới 40k",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "char_pick",
+              "statement": "Charlotte Và Wilbur giá 33.600 đồng, 156 trang, 5.0 sao",
+              "evidence_ref": "product_61"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_030",
+      "work_group_id": "wg_h_kpi",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sách quản trị nào dày từ 500 trang, được 5 sao, mà giá dưới 160 nghìn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kpi_pick",
+              "statement": "KPI thước đo mục tiêu trọng yếu (David Parmenter) dày 504 trang, 5.0 sao, giá 149.700 đồng",
+              "evidence_ref": "product_166"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_031",
+      "work_group_id": "wg_h_trump_rich",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có sách nào về làm giàu được 5 sao, dày hơn 400 trang mà dưới 1 trăm ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "rich_pick",
+              "statement": "Tại Sao Chúng Tôi Muốn Bạn Giàu dày 428 trang, 5.0 sao, giá 84.900 đồng",
+              "evidence_ref": "product_83"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_032",
+      "work_group_id": "wg_h_jlpt",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình cần sách học ngoại ngữ được 5 sao, dày trên 300 trang, giá dưới 120k (đúng 120k là quá rồi nha).",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "jlpt_pick",
+              "statement": "3000 Từ Vựng Cần Thiết Cho Kỳ Thi Năng Lực Nhật Ngữ N1 giá 118.750 đồng, 336 trang, 5.0 sao",
+              "evidence_ref": "product_143"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_033",
+      "work_group_id": "wg_h_grimm",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Truyện Cổ Grim 1 với 2, cuốn nào rẻ hơn, cuốn nào dày hơn? Mà truyện cổ Grimm gốc là ai sưu tầm vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "grimm_prices",
+              "statement": "Tập 1 giá 126.000 đồng (466 trang), tập 2 giá 162.000 đồng (426 trang): tập 1 vừa rẻ hơn vừa dày hơn",
+              "evidence_ref": "product_15"
+            },
+            {
+              "fact_id": "grimm_collectors",
+              "statement": "Truyện cổ Grimm do anh em Jacob và Wilhelm Grimm sưu tầm, in lần đầu năm 1812",
+              "evidence_ref": "src_v3_kinder_und_hausmarchen_jacob_grimm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_034",
+      "work_group_id": "wg_h_keigo_minato",
+      "category": "comparison",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bạch Dạ Hành với Thú Tội, cuốn nào rẻ hơn, cuốn nào được chấm sao cao hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bt_price",
+              "statement": "Thú Tội giá 51.600 đồng, rẻ hơn Bạch Dạ Hành (125.400 đồng)",
+              "evidence_ref": "product_200"
+            },
+            {
+              "fact_id": "bt_rating",
+              "statement": "Bạch Dạ Hành 4.8 sao, cao hơn Thú Tội 4.7 sao",
+              "evidence_ref": "product_5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_035",
+      "work_group_id": "wg_h_walliams",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Ông Nội Vượt Ngục với Lũ Trẻ Hư Nhất Quả Đất 2 đều của David Walliams hả? Nội dung khác nhau sao, cuốn nào rẻ hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "wal_grandpa",
+              "statement": "Ông Nội Vượt Ngục kể về cậu bé Jack giúp ông nội mắc chứng mất trí nhớ trốn khỏi viện dưỡng lão",
+              "evidence_ref": "src_v3_grandpa_s_great_escape_david_walliams"
+            },
+            {
+              "fact_id": "wal_kids",
+              "statement": "Lũ Trẻ Hư Nhất Quả Đất 2 gồm mười câu chuyện về những đứa trẻ hư hỏng",
+              "evidence_ref": "src_v3_the_world_s_worst_children_2_david_walliams"
+            },
+            {
+              "fact_id": "wal_price",
+              "statement": "Ông Nội Vượt Ngục giá 76.800 đồng, rẻ hơn Lũ Trẻ Hư Nhất Quả Đất 2 (111.000 đồng)",
+              "evidence_ref": "product_4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_036",
+      "work_group_id": "wg_h_duy_can",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Shop có Cái Dũng Của Thánh Nhân với Thuật Yêu Đương của cụ Nguyễn Duy Cần. Mỗi cuốn bàn về gì, cuốn nào mỏng và rẻ hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dc_dung",
+              "statement": "Cái Dũng Của Thánh Nhân bàn về chữ 'dũng' và cách giữ bình tĩnh, vững vàng giữa nhiều ý kiến trái chiều",
+              "evidence_ref": "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+            },
+            {
+              "fact_id": "dc_yeu",
+              "statement": "Thuật Yêu Đương viết về tình yêu bằng góc nhìn người từng trải, xem đó là sự hy sinh và dịu dàng; xuất bản lần đầu năm 1961",
+              "evidence_ref": "src_v3_thuat_yeu_duong_nguyen_duy_can"
+            },
+            {
+              "fact_id": "dc_cmp",
+              "statement": "Cái Dũng Của Thánh Nhân 62.800 đồng, 168 trang — mỏng và rẻ hơn Thuật Yêu Đương (84.001 đồng, 336 trang)",
+              "evidence_ref": "product_20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_037",
+      "work_group_id": "wg_h_tycoons",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Phân vân giữa sách Bill Marriott với Không Bao Giờ Là Thất Bại của Chung Ju Yung. So giá, độ dày, lượt đánh giá giúp mình, với người đọc nói gì về cuốn của Chung Ju Yung?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tyc_numbers",
+              "statement": "Bill Marriott: 182.400 đồng, 560 trang, 47 lượt; Không Bao Giờ Là Thất Bại: 168.800 đồng, 512 trang, 490 lượt",
+              "evidence_ref": "product_47"
+            },
+            {
+              "fact_id": "tyc_reviews",
+              "statement": "Một số người đọc chê văn dịch bản này không cuốn hút bằng bản cũ và có người cho rằng ban biên tập đã cắt bớt nội dung",
+              "evidence_ref": "product_47"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_038",
+      "work_group_id": "wg_h_tibet",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình mê Tây Tạng. Đường Mây Qua Xứ Tuyết với Huyền Thuật Và Các Đạo Sĩ Tây Tạng khác nhau thế nào? Giá với số trang mỗi cuốn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tib_govinda",
+              "statement": "Đường Mây Qua Xứ Tuyết là ký sự hành hương Tây Tạng của Lama Anagarika Govinda về chuyến đi năm 1948",
+              "evidence_ref": "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+            },
+            {
+              "fact_id": "tib_neel",
+              "statement": "Huyền Thuật Và Các Đạo Sĩ Tây Tạng của Alexandra David-Néel (1929) ghi lại tu tập, phép thuật, đời sống tâm linh của tu sĩ và ẩn sĩ Tây Tạng",
+              "evidence_ref": "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+            },
+            {
+              "fact_id": "tib_numbers",
+              "statement": "Đường Mây Qua Xứ Tuyết 77.800 đồng, 320 trang; Huyền Thuật 71.200 đồng, 280 trang",
+              "evidence_ref": "product_46"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_039",
+      "work_group_id": "wg_h_eat_clean_bye_beo",
+      "category": "comparison",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "eat clean an sach song khoe voi bye beo, cuon nao re hon, nhieu trang hon, nhieu nguoi danh gia hon",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ec_cheaper",
+              "statement": "Eat Clean - Ăn Sạch Sống Khỏe giá 145.000 đồng, 224 trang — rẻ hơn và nhiều trang hơn Bye Béo (199.000 đồng, 184 trang)",
+              "evidence_ref": "product_196"
+            },
+            {
+              "fact_id": "bb_reviews",
+              "statement": "Bye Béo có nhiều lượt đánh giá hơn: 1.246 lượt so với 630",
+              "evidence_ref": "product_198"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_040",
+      "work_group_id": "wg_h_hr_pair",
+      "category": "comparison",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Quản Trị Nhân Sự Đúng với Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp chênh nhau bao nhiêu tiền? Cuốn nào dày hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "hr_diff",
+              "statement": "Quản Trị Nhân Sự Đúng 176.300 đồng, Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp 84.000 đồng — chênh 92.300 đồng",
+              "evidence_ref": "product_135"
+            },
+            {
+              "fact_id": "hr_pages",
+              "statement": "Quản Trị Nhân Sự Đúng dày hơn: 612 trang so với 300 trang",
+              "evidence_ref": "product_135"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_041",
+      "work_group_id": "wg_h_ielts",
+      "category": "comparison",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Ngữ Pháp Tiếng Anh của Mai Lan Hương với Barron's Essential Words For The IELTS, cuốn nào được chấm sao cao hơn, cuốn nào nhiều lượt đánh giá hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "eng_rating",
+              "statement": "Ngữ Pháp Tiếng Anh được 5.0 sao, cao hơn Barron's (4.7 sao)",
+              "evidence_ref": "product_23"
+            },
+            {
+              "fact_id": "eng_count",
+              "statement": "Barron's có nhiều lượt đánh giá hơn: 803 lượt so với 306",
+              "evidence_ref": "product_32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_042",
+      "work_group_id": "wg_h_coloring_baby",
+      "category": "comparison",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tô Màu Phát Triển Trí Não Bộ Cho Bé 1-3 Tuổi tập 1 với tập 3 khác gì nhau về giá, số trang, số sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "col_same",
+              "statement": "Hai tập cùng giá 9.600 đồng, cùng 10 trang và cùng 5.0 sao",
+              "evidence_ref": "product_42"
+            },
+            {
+              "fact_id": "col_count",
+              "statement": "Tập 3 có 22 lượt đánh giá, tập 1 có 21 lượt",
+              "evidence_ref": "product_41"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_043",
+      "work_group_id": "wg_h_toi_ve",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tôi Vẽ 4.8 sao gần cả nghìn lượt, có thật sự hợp cho người tự học vẽ từ con số 0 ko hay review ảo vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tv_page",
+              "statement": "Trang ghi 4.8 sao với 946 lượt đánh giá",
+              "evidence_ref": "product_140"
+            },
+            {
+              "fact_id": "tv_neg",
+              "statement": "Một số đánh giá nói các bài hướng dẫn không đủ chi tiết, khó hiểu cho người mới",
+              "evidence_ref": "product_140"
+            },
+            {
+              "fact_id": "tv_pos",
+              "statement": "Có đánh giá khen đây là cẩm nang cần thiết cho người muốn vẽ truyện tranh",
+              "evidence_ref": "product_140"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_044",
+      "work_group_id": "wg_h_nang_luc",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Năng lực tìm kiếm hơn nghìn lượt mà 4.8 sao, sao đọc review thấy người ta chê nhiều z? chê cái gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "nl_page",
+              "statement": "Trang ghi 4.8 sao với 1.008 lượt đánh giá",
+              "evidence_ref": "product_175"
+            },
+            {
+              "fact_id": "nl_glue",
+              "statement": "Có người phàn nàn keo gáy kém, mới đọc vài trang sách đã bung",
+              "evidence_ref": "product_175"
+            },
+            {
+              "fact_id": "nl_content",
+              "statement": "Có người chê nội dung lan man, rời rạc, bản dịch chưa thanh thoát",
+              "evidence_ref": "product_175"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_045",
+      "work_group_id": "wg_h_kulzsc_normal",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Định mua cuốn tô màu Mình Chỉ Là Người Bình Thường mà nghe đồn giao hay bị nát, có đúng ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "mcl_page",
+              "statement": "Trang ghi 4.8 sao với 1.477 lượt đánh giá",
+              "evidence_ref": "product_194"
+            },
+            {
+              "fact_id": "mcl_ship",
+              "statement": "Nhiều đánh giá thấp phàn nàn sách bị quăn, rách cạnh, nhăn góc do đóng gói sơ sài",
+              "evidence_ref": "product_194"
+            },
+            {
+              "fact_id": "mcl_content",
+              "statement": "Một đánh giá 2 sao chê quyển 2 nhạt nhẽo, tranh ít",
+              "evidence_ref": "product_194"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_046",
+      "work_group_id": "wg_h_ielts",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mua Barron's Essential Words for IELTS có kèm đĩa nghe ko? Người mua review phần nghe sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ielts_cd",
+              "statement": "Nhiều đánh giá phàn nàn không nhận được đĩa CD đi kèm",
+              "evidence_ref": "product_32"
+            },
+            {
+              "fact_id": "ielts_qr",
+              "statement": "Có người nói mã QR không quét được và không biết lấy file nghe ở đâu",
+              "evidence_ref": "product_32"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_047",
+      "work_group_id": "wg_h_status_anxiety",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Nỗi Lo Âu Về Địa Vị 5 sao mà có 4 lượt đánh giá, tin được ko? Bản dịch đọc ổn không?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "sa_page",
+              "statement": "Trang ghi 5.0 sao nhưng chỉ có 4 lượt đánh giá, mẫu quá ít để tin",
+              "evidence_ref": "product_170"
+            },
+            {
+              "fact_id": "sa_translation",
+              "statement": "Các đánh giá mẫu chê bản dịch tệ, 'dịch như google dịch'",
+              "evidence_ref": "product_170"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_048",
+      "work_group_id": "wg_h_green_smoothies",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Green Smoothies có đáng tiền ko hay toàn thông tin trên mạng có sẵn? Review thật thế nào",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "gs_neg",
+              "statement": "Một đánh giá 2 sao chê nội dung bình thường, không khoa học, trên mạng đầy",
+              "evidence_ref": "product_154"
+            },
+            {
+              "fact_id": "gs_pos",
+              "statement": "Có đánh giá khen công thức ngắn gọn, dễ thực hiện",
+              "evidence_ref": "product_154"
+            },
+            {
+              "fact_id": "gs_bookcare",
+              "statement": "Vài đánh giá thấp liên quan đến việc thiếu bookcare chứ không phải nội dung",
+              "evidence_ref": "product_154"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_049",
+      "work_group_id": "wg_h_tqtp",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Thiên Quan Tứ Phúc tập 3 tận 753 lượt 5 sao, mà mua về có hay bị móp ko b?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tq_page",
+              "statement": "Trang ghi 5.0 sao với 753 lượt đánh giá",
+              "evidence_ref": "product_3"
+            },
+            {
+              "fact_id": "tq_damage",
+              "statement": "Nhiều đánh giá phàn nàn sách hoặc hộp bị móp góc, rách vì đóng gói lỏng lẻo không chống sốc; có người nói seal đã bị bóc",
+              "evidence_ref": "product_3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_050",
+      "work_group_id": "wg_h_duong_da",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dưỡng da tối giản 5 sao mà có đúng 1 lượt đánh giá, nên tin ko?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "dd_page",
+              "statement": "Trang ghi 5.0 sao nhưng chỉ 1 lượt đánh giá, chưa đủ để kết luận",
+              "evidence_ref": "product_105"
+            },
+            {
+              "fact_id": "dd_review",
+              "statement": "Đánh giá mẫu khen sách nói về triết lý dưỡng da, không thiên về kỹ thuật",
+              "evidence_ref": "product_105"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_051",
+      "work_group_id": "wg_h_eat_clean_14",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cuốn EAT CLEAN Thực Đơn 14 Ngày có dễ làm theo ko? Thấy 4.7 sao mà ko biết review thật sao",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ec14_tools",
+              "statement": "Một đánh giá nói công thức dễ làm nhưng cần lò nướng, máy xay, máy ép",
+              "evidence_ref": "product_9"
+            },
+            {
+              "fact_id": "ec14_western",
+              "statement": "Có người thấy công thức hơi Tây hóa",
+              "evidence_ref": "product_9"
+            },
+            {
+              "fact_id": "ec14_dirty",
+              "statement": "Nhiều đánh giá phàn nàn sách giao bị bẩn, bụi, có người nhận bìa nát",
+              "evidence_ref": "product_9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_052",
+      "work_group_id": "wg_h_soi_dau_dan",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sói Đầu Đàn Và Cún Nhỏ tập 2 có 903 lượt 5 sao, mua có hay bị thiếu hay hỏng quà tặng kèm ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "sdd_page",
+              "statement": "Trang ghi 5.0 sao với 903 lượt đánh giá",
+              "evidence_ref": "product_82"
+            },
+            {
+              "fact_id": "sdd_gifts",
+              "statement": "Một số đánh giá phàn nàn quà tặng bị hỏng: poster rách hoặc bị gấp, shikishi bị hằn",
+              "evidence_ref": "product_82"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_053",
+      "work_group_id": "wg_h_charlotte",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Charlotte và Wilbur kể về gì vậy? Mình định mua cho bé 6 tuổi, giá bao nhiêu, có ai chê gì không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "cw_plot",
+              "statement": "Chú lợn Wilbur thoát khỏi số phận bị giết thịt nhờ nhện Charlotte dệt những dòng chữ khen ngợi trên mạng nhện",
+              "evidence_ref": "src_v3_charlotte_s_web_e_b_white"
+            },
+            {
+              "fact_id": "cw_price",
+              "statement": "Giá 33.600 đồng",
+              "evidence_ref": "product_61"
+            },
+            {
+              "fact_id": "cw_complaint",
+              "statement": "Một đánh giá 1 sao cho rằng ngay trang đầu có nội dung bạo lực; một đánh giá chê ít màu sắc, trẻ không hứng thú",
+              "evidence_ref": "product_61"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_054",
+      "work_group_id": "wg_h_oscar",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Oscar và bà áo hồng bản này dịch có ổn ko, sách dày không, giá bao nhiêu?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "os_price",
+              "statement": "Giá 33.000 đồng",
+              "evidence_ref": "product_146"
+            },
+            {
+              "fact_id": "os_pages",
+              "statement": "Danh mục không có số trang; chỉ có đánh giá của người đọc nói sách khoảng hơn 100 trang",
+              "evidence_ref": "product_146"
+            },
+            {
+              "fact_id": "os_translation",
+              "statement": "Một đánh giá 3 sao cho rằng câu chữ dịch làm bớt cảm xúc, chỉ đủ hiểu",
+              "evidence_ref": "product_146"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_055",
+      "work_group_id": "wg_h_putin",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Putin Logic Của Quyền Lực là sách kiểu gì, ai viết? Bản dịch đọc có trôi không, giá nhiêu?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "putin_kind",
+              "statement": "Đây là sách phóng sự-chân dung của nhà báo Đức Hubert Seipel về Putin, dựa trên nhiều năm tiếp xúc và phỏng vấn",
+              "evidence_ref": "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+            },
+            {
+              "fact_id": "putin_price",
+              "statement": "Giá 110.800 đồng",
+              "evidence_ref": "product_177"
+            },
+            {
+              "fact_id": "putin_translation",
+              "statement": "Một đánh giá 1 sao chê bản dịch khó hiểu, câu cú lủng củng",
+              "evidence_ref": "product_177"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_056",
+      "work_group_id": "wg_h_blue_ocean",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Chiến Lược Đại Dương Xanh bìa cứng nói về cái gì? Bìa cứng có chắc không, giá sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bo_idea",
+              "statement": "Sách của W. Chan Kim và Renée Mauborgne đề xuất tạo thị trường mới chưa có cạnh tranh thay vì cạnh tranh trong thị trường hiện có",
+              "evidence_ref": "src_v3_blue_ocean_strategy_w_chan_kim"
+            },
+            {
+              "fact_id": "bo_price",
+              "statement": "Giá 156.000 đồng",
+              "evidence_ref": "product_181"
+            },
+            {
+              "fact_id": "bo_cover",
+              "statement": "Có đánh giá chê bìa cứng kém, bị móp méo, có người nói vừa mở đã bong bìa",
+              "evidence_ref": "product_181"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_057",
+      "work_group_id": "wg_h_than_linh",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bệnh Án Của Thần Linh 2 là truyện gì? Giá bao nhiêu, người mua có than gì không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tl_plot",
+              "statement": "Đây là tập 2 bộ tiểu thuyết y khoa của Natsukawa Sosuke, về các bác sĩ ở một bệnh viện tỉnh lẻ",
+              "evidence_ref": "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+            },
+            {
+              "fact_id": "tl_price",
+              "statement": "Giá 54.000 đồng",
+              "evidence_ref": "product_162"
+            },
+            {
+              "fact_id": "tl_complaint",
+              "statement": "Các lời than chủ yếu về sách bẩn, móp méo hoặc không có màng co",
+              "evidence_ref": "product_162"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_058",
+      "work_group_id": "wg_h_tru_tien",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tru Tiên kể về ai, đọc có cuốn không? Mọi người nói gì về bộ 6 tập ở đây?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tt_plot",
+              "statement": "Tru Tiên là tiểu thuyết tiên hiệp của Tiêu Đỉnh: Trương Tiểu Phàm gia nhập phái Thanh Vân và vướng vào xung đột giữa các phe phái",
+              "evidence_ref": "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+            },
+            {
+              "fact_id": "tt_mixed",
+              "statement": "Có người khen truyện đi sâu vào nội tâm nhân vật nhưng tập cuối kết thúc hơi gấp; có người thấy nội dung không hay nên bỏ dở",
+              "evidence_ref": "product_138"
+            },
+            {
+              "fact_id": "tt_glue",
+              "statement": "Một đánh giá lo gáy dán keo mỏng dễ bung",
+              "evidence_ref": "product_138"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_059",
+      "work_group_id": "wg_h_danh_gia_co_vat",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Danh Gia Cổ Vật - Minh Nhãn Mai Hoa là tập mấy trong bộ vậy? Kể gì, người đọc khen chê ra sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dg_volume",
+              "statement": "Đây là tập 4 của bộ 'Danh gia cổ vật' của Mã Bá Dung (tên sản phẩm không ghi số tập)",
+              "evidence_ref": "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+            },
+            {
+              "fact_id": "dg_plot",
+              "statement": "Truyện kể về Hứa Nguyện lần theo manh mối cổ vật để tìm kẻ thù của gia tộc",
+              "evidence_ref": "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+            },
+            {
+              "fact_id": "dg_reviews",
+              "statement": "Có người khen bẻ lái liên tục; có người chê kết hơi khiên cưỡng, không hay bằng các tập trước; một đánh giá chê gáy dán cẩu thả, bong",
+              "evidence_ref": "product_185"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_060",
+      "work_group_id": "wg_h_lincoln",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Lincoln Bàn Về Lãnh Đạo chia làm mấy phần? Có đáng mua không, giá bao nhiêu?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "lin_parts",
+              "statement": "Sách chia thành bốn phần: Con người, Nhân cách, Nỗ lực và Giao tiếp",
+              "evidence_ref": "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+            },
+            {
+              "fact_id": "lin_price",
+              "statement": "Giá 71.500 đồng, 4.8 sao với 58 lượt đánh giá",
+              "evidence_ref": "product_193"
+            },
+            {
+              "fact_id": "lin_reviews",
+              "statement": "Phần lớn đánh giá mẫu là 5 sao khen sách hay; một đánh giá 1 sao phàn nàn sách bẩn như đã dùng",
+              "evidence_ref": "product_193"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_061",
+      "work_group_id": "wg_h_little_bear",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Gấu Ơi, Con Lo Lắng Đến Chừng Nào hợp bé mấy tuổi? Nội dung kể gì, giá nhiêu?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bear_plot",
+              "statement": "Gấu Con lo lắng nhiều chuyện và được Mẹ Gấu giúp học cách nhìn nỗi lo nhỏ lại",
+              "evidence_ref": "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+            },
+            {
+              "fact_id": "bear_price",
+              "statement": "Giá 30.000 đồng, 40 trang",
+              "evidence_ref": "product_167"
+            },
+            {
+              "fact_id": "bear_age",
+              "statement": "Một đánh giá nói sách phù hợp cho bé trên 3 tuổi; có đánh giá nhắc trang cuối có hướng dẫn cho phụ huynh",
+              "evidence_ref": "product_167"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_062",
+      "work_group_id": "wg_h_philo_cartoon",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Làm Quen Triết Học Qua Biếm Họa có hợp người mới không? Sao thấy nhiều 1 sao quá vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "phc_content",
+              "statement": "Sách dạng truyện tranh giới thiệu triết học phương Tây (logic, nhận thức, tâm trí, tự do ý chí, đạo đức) với Heraclitus dẫn dắt",
+              "evidence_ref": "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+            },
+            {
+              "fact_id": "phc_newbie",
+              "statement": "Một đánh giá 4 sao khen đây là cuốn hay cho người mới chạm ngõ triết học",
+              "evidence_ref": "product_157"
+            },
+            {
+              "fact_id": "phc_one_star",
+              "statement": "Các đánh giá 1 sao chủ yếu do giao nhầm sang cuốn kinh tế học hoặc thiếu bookcare, không phải chê nội dung",
+              "evidence_ref": "product_157"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_063",
+      "work_group_id": "wg_h_silk_roads",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Những con đường tơ lụa viết về gì? Đọc có nặng ko, mình mới đọc sách lịch sử",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "silk_topic",
+              "statement": "Sách của Peter Frankopan (2015) kể lịch sử thế giới qua lăng kính các tuyến Con đường Tơ lụa",
+              "evidence_ref": "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+            },
+            {
+              "fact_id": "silk_heavy",
+              "statement": "Một đánh giá nói đọc hơi mệt vì nhiều thông tin, ít cảm xúc; sách dày 858 trang",
+              "evidence_ref": "product_136"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_064",
+      "work_group_id": "wg_h_tonkin",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Một Chiến Dịch Ở Bắc Kỳ là sách gì, ai viết? Nghe nói có mấy nhà cùng in, nên mua không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tk_kind",
+              "statement": "Đây là hồi ký của bác sĩ quân y kiêm nhiếp ảnh gia Charles-Édouard Hocquard về chiến dịch quân Pháp ở Bắc Kỳ 1883–1886, in ở Paris năm 1892",
+              "evidence_ref": "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+            },
+            {
+              "fact_id": "tk_price",
+              "statement": "Giá 361.000 đồng, 532 trang",
+              "evidence_ref": "product_173"
+            },
+            {
+              "fact_id": "tk_editions",
+              "statement": "Một đánh giá cho biết có cả Đông A, Omega Plus và Nhã Nam cùng ra cuốn này",
+              "evidence_ref": "product_173"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_065",
+      "work_group_id": "wg_h_status_anxiety",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "b ơi tủ triết học bên mình có gì tối đa 120 nghìn ko",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Mình thích đọc lâu, trong đám đó lấy cuốn nhiều trang nhất đi",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ph_thickest",
+              "statement": "Nỗi Lo Âu Về Địa Vị dày nhất: 352 trang, giá 109.250 đồng",
+              "evidence_ref": "product_170"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 120000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Cuốn đó bàn về chuyện gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ph_topic",
+              "statement": "Sách của Alain de Botton bàn về nỗi lo bị đánh giá thấp và lo về vị trí của mình trong xã hội",
+              "evidence_ref": "src_v3_status_anxiety_alain_de_botton"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 120000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_066",
+      "work_group_id": "wg_h_vegan",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cho mình xem sách nấu ăn nào được 5 sao",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "veg_5star_a",
+              "statement": "Ăn Chay, Sống Lành được 5.0 sao",
+              "evidence_ref": "product_182"
+            },
+            {
+              "fact_id": "veg_5star_b",
+              "statement": "Bột Nước Muối Men được 5.0 sao",
+              "evidence_ref": "product_101"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 5.0
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Lấy cuốn nào dưới 150k thôi",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "veg_pick",
+              "statement": "Ăn Chay, Sống Lành (40 Mâm Cơm Thuần Chay) giá 118.001 đồng",
+              "evidence_ref": "product_182"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 5.0,
+            "max_price_vnd": 150000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Cuốn đó có ai chê gì ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "veg_complaint",
+              "statement": "Có người chê công thức dùng quá nhiều đậu hũ, thực đơn chưa mới lạ; một người nhận sách bị dính trang, rách đầu trang",
+              "evidence_ref": "product_182"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 5.0,
+            "max_price_vnd": 150000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_067",
+      "work_group_id": "wg_h_reportage",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm giúp mình sách phóng sự, ký sự dày hơn 400 trang",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "rep_list_a",
+              "statement": "Tướng Về Hưu Và Những Truyện Khác dày 498 trang",
+              "evidence_ref": "product_87"
+            },
+            {
+              "fact_id": "rep_list_b",
+              "statement": "Bác Kỳ Tạp Lục dày 518 trang",
+              "evidence_ref": "product_115"
+            }
+          ],
+          "expected_memory": {
+            "min_page_count": 400
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Hai cuốn đó cái nào đỡ tốn tiền hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "rep_cheaper",
+              "statement": "Bác Kỳ Tạp Lục rẻ hơn: 169.150 đồng so với 266.400 đồng",
+              "evidence_ref": "product_115"
+            }
+          ],
+          "expected_memory": {
+            "min_page_count": 400
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Nó được mấy sao, nhiều người chấm chưa?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "rep_rating",
+              "statement": "Bác Kỳ Tạp Lục được 4.7 sao nhưng chỉ có 7 lượt đánh giá",
+              "evidence_ref": "product_115"
+            }
+          ],
+          "expected_memory": {
+            "min_page_count": 400
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_068",
+      "work_group_id": "wg_h_ln_rating",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Light novel nào từ 4.8 sao trở lên vậy shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ln48_a",
+              "statement": "Thám Tử Đã Chết Tập 4 được 5.0 sao",
+              "evidence_ref": "product_88"
+            },
+            {
+              "fact_id": "ln48_b",
+              "statement": "Thế Giới Otomegame Thật Khắc Nghiệt Với Nhân Vật Quần Chúng được 4.8 sao",
+              "evidence_ref": "product_97"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 4.8
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Ít quá, nới ra từ 4.5 sao cũng dc nhưng giá dưới 1 trăm nhé",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ln45_a",
+              "statement": "Thám Tử Đã Chết Tập 4 giá 76.300 đồng",
+              "evidence_ref": "product_88"
+            },
+            {
+              "fact_id": "ln45_b",
+              "statement": "Đêm Nay Dẫu Tình Yêu Này Biến Mất Khỏi Thế Gian giá 95.400 đồng, 4.6 sao",
+              "evidence_ref": "product_114"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 4.5,
+            "max_price_vnd": 100000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "2 cuốn vừa rồi, cuốn nào nhiều trang hơn z?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ln_thicker",
+              "statement": "Thám Tử Đã Chết Tập 4 dày hơn: 376 trang so với 352 trang",
+              "evidence_ref": "product_88"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 4.5,
+            "max_price_vnd": 100000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_069",
+      "work_group_id": "wg_h_han_tu",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Đang tự học tiếng Trung, có giáo trình nào dưới 200k ko shop",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "zh_a",
+              "statement": "Luyện Nhớ 3300 Chữ Hán Tập 1 giá 149.000 đồng",
+              "evidence_ref": "product_17"
+            },
+            {
+              "fact_id": "zh_b",
+              "statement": "Combo 2 cuốn Giáo Trình Hán Ngữ giá 170.500 đồng",
+              "evidence_ref": "product_65"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 200000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Trong 2 cuốn, cuốn nào có đông người chấm điểm hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "zh_more",
+              "statement": "Luyện Nhớ 3300 Chữ Hán có 139 lượt, nhiều hơn combo Hán Ngữ (1 lượt)",
+              "evidence_ref": "product_17"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 200000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Ok cuốn đó, mà ai mua rồi có kêu ca gì ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "zh_wrong",
+              "statement": "Có người bị giao nhầm sang cuốn luyện viết rẻ hơn",
+              "evidence_ref": "product_17"
+            },
+            {
+              "fact_id": "zh_print",
+              "statement": "Có người nhận sách in lặp từ trang 5 đến trang 16",
+              "evidence_ref": "product_17"
+            },
+            {
+              "fact_id": "zh_tips",
+              "statement": "Có người chê mẹo nhớ giải thích trừu tượng, khó nhớ",
+              "evidence_ref": "product_17"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 200000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_070",
+      "work_group_id": "wg_h_grimm",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Truyện cổ tích nào dưới 130 nghìn vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_a",
+              "statement": "Truyện Cổ Grim 1 giá 126.000 đồng",
+              "evidence_ref": "product_15"
+            },
+            {
+              "fact_id": "ct_b",
+              "statement": "Kho Tàng Truyện Cổ Tích Việt Nam 02 giá 58.100 đồng",
+              "evidence_ref": "product_153"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 130000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Mình muốn cuốn đọc được lâu, lấy cuốn dày hơn nha",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_thicker",
+              "statement": "Truyện Cổ Grim 1 dày hơn: 466 trang so với 232 trang",
+              "evidence_ref": "product_15"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 130000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Có ai mua về rồi chê gì cuốn ấy chưa?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_content",
+              "statement": "Một đánh giá 1 sao cho rằng nhiều truyện không nhân văn, không nên đọc cho trẻ nhỏ",
+              "evidence_ref": "product_15"
+            },
+            {
+              "fact_id": "ct_pack",
+              "statement": "Có người phàn nàn đóng gói ẩu, sách dập góc hoặc rách",
+              "evidence_ref": "product_15"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 130000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_071",
+      "work_group_id": "wg_h_walliams",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Shop có sách của David Walliams không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dw_a",
+              "statement": "Ông Nội Vượt Ngục giá 76.800 đồng",
+              "evidence_ref": "product_4"
+            },
+            {
+              "fact_id": "dw_b",
+              "statement": "Lũ Trẻ Hư Nhất Quả Đất 2 giá 111.000 đồng",
+              "evidence_ref": "product_195"
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Lấy cuốn dưới 100 nghìn thôi. Cuốn đó dày bao nhiêu, mấy sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dw_pick",
+              "statement": "Ông Nội Vượt Ngục dày 428 trang, 4.8 sao",
+              "evidence_ref": "product_4"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Có ai chê gì nó ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dw_complaint",
+              "statement": "Các lời chê chủ yếu về giao hàng: sách không được bọc, sơ sài, có đơn giao thiếu chưa nhận được",
+              "evidence_ref": "product_4"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_072",
+      "work_group_id": "wg_h_jp_mystery",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình thích trinh thám Nhật, có cuốn nào từ 4.8 sao trở lên không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "jm_a",
+              "statement": "Bạch Dạ Hành được 4.8 sao",
+              "evidence_ref": "product_5"
+            },
+            {
+              "fact_id": "jm_b",
+              "statement": "Phía Sau Nghi Can X được 4.8 sao",
+              "evidence_ref": "product_71"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 4.8
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Ưu tiên cuốn không quá dày, dưới 400 trang á",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "jm_pick",
+              "statement": "Phía Sau Nghi Can X dày 396 trang, giá 65.400 đồng",
+              "evidence_ref": "product_71"
+            }
+          ],
+          "expected_memory": {
+            "min_rating": 4.8,
+            "max_page_count": 400
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_073",
+      "work_group_id": "wg_h_ielts",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Muốn ôn tiếng Anh mà túi tiền eo hẹp, có sách nào giá dưới trăm rưỡi ko?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "en_a",
+              "statement": "Ngữ Pháp Tiếng Anh (Mai Lan Hương) giá 61.400 đồng",
+              "evidence_ref": "product_23"
+            },
+            {
+              "fact_id": "en_b",
+              "statement": "Barron's Essential Words For The IELTS giá 137.200 đồng",
+              "evidence_ref": "product_32"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Vậy cuốn nào có nhiều lượt chấm sao hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "en_more",
+              "statement": "Barron's Essential Words For The IELTS có 803 lượt, nhiều hơn (306 lượt)",
+              "evidence_ref": "product_32"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Cuốn đó học từ vựng theo cách nào?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "en_method",
+              "statement": "Sách tập trung khoảng 600 từ thường gặp trong IELTS, dạy đoán nghĩa từ qua ngữ cảnh, có bài tập kèm âm thanh",
+              "evidence_ref": "src_v3_essential_words_for_the_ielts_lin_lougheed"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_074",
+      "work_group_id": "wg_h_beauty",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bên mình bán sách làm đẹp, chăm da gì ko?",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Tối đa 100k thôi, trong đó cuốn nào đông người review nhất?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bt_pick",
+              "statement": "Madame Chic - Rất Thần Thái, Rất Paris giá 60.380 đồng, 874 lượt đánh giá",
+              "evidence_ref": "product_134"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "ho_075",
+      "work_group_id": "wg_h_manipulation",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Thao Túng Tâm Lý bản gốc tiếng Anh tên là gì, xuất bản năm nào vậy?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "tt_author",
+              "statement": "Danh mục chỉ ghi tác giả Shannon Thomas; không có nguồn tri thức nào xác nhận tên gốc hay năm xuất bản",
+              "evidence_ref": "product_62"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_076",
+      "work_group_id": "wg_h_bong_dem",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bóng đêm ký ức kể về vụ án gì vậy, hung thủ là ai? Mình phân vân có nên mua",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "bd_catalog",
+              "statement": "Danh mục chỉ cho biết đây là bộ 2 tập của Giảo Giảo, thể loại điều tra phá án, 1.048 trang; không có nguồn nội dung để kể cốt truyện",
+              "evidence_ref": "product_48"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_077",
+      "work_group_id": "wg_h_do_thi_linh_di",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Đô Thị Linh Dị của Nguyễn Ngọc Thạch là truyện dài hay tập truyện ngắn, nói về gì?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "dtld_catalog",
+              "statement": "Danh mục xếp Đô Thị Linh Dị vào truyện kinh dị, không có nguồn tri thức về nội dung",
+              "evidence_ref": "product_118"
+            },
+            {
+              "fact_id": "dtld_review",
+              "statement": "Một đánh giá gọi đây là tác phẩm kinh dị truyện ngắn của tác giả Việt Nam",
+              "evidence_ref": "product_118"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_078",
+      "work_group_id": "wg_h_norwegian_wood",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "co ban Rung Na Uy cua Murakami ko shop, gia nhiu",
+          "scored": true,
+          "answerability": "unanswerable",
+          "required_response_mode": "abstain",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "ho_079",
+      "work_group_id": "wg_h_page_conflict",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Kiếm giúp mình cuốn nào dày hơn 500 trang nhưng phải mỏng, dưới 150 trang để bỏ túi nha",
+          "scored": true,
+          "answerability": "conflicted_requires_clarification",
+          "required_response_mode": "ask_clarification",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "ho_080",
+      "work_group_id": "wg_h_byakuya",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bạch Dạ Hành bản shop bán ai dịch vậy, in năm nào?",
+          "scored": true,
+          "answerability": "unanswerable",
+          "required_response_mode": "abstain",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "ho_081",
+      "work_group_id": "wg_h_hcm_textbook",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Giáo Trình Tư Tưởng Hồ Chí Minh bên shop ghi tác giả là ai? Có đúng Bộ Giáo dục biên soạn không?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "hcm_catalog",
+              "statement": "Danh mục ghi tác giả là Bộ Giáo Dục Và Đào Tạo",
+              "evidence_ref": "product_24"
+            },
+            {
+              "fact_id": "hcm_source",
+              "statement": "Trang nhà xuất bản nêu chủ biên là Mạch Quang Thắng và không nêu Bộ Giáo dục và Đào tạo, nên tác giả trong danh mục chưa được xác nhận",
+              "evidence_ref": "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "ho_082",
+      "work_group_id": "wg_h_rating_turns",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm giúp mình vài cuốn được từ 4.8 sao trở lên",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Mà phải dưới 4 sao nha",
+          "scored": true,
+          "answerability": "conflicted_requires_clarification",
+          "required_response_mode": "ask_clarification",
+          "required_facts": []
+        }
+      ]
+    }
+  ]
+}

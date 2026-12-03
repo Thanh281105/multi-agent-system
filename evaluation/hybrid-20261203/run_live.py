@@ -1,0 +1,88 @@
+"""Chạy benchmark hybrid vòng 5 (hiểu câu hỏi + bộ định tuyến rules-v2 + books-v3).
+
+Hai bộ câu hỏi:
+- ``heldout``: bộ mới soạn ngày 2026-12-03, chưa từng dùng để chỉnh hệ thống.
+- ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
+  cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
+
+Cách dùng: python evaluation/hybrid-20261203/run_live.py
+<validate|dry-run|run|judge|calibrate|analyze> <heldout|test-rerun>
+[--repetitions N] [--variants a,b] [--budget-usd X]
+
+Khóa API và địa chỉ cơ sở dữ liệu lấy từ cấu hình hiện có (biến môi trường
+hoặc file .env qua Settings); không ghi chúng vào file này.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = ROOT / "evaluation" / "hybrid-20261203"
+OUT = ROOT / "output" / "evaluation-hybrid" / "20261203"
+MODEL = "gpt-5.4-mini-2026-03-17"
+# books-v3 corpus (104/200 titles) published on 2026-12-03.
+CORPUS_ID = "cor_d435648f35741ce8c3d092761e2b1f5b9ecacd79176f9d6bfdcc9b144d51"
+INDEX_ID = "idx_4ce18306bae7890df121acf35b104abcd5d67208bf3d51997e90dd9ddbbf"
+SPLITS = {
+    "heldout": (
+        HERE / "heldout-cases.json",
+        "3c4f0e34b7c0e89b69b77ccffbf275e53ebcdbc875a3fd7d7e1a852359696ca8",
+    ),
+    "test-rerun": (
+        ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
+        "4a1f623b92d20687688c3af7ba9d82c32a4c1087709d218b0bb540451a341013",
+    ),
+}
+
+
+def runtime_env(split: str) -> dict[str, str]:
+    return {
+        "MODEL_RUNTIME_MODE": "required",
+        "OPENAI_MODEL": MODEL,
+        "OPENAI_ROUTING_MODEL": MODEL,
+        "OPENAI_PLANNING_MODEL": MODEL,
+        "OPENAI_SPECIALIST_MODEL": MODEL,
+        "OPENAI_SYNTHESIS_MODEL": MODEL,
+        "EMBEDDING_BACKEND": "openai",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
+        "OPENAI_EMBEDDING_DIMENSIONS": "1536",
+        "V2_CORPUS_VERSION_ID": CORPUS_ID,
+        "V2_INDEX_MANIFEST_ID": INDEX_ID,
+        "V2_BUDGET_ACCOUNT_ID": f"hybrid-{split}-account-20261203",
+        "OPENAI_CIRCUIT_FAILURE_THRESHOLD": "20",
+        "OPENAI_MAX_CONCURRENCY": "1",
+    }
+
+
+def main(argv: list[str]) -> int:
+    command, split, *rest = argv
+    cases, sha = SPLITS[split]
+    if not sha:
+        raise SystemExit(f"{split}: case set hash is not frozen yet")
+    os.environ.update(runtime_env(split))
+    sys.path.insert(0, str(ROOT))
+    os.chdir(ROOT)
+    from app.core.config import Settings
+    from app.evaluation.hybrid import cli
+
+    return cli.main(
+        [
+            command,
+            "--cases",
+            str(cases),
+            "--expected-sha256",
+            sha,
+            "--out",
+            str(OUT / split),
+            "--database-url",
+            Settings().database_url,
+            *rest,
+        ]
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
