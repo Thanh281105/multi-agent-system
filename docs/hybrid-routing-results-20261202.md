@@ -124,8 +124,9 @@ Có 16 lượt lỗi, được giữ và tính là không đạt.
      phân tích xong, đúng quy tắc không commit giữa chừng, nhưng phần mã sửa đã
      được dùng từ trước khi commit.
    - Thay đổi chỉ ảnh hưởng cách đặt mã hội thoại, không ảnh hưởng cách chấm.
-3. **Công cụ phân tích chính thức bỏ qua lượt lỗi.** `run_live.py analyze` loại các
-   lượt không có điểm judge, nên chỉ còn 519–520 lượt mỗi biến thể.
+3. **Công cụ phân tích chính thức bỏ qua lượt lỗi.** Lúc phân tích, `run_live.py
+   analyze` loại các lượt không có điểm judge, nên chỉ còn 519–520 lượt mỗi biến thể.
+   Sau đó công cụ này đã được sửa để tính các lượt đó là không đạt.
    - `results/analyze.py` tính các lượt này là không đạt, đúng khai báo trước. Số
      liệu trong tài liệu này lấy từ script đó.
    - Kết luận không đổi giữa hai cách tính: H1 cho −1,35 [−4,00; +1,37] nếu bỏ
@@ -149,3 +150,15 @@ Có 16 lượt lỗi, được giữ và tính là không đạt.
   - câu hỏi và gold do agent soạn;
   - judge là LLM và chưa có người chấm;
   - bộ phát triển đã được dùng để sửa lỗi chung.
+
+## Sửa sau khi chạy (ngày 03/12/2026)
+
+Các sửa đổi dưới đây làm sau khi đã có kết quả, nên **không** nằm trong số liệu ở trên:
+
+- Luật định tuyến đổi sang phiên bản `rules-v1.1`: đổi số lượng gợi ý hoặc chủ đề
+  không còn bị coi là "sửa điều kiện" và không còn tự chuyển sang nhóm chuyên gia.
+  Kết quả ở trên là của `rules-v1`.
+- Trí nhớ hết hạn không còn đọc lại điều kiện từ các lượt cũ; trí nhớ hết hạn được
+  dọn định kỳ (tối đa mỗi giờ một lần).
+- Một lượt được chạy lại không còn loại các cuốn sách do chính nó gợi ý lần trước.
+- Công cụ phân tích báo lỗi khi một lượt có số lần chạy khác các lượt còn lại.

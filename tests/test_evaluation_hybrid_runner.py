@@ -393,3 +393,57 @@ async def test_resume_skips_a_conversation_left_by_a_crash_before_any_row(
     assert summary.cells_run == 1
     rerun = [row for row in load_observations(path) if row.case_id == "case_a"]
     assert {row.conversation_id for row in rerun} - {crashed}
+
+
+async def _analyze_fixture(tmp_path: Path, *, judged: int) -> list[str]:
+    from app.evaluation.hybrid.judge import JudgeRecord, opaque_answer_id
+
+    cases = tmp_path / "cases.json"
+    cases.write_text(_case_set().canonical_json(), encoding="utf-8")
+    await _run(_Composer(), tmp_path / "observations.jsonl")
+    observations = load_observations(tmp_path / "observations.jsonl")
+    lines = [
+        JudgeRecord(
+            opaque_answer_id=opaque_answer_id(
+                obs.case_id, obs.ordinal, obs.variant_id, obs.repetition
+            ),
+            attempt=1,
+            status="scored",
+            task_completion=1,
+        ).model_dump_json()
+        for obs in observations[:judged]
+    ]
+    (tmp_path / "judge-journal.jsonl").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
+    return [
+        "analyze",
+        "--cases",
+        str(cases),
+        "--expected-sha256",
+        _case_set().sha256(),
+        "--out",
+        str(tmp_path),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_cli_analyze_counts_unjudged_scored_turns_as_fail(
+    tmp_path: Path, capsys: Any
+) -> None:
+    argv = await _analyze_fixture(tmp_path, judged=4)
+    assert cli_main(argv) == 0
+    # 3 scored turns x 3 variants x 2 repetitions, judged or not.
+    assert "scored rows: 18" in capsys.readouterr().out
+
+
+@pytest.mark.asyncio
+async def test_cli_analyze_rejects_turns_with_missing_runs(
+    tmp_path: Path, capsys: Any
+) -> None:
+    argv = await _analyze_fixture(tmp_path, judged=18)
+    path = tmp_path / "observations.jsonl"
+    rows = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(rows[:-1]) + "\n", encoding="utf-8")
+    assert cli_main(argv) == 3
+    assert "incomplete_runs" in capsys.readouterr().err

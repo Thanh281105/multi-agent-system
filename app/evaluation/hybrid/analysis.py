@@ -55,6 +55,31 @@ class ScoredTurn(_Frozen):
         return f"{self.case_id}:{self.ordinal}"
 
 
+class IncompleteRunsError(ValueError):
+    """A scored turn does not have the same number of runs in every variant."""
+
+
+def check_complete_runs(rows: Sequence[ScoredTurn]) -> None:
+    """Fail loudly unless every (turn, variant) has the same number of runs."""
+
+    counts: dict[tuple[str, int, str], int] = defaultdict(int)
+    for row in rows:
+        counts[(row.case_id, row.ordinal, row.variant_id)] += 1
+    turns = {(case_id, ordinal) for case_id, ordinal, _ in counts}
+    variants = {variant for _, _, variant in counts}
+    expected = max(counts.values(), default=0)
+    short = sorted(
+        f"{case_id}#{ordinal}/{variant}={counts.get((case_id, ordinal, variant), 0)}"
+        for case_id, ordinal in turns
+        for variant in variants
+        if counts.get((case_id, ordinal, variant), 0) != expected
+    )
+    if short:
+        raise IncompleteRunsError(
+            f"incomplete_runs (expected {expected}): {', '.join(short[:10])}"
+        )
+
+
 class Confusion(_Frozen):
     """Positive class = the turn needs multi-agent (`needs_ma`)."""
 

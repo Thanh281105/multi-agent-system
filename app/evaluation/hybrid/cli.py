@@ -293,7 +293,9 @@ async def _calibrate(case_set: CaseSet, args: argparse.Namespace) -> int:
 
 def _analyze(case_set: CaseSet, args: argparse.Namespace) -> int:
     from app.evaluation.hybrid.analysis import (
+        IncompleteRunsError,
         ScoredTurn,
+        check_complete_runs,
         evaluate_hypotheses,
         memory_metrics,
         write_report_tables,
@@ -303,13 +305,21 @@ def _analyze(case_set: CaseSet, args: argparse.Namespace) -> int:
     out = _out(args)
     observations = load_observations(out / "observations.jsonl")
     records = load_judge_records(out / "judge-journal.jsonl")
+    scored_turns = {
+        (case.case_id, turn.ordinal)
+        for case in case_set.cases
+        for turn in case.turns
+        if turn.scored
+    }
     rows: list[ScoredTurn] = []
     for obs in observations:
+        if (obs.case_id, obs.ordinal) not in scored_turns:
+            continue
         record = records.get(
             opaque_answer_id(obs.case_id, obs.ordinal, obs.variant_id, obs.repetition)
         )
-        if record is None or record.task_completion is None:
-            continue
+        # Preregistration: a scored turn without a judge score counts as fail.
+        score = 0 if record is None else (record.task_completion or 0)
         rows.append(
             ScoredTurn(
                 case_id=obs.case_id,
@@ -317,7 +327,7 @@ def _analyze(case_set: CaseSet, args: argparse.Namespace) -> int:
                 ordinal=obs.ordinal,
                 variant_id=obs.variant_id,
                 repetition=obs.repetition,
-                task_completion=record.task_completion,
+                task_completion=score,
                 total_tokens=obs.total_tokens,
                 latency_ms=obs.latency_ms,
                 topology=(
@@ -325,6 +335,10 @@ def _analyze(case_set: CaseSet, args: argparse.Namespace) -> int:
                 ),
             )
         )
+    try:
+        check_complete_runs(rows)
+    except IncompleteRunsError as exc:
+        raise HybridCLIError(str(exc)) from exc
     report = evaluate_hypotheses(rows)
     write_report_tables(report, out)
     memory = {

@@ -1,8 +1,8 @@
 """Phân tích bộ kiểm tra hybrid theo đúng khai báo trước.
 
-Khác `run_live.py analyze` ở một điểm: lượt được chấm mà không có điểm judge
-(lỗi kỹ thuật, judge trả sai định dạng) được giữ lại và tính là không đạt, như
-khai báo trước yêu cầu. Script cũng tính thêm claim_support, USD, kết quả theo
+Lượt được chấm mà không có điểm judge (lỗi kỹ thuật, judge trả sai định dạng)
+được giữ lại và tính là không đạt, như khai báo trước yêu cầu (`run_live.py
+analyze` nay cũng làm vậy). Script tính thêm claim_support, USD, kết quả theo
 loại câu và danh sách lượt lỗi.
 
 Cách dùng: python evaluation/hybrid-20261202/results/analyze.py [dev|test]
@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 from app.evaluation.hybrid.analysis import (  # noqa: E402
     ScoredTurn,
     bootstrap_ci,
+    check_complete_runs,
     evaluate_hypotheses,
     memory_metrics,
     write_report_tables,
@@ -122,6 +123,7 @@ def main(split: str = "test", data_dir: str | None = None) -> int:
             )
         )
 
+    check_complete_runs(rows)
     report = evaluate_hypotheses(rows)
     write_report_tables(report, out)
     categories = sorted({cat for _, cat in category})
@@ -132,16 +134,13 @@ def main(split: str = "test", data_dir: str | None = None) -> int:
         "claim_support": {v: _mean(claim[v]) for v in VARIANTS},
         "usd_total": {v: str(usd[v]) for v in VARIANTS},
         "usd_per_turn": {
-            v: (str(usd[v] / all_turns[v]) if all_turns[v] else None)
-            for v in VARIANTS
+            v: (str(usd[v] / all_turns[v]) if all_turns[v] else None) for v in VARIANTS
         },
         "turns_run": dict(all_turns),
         "outcomes": {v: dict(outcomes[v]) for v in VARIANTS},
         "hybrid_rule_counts": dict(sorted(rule_ids.items())),
         "task_completion_by_category": {
-            cat: {
-                v: _mean([float(s) for s in category[(v, cat)]]) for v in VARIANTS
-            }
+            cat: {v: _mean([float(s) for s in category[(v, cat)]]) for v in VARIANTS}
             for cat in categories
         },
         "descriptive_contrasts_pp": _contrasts(rows),
