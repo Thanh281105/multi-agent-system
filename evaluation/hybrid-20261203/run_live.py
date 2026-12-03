@@ -2,6 +2,8 @@
 
 Hai bộ câu hỏi:
 - ``heldout``: bộ mới soạn ngày 2026-12-03, chưa từng dùng để chỉnh hệ thống.
+- ``heldout-after-fix``: cùng bộ held-out, chạy lại sau khi sửa hai lỗi tìm
+  thấy nhờ đọc lần chạy held-out đầu tiên (không còn là held-out sạch).
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -28,6 +30,14 @@ CORPUS_ID = "cor_d435648f35741ce8c3d092761e2b1f5b9ecacd79176f9d6bfdcc9b144d51"
 INDEX_ID = "idx_4ce18306bae7890df121acf35b104abcd5d67208bf3d51997e90dd9ddbbf"
 SPLITS = {
     "heldout": (
+        HERE / "heldout-cases.json",
+        "3c4f0e34b7c0e89b69b77ccffbf275e53ebcdbc875a3fd7d7e1a852359696ca8",
+    ),
+    # Same held-out questions, rerun after fixing two pipeline bugs found by
+    # reading the first held-out run (unscoped knowledge reads failing on the
+    # 101-source corpus; shopper catalog ignoring accent-free title matching).
+    # Not a clean held-out result: the first run's failures were viewed.
+    "heldout-after-fix": (
         HERE / "heldout-cases.json",
         "3c4f0e34b7c0e89b69b77ccffbf275e53ebcdbc875a3fd7d7e1a852359696ca8",
     ),
