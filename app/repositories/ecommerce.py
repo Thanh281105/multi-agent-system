@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from typing import Any
@@ -17,6 +18,84 @@ _CATEGORY_PREFIX_PATTERN = re.compile(
     r"^(?:sách|cuốn sách|quyển sách|cuốn|quyển)\s+",
     flags=re.IGNORECASE,
 )
+
+
+# Words that carry no title meaning in a shopper question.
+_FUZZY_STOPWORDS = frozenset(
+    "sach cuon quyen bo cua ve cho minh toi em ban shop oi nhe nha a ah va la "
+    "co khong ko k gi nao vay the z ha".split()
+)
+_TITLE_SEGMENT_SPLIT = re.compile(r"\s+[-–—]\s*|\s*[-–—]\s+|:|\|")
+_PARENTHETICAL = re.compile(r"\([^()]*\)|\[[^\]]*\]")
+_VOLUME = re.compile(r"\b(?:tap|phan|quyen|vol|volume|book)\s+(\d{1,3})\b")
+
+
+def _volumes(folded: str) -> set[str]:
+    return {match.group(1).lstrip("0") or "0" for match in _VOLUME.finditer(folded)}
+
+
+def fold_text(text: str) -> str:
+    """Accent-, case- and punctuation-insensitive form of Vietnamese text."""
+
+    replaced = text.replace("đ", "d").replace("Đ", "D")
+    decomposed = unicodedata.normalize("NFKD", replaced)
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return " ".join(re.sub(r"[^0-9a-z]+", " ", stripped.casefold()).split())
+
+
+def _title_cores(name: str) -> tuple[str, ...]:
+    """Folded title variants: whole title, without brackets, and its segments."""
+
+    bare = _PARENTHETICAL.sub(" ", name)
+    variants = [fold_text(name), fold_text(bare)]
+    variants.extend(fold_text(part) for part in _TITLE_SEGMENT_SPLIT.split(bare))
+    cores = []
+    for variant in variants:
+        tokens = variant.split()
+        meaningful = [token for token in tokens if token not in _FUZZY_STOPWORDS]
+        if len(tokens) >= 2 and len(variant) >= 6 and meaningful:
+            cores.append(variant)
+        elif (
+            len(tokens) == 1
+            and len(variant) >= 4
+            and not variant.isdigit()
+            and variant not in _FUZZY_STOPWORDS
+        ):
+            cores.append(variant)
+    return tuple(dict.fromkeys(cores))
+
+
+def fuzzy_title_score(query: str, product: Product) -> float:
+    """Score how well a free-text query names this product; 0 means no match.
+
+    A match is either every meaningful query word appearing in the title or
+    authors, or a title core (whole title, title without brackets, or one of
+    its dash/colon segments) appearing as a phrase inside the query.
+    """
+
+    folded_query = fold_text(query)
+    if not folded_query:
+        return 0.0
+    # "tập 1" must not match a book that is only volume 3.
+    wanted = _volumes(folded_query)
+    held = _volumes(fold_text(product.name))
+    if wanted and held and not wanted & held:
+        return 0.0
+    padded_query = f" {folded_query} "
+    best = 0.0
+    for core in _title_cores(product.name):
+        if f" {core} " in padded_query:
+            best = max(best, 1.0 + len(core) / 1_000)
+    query_words = [
+        word for word in folded_query.split() if word not in _FUZZY_STOPWORDS
+    ]
+    if query_words:
+        authors = " ".join(str(author) for author in (product.authors or []))
+        haystack = set(fold_text(f"{product.name} {authors}").split())
+        if all(word in haystack for word in query_words):
+            title_words = set(fold_text(product.name).split())
+            best = max(best, 0.5 + 0.4 * len(query_words) / max(len(title_words), 1))
+    return best
 
 
 class EcommerceRepository:
@@ -156,8 +235,54 @@ class EcommerceRepository:
             cleaned = _CATEGORY_PREFIX_PATTERN.sub("", query.strip()).strip()
             if cleaned and cleaned.casefold() != query.strip().casefold():
                 products = _execute(cleaned)
+        if not products and query:
+            products = self._fuzzy_title_matches(
+                _build_statement(None).limit(None),
+                query,
+                title_only=title_only,
+                limit=limit,
+                author=author,
+                publisher=publisher,
+            )
 
         return [_product_summary(product) for product in products]
+
+    def _fuzzy_title_matches(
+        self,
+        statement: Any,
+        query: str,
+        *,
+        title_only: bool,
+        limit: int,
+        author: str | None,
+        publisher: str | None,
+    ) -> list[Product]:
+        """Fallback when exact text search finds nothing: match without accents,
+        punctuation or surrounding question words. For a title lookup only the
+        best-scoring products are kept, so a clear title stays unambiguous."""
+
+        author_query = fold_text(author) if author else None
+        publisher_query = fold_text(publisher) if publisher else None
+        scored: list[tuple[float, Product]] = []
+        for product in self.session.scalars(statement).unique().all():
+            if author_query and not any(
+                author_query in fold_text(str(item)) for item in product.authors or []
+            ):
+                continue
+            if publisher_query and publisher_query not in fold_text(
+                product.publisher or ""
+            ):
+                continue
+            score = fuzzy_title_score(query, product)
+            if score > 0:
+                scored.append((score, product))
+        if not scored:
+            return []
+        scored.sort(key=lambda item: -item[0])
+        if title_only:
+            top = scored[0][0]
+            scored = [item for item in scored if item[0] >= top - 1e-9]
+        return [product for _score, product in scored[:limit]]
 
     def get_product_by_id(self, product_id: int) -> Product | None:
         """Return one product and its shop, if it exists."""

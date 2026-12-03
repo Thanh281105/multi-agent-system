@@ -1,0 +1,58 @@
+"""Accent- and punctuation-insensitive title matching used when exact search fails."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import pytest
+
+from app.repositories.ecommerce import fold_text, fuzzy_title_score
+
+
+def _book(name: str, authors: tuple[str, ...] = ()) -> SimpleNamespace:
+    return SimpleNamespace(name=name, authors=list(authors))
+
+
+def test_fold_text_removes_accents_case_and_punctuation() -> None:
+    assert fold_text("Giết Con Chim Nhại (Tái Bản)") == "giet con chim nhai tai ban"
+    assert fold_text("Đắc Nhân Tâm!") == "dac nhan tam"
+
+
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [
+        (
+            "giet con chim nhai la cua tac gia nao vay shop",
+            "Giết Con Chim Nhại (Tái Bản)",
+        ),
+        ("Chất Michelle", "Michelle Obama - Chất Michelle (Bìa Cứng) (Tái Bản)"),
+        ("Thiên Quan Tứ Phúc tập 3", "Thiên Quan Tứ Phúc - Tập 3"),
+    ],
+)
+def test_question_text_matches_the_catalog_title(query: str, name: str) -> None:
+    assert fuzzy_title_score(query, _book(name)) > 0  # type: ignore[arg-type]
+
+
+def test_a_different_volume_number_never_matches() -> None:
+    assert (
+        fuzzy_title_score(
+            "Thiên Quan Tứ Phúc tập 1", _book("Thiên Quan Tứ Phúc - Tập 3")
+        )
+        == 0
+    )  # type: ignore[arg-type]
+
+
+def test_unrelated_words_do_not_match() -> None:
+    assert fuzzy_title_score("sách nấu ăn chay", _book("Giết Con Chim Nhại")) == 0  # type: ignore[arg-type]
+
+
+def test_whole_title_phrase_scores_above_a_partial_word_match() -> None:
+    query = "Từ Điển Tiếng Em được mấy sao"
+    exact = fuzzy_title_score(query, _book("Từ Điển Tiếng Em"))  # type: ignore[arg-type]
+    other = fuzzy_title_score(query, _book("Từ Điển Tiếng Việt"))  # type: ignore[arg-type]
+    assert exact >= 1.0 > other
+
+
+def test_a_filler_word_title_segment_does_not_match_any_question() -> None:
+    book = _book("Sách - 1111 - Nhật Ký Sáu Vạn Dặm Trên Yên Xe Cà Tàng")
+    assert fuzzy_title_score("Sách SuperDragon X999", book) == 0  # type: ignore[arg-type]
