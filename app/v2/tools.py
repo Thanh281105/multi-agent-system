@@ -35,7 +35,12 @@ from app.models.dataset_source import DatasetSource
 from app.models.product import Product
 from app.models.v2 import V2Offer
 from app.repositories.book_domain import book_product_filter, is_book_product
-from app.repositories.ecommerce import EcommerceRepository, product_comparison_fact
+from app.repositories.ecommerce import (
+    EcommerceRepository,
+    fold_text,
+    fuzzy_title_score,
+    product_comparison_fact,
+)
 from app.v2.actions import ActionServiceError, V2ActionService
 from app.v2.authorization import (
     DEMO_STORE_ID,
@@ -402,7 +407,7 @@ class V2ReadTools:
                 exact = [
                     row for row in matches if query.casefold() == row[0].name.casefold()
                 ]
-                matches = exact or matches
+                matches = exact or matches or _fuzzy_title_rows(query, filtered)
                 if len(matches) != 1 or matches[0] in selected:
                     raise ReadToolError(
                         "catalog_entity_ambiguous"
@@ -965,6 +970,20 @@ def _product_observed_at(product: Product) -> datetime:
     return _aware(product.dataset_source.retrieved_at)
 
 
+def _fuzzy_title_rows(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """Rows whose title best matches the query without accents, punctuation or
+    question words; only the top score is kept so a clear title stays single."""
+
+    scored = [(fuzzy_title_score(query, row[0]), row) for row in rows]
+    scored = [item for item in scored if item[0] > 0]
+    if not scored:
+        return []
+    top = max(score for score, _row in scored)
+    return [row for score, row in scored if score >= top - 1e-9]
+
+
 def _matches_sandbox_catalog(
     product: Product,
     offer: V2Offer,
@@ -981,7 +1000,11 @@ def _matches_sandbox_catalog(
             product.description,
             *(str(author) for author in product.authors),
         )
-        if not any(query in value.casefold() for value in values):
+        folded = fold_text(query)
+        if not any(
+            query in value.casefold() or (folded and folded in fold_text(value))
+            for value in values
+        ):
             return False
     if request.author:
         author = request.author.strip().casefold()

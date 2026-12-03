@@ -210,6 +210,49 @@ async def test_catalog_filters_precede_candidate_limit_and_keep_exact_source(
 
 
 @pytest.mark.asyncio
+async def test_shopper_sandbox_catalog_matches_titles_typed_without_accents(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_fold_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in (1, 2)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+    )
+
+    async def found(parameters: dict[str, object]) -> list[int]:
+        result = await tools.execute(
+            operation_for(tools, "product.catalog.search", parameters),
+            tool_access(),
+        )
+        assert result.status == TaskStatus.SUCCESS, result.error
+        output = ProductResult.model_validate(result.output)
+        return [product.product_id for product in output.products]
+
+    named = {"query": "sach thu nghiem 1", "entity_queries": ["sach thu nghiem 1"]}
+    assert await found(named) == [1]
+    assert sorted(await found({"query": "thu nghiem"})) == [1, 2]
+
+
+@pytest.mark.asyncio
 async def test_shopper_sandbox_catalog_uses_demo_price_for_filters_and_evidence(
     tool_sessions: sessionmaker[Session],
 ) -> None:
