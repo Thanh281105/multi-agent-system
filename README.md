@@ -74,7 +74,7 @@ Tài liệu chính:
 - [API v2 và SSE](docs/api.md)
 - [Đóng góp và verification](CONTRIBUTING.md)
 - [Runbook vận hành](docs/operations.md)
-- [Evaluation](docs/evaluation.md)
+- [Kết quả đánh giá chatbot Lai](docs/hybrid-routing-results-20261202.md)
 - [Design constitution](DESIGN.md)
 - [Product brief](PRODUCT.md)
 
