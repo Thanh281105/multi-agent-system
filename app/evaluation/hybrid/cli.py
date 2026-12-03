@@ -25,6 +25,7 @@ from app.evaluation.hybrid.models import (
     load_case_set,
 )
 from app.evaluation.hybrid.runner import (
+    EVALUATION_TENANT_ID,
     HybridBudgetError,
     estimate_cost,
     load_observations,
@@ -160,7 +161,7 @@ def _live_runtimes(database_url: str | None) -> tuple[Any, Any]:
     services = factory.resolve_for_request(
         AuthorizationContext(
             principal_id="evaluation_runner",
-            tenant_id="evaluation",
+            tenant_id=EVALUATION_TENANT_ID,
             scopes=frozenset({"ecommerce.read"}),
         ),
         mode=ConversationMode.SHOPPER,

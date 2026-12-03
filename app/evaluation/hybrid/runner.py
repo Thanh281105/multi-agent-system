@@ -156,10 +156,16 @@ def load_observations(path: Path) -> list[TurnObservation]:
     ]
 
 
+# The tenant of the real shopper app (gateway default). Published knowledge
+# sources are readable only by the tenants in their manifest ("default"); the
+# 2026-12-02 runs used "evaluation", so every knowledge read came back empty.
+EVALUATION_TENANT_ID = "default"
+
+
 def shopper_planning_context(versions: Any) -> PlanningContextFactory:
     access = ResourceAuthorization(
         binding=ResourceBinding(
-            tenant_id="evaluation",
+            tenant_id=EVALUATION_TENANT_ID,
             principal_id="hybrid_runner",
             mode=ConversationMode.SHOPPER,
             store_id="demo",
