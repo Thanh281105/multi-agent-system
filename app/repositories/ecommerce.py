@@ -65,6 +65,29 @@ def _title_cores(name: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(cores))
 
 
+def _one_edit_apart(left: str, right: str) -> bool:
+    if abs(len(left) - len(right)) > 1:
+        return False
+    if len(left) == len(right):
+        return sum(a != b for a, b in zip(left, right, strict=True)) == 1
+    shorter, longer = sorted((left, right), key=len)
+    return any(longer[:i] + longer[i + 1 :] == shorter for i in range(len(longer)))
+
+
+def _word_in(word: str, haystack: set[str]) -> bool:
+    """A word matches exactly, or, when 5+ letters, one typo apart
+    ("grimm" for "Grim"); numbers such as volume numbers must match exactly."""
+
+    if word in haystack:
+        return True
+    if len(word) < 5 or not word.isalpha():
+        return False
+    return any(
+        len(other) >= 4 and other.isalpha() and _one_edit_apart(word, other)
+        for other in haystack
+    )
+
+
 def fuzzy_title_score(query: str, product: Product) -> float:
     """Score how well a free-text query names this product; 0 means no match.
 
@@ -92,9 +115,12 @@ def fuzzy_title_score(query: str, product: Product) -> float:
     if query_words:
         authors = " ".join(str(author) for author in (product.authors or []))
         haystack = set(fold_text(f"{product.name} {authors}").split())
-        if all(word in haystack for word in query_words):
+        if all(_word_in(word, haystack) for word in query_words):
             title_words = set(fold_text(product.name).split())
-            best = max(best, 0.5 + 0.4 * len(query_words) / max(len(title_words), 1))
+            share = len(query_words) / max(len(title_words), 1)
+            exact = all(word in haystack for word in query_words)
+            # A match needing a typo always ranks below an exact word match.
+            best = max(best, (0.5 + 0.4 * share) if exact else (0.2 + 0.25 * share))
     return best
 
 

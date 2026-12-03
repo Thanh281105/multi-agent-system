@@ -56,3 +56,10 @@ def test_whole_title_phrase_scores_above_a_partial_word_match() -> None:
 def test_a_filler_word_title_segment_does_not_match_any_question() -> None:
     book = _book("Sách - 1111 - Nhật Ký Sáu Vạn Dặm Trên Yên Xe Cà Tàng")
     assert fuzzy_title_score("Sách SuperDragon X999", book) == 0  # type: ignore[arg-type]
+
+
+def test_one_typo_in_a_long_word_still_matches_but_not_a_volume() -> None:
+    grim1 = _book("Truyện Cổ Grim 1")
+    assert fuzzy_title_score("Truyện Cổ Grimm 1", grim1) > 0  # type: ignore[arg-type]
+    assert fuzzy_title_score("Truyện Cổ Grimm 2", grim1) == 0  # type: ignore[arg-type]
+    assert fuzzy_title_score("Truyện Cổ Gr 1", grim1) == 0  # type: ignore[arg-type]
