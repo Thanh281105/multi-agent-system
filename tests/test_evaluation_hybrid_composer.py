@@ -18,7 +18,7 @@ from app.evaluation.hybrid.models import (
     PINNED_REASONING_EFFORT_V3,
 )
 from app.shared.model_runtime import ModelCallMetadata, ModelRuntime
-from app.v2.routing import FixedRouter, RuleRouterV1, Topology
+from app.v2.routing import FixedRouter, RuleRouterV2, Topology
 from tests.hybrid_support import (
     _metadata,
     _RecordingRuntime,
@@ -56,8 +56,8 @@ def test_routers_per_variant() -> None:
         router = runtime.executor.handler.router
         assert isinstance(router, FixedRouter) and router.topology is topology
         assert runtime.router_version == "fixed"
-    assert isinstance(hybrid.executor.handler.router, RuleRouterV1)
-    assert hybrid.router_version == "rules-v1.1"
+    assert isinstance(hybrid.executor.handler.router, RuleRouterV2)
+    assert hybrid.router_version == "rules-v2.0"
 
 
 def test_message_understanding_and_memory_enabled_for_all() -> None:
@@ -128,8 +128,8 @@ def test_model_answer_repair_is_recorded_not_rejected() -> None:
 def test_hybrid_no_rag_keeps_hybrid_router_and_turns_retrieval_off() -> None:
     runtime = _composer().compose("hybrid_no_rag")
     supervisor = runtime.executor.handler
-    assert isinstance(supervisor.router, RuleRouterV1)
-    assert runtime.router_version == "rules-v1.1"
+    assert isinstance(supervisor.router, RuleRouterV2)
+    assert runtime.router_version == "rules-v2.0"
     assert supervisor.planner.rag_enabled is False
     assert supervisor.operation_executor.rag_enabled is False
     assert supervisor.knowledge_resolver is None

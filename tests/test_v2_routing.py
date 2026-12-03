@@ -16,6 +16,7 @@ from app.v2.registry import ServiceId
 from app.v2.routing import (
     FixedRouter,
     RuleRouterV1,
+    RuleRouterV2,
     Topology,
     build_router,
     router_source_sha256,
@@ -172,12 +173,56 @@ def test_router_is_pure_and_deterministic() -> None:
     assert router.route(case, None, turn_id="t1").rule_id == "multi_expert"
 
 
+@pytest.mark.parametrize(
+    ("case", "topology", "rule_id"),
+    [
+        (
+            planned(clarification_code="catalog_constraint_invalid"),
+            "single",
+            "no_execution",
+        ),
+        (
+            planned(intent="conversation.greeting", entity_queries=("A", "B")),
+            "single",
+            "no_execution",
+        ),
+        (
+            planned(services=["product"], entity_queries=("A", "B")),
+            "multi",
+            "named_comparison",
+        ),
+        # v1 sent these to the multi-agent path; the outcome labels did not
+        # show any gain there, so v2 keeps them on the single agent.
+        (planned(services=["product", "review", "trust"]), "single", "single_first"),
+        (
+            planned(services=["review"], obligations=["review"]),
+            "single",
+            "single_first",
+        ),
+        (
+            planned(services=["product"], template_id="shopper_compare"),
+            "single",
+            "single_first",
+        ),
+    ],
+)
+def test_rule_router_v2(case: PlannedTurn, topology: str, rule_id: str) -> None:
+    decision = RuleRouterV2().route(case, ConversationState(), turn_id="t1")
+    assert (decision.topology, decision.rule_id, decision.router_version) == (
+        topology,
+        rule_id,
+        "rules-v2.0",
+    )
+    assert decision.reason_vi
+    assert decision.features["entity_count"] == len(case.entity_queries)
+
+
 def test_fixed_router_and_build_router_modes() -> None:
     case = planned(services=["product", "review"])
     forced = FixedRouter(Topology.SINGLE).route(case, None, turn_id="t1")
     assert (forced.topology, forced.rule_id) == (Topology.SINGLE, "forced")
     assert forced.reason_vi
-    assert isinstance(build_router("hybrid"), RuleRouterV1)
+    assert isinstance(build_router("hybrid"), RuleRouterV2)
     assert build_router("single").route(case, None, turn_id="t1").topology == "single"
     assert (
         build_router("multi").route(planned(), None, turn_id="t1").topology == "multi"

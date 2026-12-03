@@ -21,6 +21,7 @@ from app.v2.registry import ServiceId
 from app.v2.runtime_contracts import EvidenceObligationKind
 
 RULES_V1 = "rules-v1.1"
+RULES_V2 = "rules-v2.0"
 EXPERT_SERVICES: frozenset[str] = frozenset(
     {ServiceId.PRODUCT, ServiceId.REVIEW, ServiceId.TRUST, ServiceId.MARKET}
 )
@@ -34,6 +35,7 @@ __all__ = [
     "FixedRouter",
     "RoutingDecision",
     "RuleRouterV1",
+    "RuleRouterV2",
     "Topology",
     "TurnRouter",
     "build_router",
@@ -58,6 +60,8 @@ _REASONS = {
     "review_trust": "cần phân tích nhận xét/độ tin cậy",
     "conflict_or_correction": "điều kiện vừa thay đổi hoặc mâu thuẫn",
     "default_single": "câu hỏi đơn giản",
+    "named_comparison": "cần đối chiếu nhiều cuốn sách được nêu tên",
+    "single_first": "một tác tử đủ cho loại câu này",
 }
 
 
@@ -129,6 +133,55 @@ class RuleRouterV1:
         )
 
 
+class RuleRouterV2:
+    """Single agent first; multi-agent only to compare books named by title.
+
+    Built from the outcome labels of the 2026-12-02 runs (dev and old test):
+    the multi-agent path won by two or more of five runs on 9 of 105 test
+    turns, about the rate seen between two identical single-agent runs, and
+    no v1 feature (experts, reviews, corrections) predicted those wins. Only
+    named comparisons gained on average, so every other turn stays on the
+    cheaper single-agent path. Evaluated on a new held-out set afterwards.
+    """
+
+    router_version = RULES_V2
+
+    def route(
+        self,
+        planned: PlannedTurn,
+        state: ConversationState | None,
+        *,
+        turn_id: str,
+    ) -> RoutingDecision:
+        del state, turn_id
+        experts = _experts(planned)
+        no_execution = (
+            planned.clarification_code is not None
+            or planned.intent.startswith(_NO_EXECUTION_INTENT_PREFIXES)
+        )
+        named_comparison = len(planned.entity_queries) >= 2
+        features: dict[str, int | str | bool] = {
+            "experts": ",".join(experts),
+            "expert_count": len(experts),
+            "entity_count": len(planned.entity_queries),
+            "no_execution": no_execution,
+            "named_comparison": named_comparison,
+        }
+        if no_execution:
+            rule_id, topology = "no_execution", Topology.SINGLE
+        elif named_comparison:
+            rule_id, topology = "named_comparison", Topology.MULTI
+        else:
+            rule_id, topology = "single_first", Topology.SINGLE
+        return RoutingDecision(
+            topology=topology,
+            rule_id=rule_id,
+            reason_vi=_REASONS[rule_id],
+            router_version=self.router_version,
+            features=features,
+        )
+
+
 class FixedRouter:
     rule_id = "forced"
     router_version = "fixed"
@@ -155,7 +208,7 @@ class FixedRouter:
 
 def build_router(mode: Literal["hybrid", "single", "multi"]) -> TurnRouter:
     if mode == "hybrid":
-        return RuleRouterV1()
+        return RuleRouterV2()
     if mode in {"single", "multi"}:
         return FixedRouter(Topology(mode))
     raise ValueError(f"unknown routing mode: {mode!r}")
