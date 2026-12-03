@@ -34,7 +34,7 @@ There are two main ways to organise an agent-based system, illustrated in Figure
 
 \textbf{Single agent.} There is only one agent, given all the tools. The agent reads the question itself, decides which tools to call and writes the answer. This approach is simple, needs few model calls and is easy to trace.
 
-\textbf{Multi-agent.} The work is divided among several dedicated components. An orchestrator reads the question and decides which specialists are needed and in what order. Each specialist handles only one type of task with a narrow set of tools. Finally, a synthesiser combines the specialists' results into an answer.
+\textbf{Multi-agent.} The work is divided among several dedicated components. An orchestrator reads the question and decides which specialists are needed and in what order. Each specialist handles only one type of task with a narrow set of tools. Finally, an aggregator combines the specialists' results into an answer.
 
 Well-known multi-agent systems differ in how their agents coordinate. AutoGen \src{2} lets agents exchange messages with one another as in a conversation. MetaGPT \src{3} assigns each agent a role as in a software team and prescribes the deliverables each role must hand over. This project chooses the \emph{supervisor} style: only the orchestrator assigns work, and the specialists do not communicate with each other. This style is the easiest to control and suits the requirement that every step must be verifiable.
 
@@ -58,7 +58,7 @@ Typical failure point & The model chooses the wrong tool & Additional errors fro
 \end{tabularx}
 \end{table}
 
-Several recent studies have examined the assumption that ``more agents are better'' more closely. Cemri et al.\ \src{8} analyse failed runs of many multi-agent systems and group the causes into three categories: poor system design, agents misunderstanding or losing each other's information, and missing result verification. Kim et al.\ \src{9} show that the benefit of coordination depends strongly on the type of task: some tasks benefit, while others become slower without improving. Kapoor et al.\ \src{7} note that many published results report only quality scores and ignore cost, making complex systems appear better than they really are. These studies are the reason this project measures both quality and cost and always compares against a sufficiently strong single-agent baseline.
+Several recent studies have examined the assumption that ``more agents are better'' more closely. Cemri et al.\ \src{8} analyse failed runs of many multi-agent systems and group the causes into three categories: poor system design, agents misunderstanding or losing each other's information, and missing result verification. Kim et al.\ \src{9} show that the benefit of coordination depends strongly on the type of task: some tasks benefit, while others become slower without improving. Kapoor et al.\ \src{7} note that many published results report only quality scores and ignore cost, making complex systems appear better than they really are. This is why the project's chatbot does not use the team of agents by default, and why its evaluation always measures both quality and cost.
 
 \section{Retrieval-Augmented Generation}
 
@@ -73,7 +73,7 @@ The quality of the whole pipeline depends heavily on the first step: if the righ
     \item \textbf{Semantic search.} Each passage is converted by a model into a sequence of numbers (called a vector) such that passages with similar meanings have nearby vectors. The question is also converted into a vector, and the system finds the nearest passages. This method works even when the question uses different words from the documents.
 \end{itemize}
 
-The two methods have complementary strengths, so many systems use both and merge the results; this is called hybrid search. The project's system also uses hybrid search (Section~\ref{sec:kho-tri-thuc}).
+The two methods have complementary strengths, so many systems use both and merge the results; this is called hybrid search. The project's system also uses hybrid search (Section~\ref{sec:rag}).
 
 Another task before searching is to split documents into passages of suitable size. Passages that are too long take up space in the prompt and dilute the information; passages that are too short lose context. In this project, each knowledge source is a short note, so each source is kept intact as a single passage.
 
@@ -101,9 +101,9 @@ To know whether a change has an effect, one must compare two configurations that
 
 Because the number of questions is limited and model answers fluctuate, a difference of a few percentage points between two configurations may be due to chance alone. To judge whether a difference is reliable, the report uses 95\% confidence intervals computed by resampling (bootstrap) \src{12}. The procedure is as follows: from the original set of results, draw randomly with replacement to create a new set of the same size and recompute the difference; repeat this thousands of times; the range containing 95\% of the obtained values is the confidence interval. If this interval lies entirely on one side of zero, the two configurations can be said to differ. If the interval contains zero, the data are insufficient to draw a conclusion.
 
-\subsection{Held-Out Sets and Pre-Registration}
+\subsection{Held-Out Sets and Criteria Fixed in Advance}
 
-When a question set is used repeatedly during development, the system is gradually tuned to fit that very set, and the scores no longer reflect its ability to handle new questions. The remedy is to set aside a group of questions not used during development, called a held-out set. An even stricter step is \textbf{pre-registration}: writing down the hypotheses, primary metric and analysis method before seeing the results, so that a favourable analysis cannot be chosen after the numbers are known. Kapoor et al.\ \src{7} regard this as a condition for trustworthy agent evaluation results. The project's third experimental round was conducted in this way.
+When a question set is used repeatedly during development, the system is gradually tuned to fit that very set, and the scores no longer reflect its ability to handle new questions. The remedy is to set aside a group of questions not used during development, called a held-out set. An even stricter step is \textbf{fixing the criteria in advance}: writing down the pass criteria, primary metric and calculation method before seeing the results, much like acceptance criteria in software testing, so that a favourable analysis cannot be chosen after the numbers are known. Kapoor et al.\ \src{7} regard this as a condition for trustworthy agent evaluation results. Rounds 3 and 4 of the project were conducted in this way.
 
 \section{Related Work and Position of This Project}
 
@@ -124,11 +124,11 @@ Hong et al., 2023 \src{3} & Role-based multi-agent system with prescribed delive
 Zheng et al., 2023 \src{4} & Using models as judges and the biases of this approach & Judge uses a different model, scores with configuration names hidden\\
 Ji et al., 2023 \src{5} & Survey of hallucination & Reason for the verification and citation step\\
 Anthropic, 2024 \src{6} & Experience in building agents: favour simplicity & Limit the model's autonomy\\
-Kapoor et al., 2024 \src{7} & Agent evaluation must account for cost and use a held-out set & Report both time and tokens; pre-register round 3\\
+Kapoor et al., 2024 \src{7} & Agent evaluation must account for cost and use a held-out set & Report both time and tokens; fix criteria before round 3\\
 Cemri et al., 2025 \src{8} & Taxonomy of failure causes in multi-agent systems & Review points of information loss during handover\\
 Kim et al., 2025 \src{9} & Benefit of coordination depends on task type & Do not assume multi-agent is better; measure it\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Compared with the works above, this project does not propose a new algorithm. Its contribution lies in applying existing techniques to a specific Vietnamese task, building them into a complete, controlled system, and in particular conducting a controlled comparison between a single agent and multiple agents on that very system, reporting the unexpected results as well.
+Compared with the works above, this project does not propose a new algorithm. Its contribution lies in applying existing techniques to a specific Vietnamese task, building them into a complete, controlled system, letting the chatbot choose between a single agent and a team of agents for each turn, and measuring carefully which parts improve the answers, reporting the unexpected results as well.

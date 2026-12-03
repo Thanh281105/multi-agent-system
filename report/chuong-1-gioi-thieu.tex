@@ -15,9 +15,9 @@ Large language models (LLMs) such as the GPT family can read and write Vietnames
 
 Two technical directions are widely used to mitigate these problems. The first is \textbf{retrieving documents before answering} (usually abbreviated as RAG): the system finds relevant pieces of data and only then lets the model write an answer grounded in them \src{1}. The second is \textbf{dividing the work among multiple agents}: instead of letting one model do everything, the system has several dedicated components, each handling one type of task, and an orchestrator combines their results \src{2}, \src{3}.
 
-The second direction attracts considerable attention, and many articles implicitly assume that ``multiple agents'' are better than ``a single agent''. Yet multiple agents come at a cost: more model calls, higher latency, higher expense and more places for errors when components pass information to one another \src{6}, \src{8}, \src{9}. The question ``is it worth it'' therefore has to be answered by measurement on a concrete task, not by intuition alone.
+Multiple agents are not free: they mean more model calls, higher latency, higher expense and more places for errors when components pass information to one another \src{6}, \src{8}, \src{9}. A practical agentic system therefore should not send every request to a team of agents. Simple requests are better served by a single agent, and the team is worth calling only when a request really needs several kinds of expertise.
 
-This project uses Vietnamese book advice as the task for doing exactly that: building a complete multi-agent assistant with retrieval-augmented generation, and then measuring whether the multi-agent organisation actually outperforms a single agent under the same conditions.
+This project builds an \textbf{agentic chatbot for book purchase advice} along these lines. The chatbot plans its own steps, calls tools, remembers what the shopper has said, and for each turn chooses between a single agent and a team of specialist agents. Every answer is grounded in evidence (catalogue facts, buyer reviews and retrieved documents) and cites its sources. The team then evaluates the chatbot on real conversations to see which parts actually improve the answers.
 
 \section{Problem Statement}
 
@@ -61,27 +61,18 @@ The project has two groups of objectives.
 \textbf{System-building objectives:}
 \begin{enumerate}
     \item Prepare a clean Vietnamese book dataset with clear provenance that can be rebuilt from scratch.
-    \item Build a fully working book advisory assistant, including the server-side processing and a web interface, organised as multiple specialists coordinated by an orchestrator.
-    \item Ensure grounded answers: every claim is checked against a source before being returned, and the user can see the sources.
+    \item Build a fully working agentic chatbot, including the server-side processing and a web interface, that has both a single-agent path and a team of specialist agents coordinated by an orchestrator, and chooses between them for each turn.
+    \item Ground every answer in evidence (catalogue facts, reviews and passages retrieved from the knowledge base): every claim is checked against its source before being returned, and the user can see the sources.
+    \item Give the chatbot a conversation memory, so that conditions such as a price limit are kept across turns.
     \item Control risk: role-based permissions, limits on the number of steps and the cost of each turn, and no data-modifying operation performed at the model's own discretion.
 \end{enumerate}
 
 \textbf{Evaluation objectives:}
 \begin{enumerate}
-    \item Fairly compare the multi-agent organisation with a single agent: same LLM, same tools, same data.
-    \item Measure the effect of retrieval separately by switching this component on and off within the same configuration.
-    \item Report both answer quality and time and cost, together with the level of certainty of each conclusion.
+    \item Measure how much retrieval contributes, by switching it on and off within the same configuration.
+    \item Evaluate the complete chatbot (Hybrid) against always-MA and always-SA setups on accuracy, cost and latency.
+    \item Report every result with its level of certainty, including results that did not meet the targets set in advance.
 \end{enumerate}
-
-\section{Research Questions}
-
-The three questions below guide all the experiments in Chapter~\ref{ch:phuong-phap} and Chapter~\ref{ch:ket-qua}.
-
-\begin{description}[leftmargin=1.2cm,style=nextline]
-    \item[Question 1.] Under the same conditions, does the multi-agent organisation yield a higher task completion rate than a single agent?
-    \item[Question 2.] How much does retrieval contribute to answer quality?
-    \item[Question 3.] How do response time and cost change with multiple agents compared with a single agent?
-\end{description}
 
 \section{Scope and Limitations}
 
@@ -95,28 +86,28 @@ To help readers interpret the results correctly, we state the scope of the proje
 
 \textbf{Review analysis.} Detecting praise, criticism and signs of complaints relies on simple rules applied to a sample of reviews. The system cannot assert which reviews are fake, nor can it verify whether a book is genuine or pirated.
 
-\textbf{Evaluation.} Answers are scored by a different LLM acting as a judge, which has not been calibrated against human scores. The number of questions is still small (24 questions in round 1, 60 conversations in each later round) and revolves around a single dataset. The report's conclusions therefore hold only within the scope of this task and should not be generalised into general conclusions about multi-agent systems.
+\textbf{Evaluation.} Answers are scored by a different LLM acting as a judge, which has not been calibrated against human scores. The number of questions is still small (24 questions in round 1, 60 conversations in rounds 2 and 3, 92 in round 4) and revolves around a single dataset. The report's conclusions therefore hold only within the scope of this task and should not be generalised into general conclusions about multi-agent systems.
 
 \section{Contributions}
 
 \begin{enumerate}
-    \item \textbf{A working system.} The Evidence Atlas assistant has all the parts: data preparation, a database, an orchestrator with four specialists, answer verification, a programming interface and a web interface.
-    \item \textbf{A way to limit the role of the LLM.} The model may only choose among permitted steps and write the explanatory text. Figures, permissions, limits and source attribution are controlled by the program.
-    \item \textbf{A controlled experimental suite.} Three rounds of measurement with four configurations sharing the same model, data, tools and scoring method, with confidence intervals for every difference. The hypotheses of the third round were pre-registered before the questions were written.
-    \item \textbf{An honest result.} The collected data do not support the hypothesis that ``multiple agents are better than a single agent'' for this task, and show that retrieval is the component that makes the difference. We report exactly that, including the errors we found.
+    \item \textbf{An agentic chatbot with Hybrid routing.} Evidence Atlas has all the parts: data preparation, a database, a single-agent path (SA), an orchestrator with four specialists (MA), a rule-based router that picks one of the two paths for each turn (Hybrid), a conversation memory, answer verification, a programming interface and a web interface. In the main evaluation, the Hybrid kept task completion close to always using MA (24.57\% vs.\ 25.90\%, within the margin of error) while using 13\% fewer tokens and answering about 0.6 seconds faster. The saving is smaller than the 30\% target set in advance.
+    \item \textbf{Retrieval with cited sources.} Answers about a work are built from passages retrieved from the knowledge base and checked before they reach the user. In the development rounds, turning retrieval off lowered the task completion rate by 36.11 \pp{}, the largest effect measured in the project, and the effect was reproduced in a second round. On the round 4 test set, where few questions need the knowledge base, turning it off made no measurable difference; the report explains why.
+    \item \textbf{A way to limit the role of the LLM.} The model may only propose steps from an allowed list, select among evidence the program has already checked, and write the explanatory text. Figures, permissions, limits and source attribution are controlled by the program.
+    \item \textbf{A careful evaluation.} Four rounds of measurement sharing the same model, data, tools and scoring method, with confidence intervals for every difference; the targets of the last two rounds were written down before the questions were. The results are reported as they are, including the targets the chatbot did not reach and the errors we found.
 \end{enumerate}
 
 \section{Report Structure}
 
-The rest of the report consists of seven chapters and four appendices:
+The rest of the report consists of seven chapters and two appendices:
 
 \begin{itemize}
     \item \textbf{Chapter~\ref{ch:co-so}} presents the foundational concepts: LLMs, agents, retrieval-augmented generation, answer verification and scoring with a judge model.
     \item \textbf{Chapter~\ref{ch:du-lieu}} describes the book dataset, the cleaning process and the knowledge base.
     \item \textbf{Chapter~\ref{ch:thiet-ke}} presents the requirements analysis and system design.
-    \item \textbf{Chapter~\ref{ch:phuong-phap}} presents the experimental design: configurations, question sets, metrics and statistical methods.
-    \item \textbf{Chapter~\ref{ch:ket-qua}} presents and analyses the results of the three experimental rounds.
+    \item \textbf{Chapter~\ref{ch:phuong-phap}} presents the evaluation design: the measured setups (Hybrid, MA, SA, with and without retrieval), question sets, metrics and statistical methods.
+    \item \textbf{Chapter~\ref{ch:ket-qua}} presents the evaluation of the Hybrid chatbot against MA and SA, the contribution of retrieval and the remaining weaknesses.
     \item \textbf{Chapter~\ref{ch:ra-soat}} records the quality review process, the errors fixed and the software testing.
     \item \textbf{Chapter~\ref{ch:ket-luan}} concludes, states the limitations and outlines future work.
-    \item \textbf{Four appendices} list all 24 questions of round 1, sample conversations from rounds 2 and 3, supplementary figures for round 2 and the list of works in the knowledge base.
+    \item \textbf{Two appendices} give sample conversations from rounds 2 and 3 and the list of works in the knowledge base.
 \end{itemize}

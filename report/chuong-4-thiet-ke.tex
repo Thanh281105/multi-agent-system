@@ -31,7 +31,7 @@ Table~\ref{tab:yc-chuc-nang} lists the ten main functions the system must provid
 1 & Search and filter books & Search by title, author, genre; filter by price, rating, page count.\\
 2 & Compare and rank & Compare up to 5 books by rating, popularity and price.\\
 3 & Summarise reviews & Summarise buyers' praise and complaints based on sampled reviews.\\
-4 & Assess reliability & Point out warning signs in reviews (complaints, reviews that are very short or repeated).\\
+4 & Assess trust & Point out warning signs in reviews (complaints, reviews that are very short or repeated).\\
 5 & Market statistics & Aggregate statistics by genre, author, publisher, price range.\\
 6 & Questions about works & Answer about the author, themes and original title of a work based on the knowledge base, with citations.\\
 7 & Multi-turn conversation & Remember the constraints and books mentioned in previous turns.\\
@@ -105,13 +105,13 @@ Figure~\ref{fig:vong-doi} describes the nine steps a turn goes through. White bo
 
 \textbf{Step 2 -- Version pinning.} The system records the catalogue version and knowledge base version to be used for this turn. If no knowledge base has been published, or the retrieval model does not match the knowledge base, the system refuses to serve rather than run with uncertain data.
 
-\textbf{Step 3 -- Understanding the question.} The program recognises specific information in the question: book titles, price, minimum rating, page count. This uses rules, not the model, so that the numbers in the question are not misinterpreted.
+\textbf{Step 3 -- Understanding the question.} The model first classifies the message (a book request, a greeting or something out of scope) and restates a book request in a fixed Vietnamese wording; it may not add books, prices or facts the user did not give. A rule-based parser then reads the restated request and extracts book titles, price, minimum rating and page count, so the numbers used for filtering are always parsed by the program.
 
 \textbf{Step 4 -- Planning.} The model reads the question and proposes a list of steps, each step being a task assigned to one specialist. The model may only choose from the list of tasks the program allows.
 
 \textbf{Step 5 -- Plan validation.} The program checks the plan: whether the user is allowed to perform each task, whether the steps respect dependency order, and whether the total number of steps exceeds the limit. Invalid plans are rejected.
 
-\textbf{Step 6 -- Execution.} The steps are run in sequence. Each specialist returns two kinds of results: \emph{facts} (e.g.\ the price of a book) and \emph{evidence} (e.g.\ a passage from the knowledge base).
+\textbf{Step 6 -- Execution.} The router first chooses the single-agent or the multi-agent path for the turn (Section~\ref{sec:dinh-tuyen-lai}); then the steps are run in sequence. Each step returns two kinds of results: \emph{facts} (e.g.\ the price of a book) and \emph{evidence} (e.g.\ a passage from the knowledge base).
 
 \textbf{Step 7 -- Answer composition.} The model receives the list of facts and evidence, selects the relevant parts, and writes the explanatory text. Figures from the catalogue are inserted verbatim by the program; the model may not rewrite them.
 
@@ -138,13 +138,13 @@ The system has exactly four specialists, none added or removed at run time. Tabl
 \midrule
 Product & Searches, filters, compares and ranks books based on catalogue information. & Does not comment on the content of works.\\
 Review & Samples buyer reviews; summarises praise and complaints by aspect; compares reviews across books. & Does not treat the review sample as representative of all buyers.\\
-Reliability & Points out warning signs: complaint rate, reviews that are very short or repeated. & Does not assert fake reviews, counterfeit goods or fraud.\\
+Trust & Points out warning signs: complaint rate, reviews that are very short or repeated. & Does not assert fake reviews, counterfeit goods or fraud.\\
 Market & Computes aggregate statistics by genre, author, publisher, price range, rating level. & Does not discuss trends over time or the current situation.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Knowledge base retrieval does not belong to any single specialist. It is a shared capability, invoked when the question concerns the work itself.
+Knowledge base retrieval does not belong to any single specialist. It is a shared capability, invoked when the question concerns the work itself (Section~\ref{sec:rag}).
 
 \subsection{Coordination}
 
@@ -157,7 +157,7 @@ This form of coordination has three characteristics that differ from many multi-
 \begin{itemize}
     \item \textbf{Specialists do not talk to each other.} A specialist only receives tasks from the orchestrator and returns results to it. There is no negotiation or debate between specialists.
     \item \textbf{Specialists have no memory of their own.} All information that must be remembered resides in the orchestrator and the database.
-    \item \textbf{Steps run in sequence.} A later step can use the results of an earlier one. For example, for a comparison question, the product specialist first selects up to 5 books; the review specialist compares the reviews of exactly those books; then the reliability specialist examines their reviews.
+    \item \textbf{Steps run in sequence.} A later step can use the results of an earlier one. For example, for a comparison question, the product specialist first selects up to 5 books; the review specialist compares the reviews of exactly those books; then the trust specialist examines their reviews.
 \end{itemize}
 
 When a step fails, handling depends on the role of that step. If the product specialist finds no book, the later steps have nothing to work on and the system reports that nothing was found. If an auxiliary step fails (e.g.\ reviews cannot be retrieved), the system still answers with what it has and attaches a warning about the missing part.
@@ -224,16 +224,30 @@ Intermediate results retained & at most 16\\
 \end{tabularx}
 \end{table}
 
-\subsection{Fixed Plans and Adaptive Plans}
+\subsection{How Plans Are Made}
 
-The system supports two ways of planning, and this is also one of the factors compared in the experiments:
+The system supports two ways of planning:
 
 \begin{itemize}
-    \item \textbf{Fixed plan.} The program builds the plan itself using predefined rules based on the question type, without consulting the model. The plan is kept unchanged until completion.
-    \item \textbf{Adaptive plan.} The model proposes the plan. After initial results are available, the system is allowed to extend the plan exactly once, for example adding a retrieval step when information is found to be missing.
+    \item \textbf{By rules.} The program builds the plan itself using predefined rules based on the question type, without consulting the model. The plan is kept unchanged until completion.
+    \item \textbf{Proposed by the model.} The model proposes the plan. After initial results are available, the system is allowed to extend the plan exactly once, for example adding a retrieval step when information is found to be missing.
 \end{itemize}
 
-Adaptive planning is more flexible but costs additional model calls. Whether that flexibility is worth it is a question answered with data in Chapter~\ref{ch:ket-qua}.
+The second way is more flexible but costs an additional model call. The final version of the chatbot, measured in round 4, uses it.
+
+\section{Document Retrieval}
+\label{sec:rag}
+
+Document retrieval answers questions about the work itself: author, translator, subject or original title. It is a step that the plan may contain only when the question concerns the work, at most twice per turn. One retrieval has four stages:
+
+\begin{enumerate}
+    \item \textbf{Query planning.} The model rewrites the question into at most four short search queries and may narrow the search to some of the sources the user is allowed to read; it can never add a source. The original question is always kept as one of the queries, so a rewrite cannot drop the book title.
+    \item \textbf{Two rankings.} Every passage of the pinned knowledge base version is scored twice: by keyword search (BM25 \src{11}) and by semantic search (cosine similarity between the text-embedding-3-small vectors of the query and the passage). Each passage keeps its best score over all queries, and the 30 best passages of each ranking become candidates.
+    \item \textbf{Merging and filtering.} The two rankings are merged by reciprocal rank fusion: a passage receives $1/(60 + \text{rank})$ from each ranking it appears in, with equal weights for the two rankings. A candidate is kept only if it is relevant enough on at least one side: a semantic similarity of at least 0.25, or at least 10\% of the query words found in the passage.
+    \item \textbf{Building the context.} The 6 best passages (at most 8) are passed to the answer-writing step, within 6,000 tokens in total. Each passage carries an identifier, so that every claim in the answer can point to it and the verification step can check it.
+\end{enumerate}
+
+If no passage passes the filter, the answer-writing step receives no passage, so any claim about the work has nothing to cite and is removed by the verification step (Section~\ref{sec:kiem-chung}). The settings above were calibrated on a small set of development questions in September 2026 and kept fixed in every evaluation round. When retrieval is switched off (the setup without retrieval in Chapter~\ref{ch:ket-qua}), the planner may not add a retrieval step and the program rejects any such step, so questions about a work can only be answered from the catalogue and reviews, or declined.
 
 \section{Answer Verification}
 \label{sec:kiem-chung}
@@ -246,7 +260,7 @@ The draft written by the model is not sent directly to the user. The draft is sp
 
 \begin{itemize}
     \item \textbf{Check 1 -- does the source passage exist?} The program checks that the quoted passage is indeed in the document, in the pinned version, at the stated position. This check is exact matching, without the model, so it cannot be ``persuaded''. It blocks cases where the model fabricates a citation.
-    \item \textbf{Check 2 -- does the source passage say that?} A genuine citation may still be unrelated to the claim. This check examines whether the content of the source passage actually entails the claim.
+    \item \textbf{Check 2 -- does the source passage say that?} A genuine citation may still be unrelated to the claim. A separate model call reads each claim together with only its cited passages and decides whether the passages fully entail the claim. Claims about catalogue figures do not need this call: the program compares them exactly with the catalogue facts.
 \end{itemize}
 
 Claims that pass both checks are kept and assigned a citation number. Claims that fail are returned to the model for revision, but \emph{only once}. If they still fail, the claim is dropped from the answer, or the system states clearly that there is insufficient evidence.
@@ -257,23 +271,11 @@ The limits of this mechanism must be stated clearly. Check 2 is an automatic che
 
 \section{State Persistence and Durability}
 
-\subsection{States of a Turn}
-
-Each turn is stored in the database together with its state. Figure~\ref{fig:trang-thai} shows the possible states.
+Each turn is stored in the database together with its state (Figure~\ref{fig:trang-thai}). A turn starts as \emph{pending}, moves to \emph{running}, and ends as \emph{completed}, \emph{failed}, \emph{cancelled} (the user pressed cancel) or \emph{interrupted} (the server stopped midway).
 
 \hinh{trang-thai-luot}{The states of a turn}{fig:trang-thai}
 
-A turn starts in the \emph{pending} state, moves to \emph{running}, and then ends in one of four states: \emph{completed}, \emph{failed}, \emph{cancelled} (the user pressed cancel) or \emph{interrupted} (the server stopped midway).
-
-\subsection{Resending Does Not Create Duplicate Records}
-
-In practice, the network can be unstable and the interface may resend a request. To make resending safe, each turn carries an identifier generated on the client side. When the server receives a request with an identifier it has already seen, it does not rerun the turn but returns the stored status or result. If the resent request does not match the stored turn, the server reports a conflict instead of silently overwriting.
-
-The same principle applies to action confirmation: a confirmation request must carry its own identifier, so pressing confirm twice performs the action only once.
-
-\subsection{Only One Worker Processes a Turn}
-
-When several processes serve requests, it must be ensured that a turn is not processed by two processes in parallel. The system uses the database itself for this: the process that takes on a turn writes its name and a lease expiry into the turn's record; other processes that see the record already owned skip it. If a process hangs beyond the lease, another process may take over; late results from the old process are rejected.
+Two rules keep this state consistent. \textbf{Resending is safe:} each turn carries an identifier generated by the client, so a resent request returns the stored status or result instead of running the turn again, and confirming an action twice performs it only once. \textbf{One worker per turn:} the process that takes a turn writes its name and a lease expiry into the turn's record; other processes skip it, and if the owner hangs beyond the lease another process may take over while late results from the old one are rejected.
 
 \section{Conversation Memory}
 
@@ -286,6 +288,60 @@ The system has three memory layers with different purposes:
 \end{itemize}
 
 The system does not infer preferences from conversation content on its own. This choice makes the assistant slightly less ``smart'', but users always know what the system remembers about them.
+
+\subsection{Shopping Memory within a Conversation}
+\label{sec:tri-nho-hoi-thoai}
+
+In the final version of the system, a fourth layer was added to support follow-up questions such as ``which one has the highest rating?'' or ``what do buyers complain about in that one?''. Within one conversation, the system keeps a small, typed \emph{conversation state} instead of re-reading the raw text of earlier turns:
+
+\begin{itemize}
+    \item \textbf{Hard conditions:} price, rating and page-count bounds, the topic being searched for, and the number of books requested. A follow-up turn inherits them unless the user changes them.
+    \item \textbf{Soft preferences:} for example ``around VND 100,000'', which guides ranking but never excludes a book.
+    \item \textbf{Books already shown and books selected}, so that ``that one'' or ``the cheaper one'' can be resolved to a concrete book.
+    \item \textbf{A log of corrections} (old value, new value, turn), and a flag when two conditions contradict each other.
+\end{itemize}
+
+Three rules govern this memory. The system \emph{never silently relaxes} a condition: when no book satisfies every condition, it says so instead of quietly dropping one. It \emph{does not ask again} for information the user has already given. And it \emph{stores only normalised values} (numbers, a short topic and book identifiers), never the raw message text. Every update carries a revision number and is written only if nobody else has changed the state in the meantime, so two concurrent turns cannot overwrite each other. The state expires after a configurable period and is never carried over to another conversation; long-term preferences remain limited to what users save themselves.
+
+\section{Per-Turn Hybrid Routing}
+\label{sec:dinh-tuyen-lai}
+
+The team path makes more model calls than the single agent, so it is not worth using for every turn. Instead of choosing one organisation for the whole system, can the system choose, \emph{for each turn}, whether a single agent is enough or the specialists are needed? The final version of the system therefore contains a \textbf{router} that sits between planning and execution, as shown in Figure~\ref{fig:dinh-tuyen-lai}.
+
+\hinh{dinh-tuyen-lai}{Per-turn routing between the single-agent path and the multi-agent path}{fig:dinh-tuyen-lai}
+
+The router is a fixed set of rules (version \texttt{rules-v1}). It reads only the planned turn and the conversation state, so the same input always gives the same decision. The rules are applied in order and the first one that matches decides (Table~\ref{tab:luat-dinh-tuyen}).
+
+\begin{table}[!htbp]
+\caption{The routing rules of version rules-v1, applied in order}
+\label{tab:luat-dinh-tuyen}
+\cobang
+\begin{tabularx}{\linewidth}{C{1.2cm}YC{2.6cm}}
+\toprule
+\textbf{Order} & \textbf{Condition} & \textbf{Path}\\
+\midrule
+1 & The turn needs no lookup (a clarifying question, small talk, an unsupported request) & Single agent\\
+2 & The plan needs at least two different specialists & Multi-agent\\
+3 & The turn compares two or more books & Multi-agent\\
+4 & The turn needs review analysis or a trust assessment & Multi-agent\\
+5 & A condition has just been corrected or two conditions conflict & Multi-agent\\
+6 & Otherwise (a simple question) & Single agent\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What Differs between the Two Paths}
+
+Both paths share everything else: the same plan, tools, catalogue, knowledge base, question-understanding step, conversation memory and answer verification. They differ in one place, the handling of each read result:
+
+\begin{itemize}
+    \item \textbf{Single agent (SA).} The read tools run and all their results go straight to the answer-writing step, where one model call chooses the relevant facts and passages and writes the answer.
+    \item \textbf{Multi-agent (MA).} After each read, the specialist in charge of that step (product, review, trust or market) runs as a separate model call with its own short instructions. It sees only the result of its own step and selects at most eight facts and eight evidence passages that matter for that step. It cannot write facts, conclusions or citations, and the program rejects any selection whose identifiers are not in the read result. The call is skipped when a read returns at most one item, and for comparison reads, which already return exactly the chosen books.
+\end{itemize}
+
+In round 4 this meant on average 2.86 model calls per turn for SA, 3.48 for MA and 3.18 for the Hybrid. Every routing decision is stored with the turn together with the rule that fired and a short reason in Vietnamese, and the web interface shows the user which path answered (``one assistant'' or ``a team of specialists'') and why. The same switch can also force every turn onto one path, which is how the always-MA and always-SA setups in round 4 are produced (Section~\ref{sec:dot-4}).
+
+The rules were written from the design of the specialists, not tuned on benchmark results. Whether they choose the right path is a question for measurement, answered in Section~\ref{sec:ket-qua-dot-4}.
 
 \section{Security and Authorisation}
 
@@ -322,31 +378,6 @@ Calling a language model costs money and can be slow or fail. The system has the
     \item \textbf{Circuit breaker.} When the model service fails repeatedly, the system pauses calls for a period of time instead of continuing to send requests that are certain to fail.
     \item \textbf{Model usage modes.} The operator can choose one of four modes: model off (rules only), shadow mode (the model runs but its results are not used), hybrid (use the model, fall back to rules on error), and required (report an error if the model fails).
 \end{itemize}
-
-\section{System Interface}
-
-The web interface and other programs work with the system through a set of functions listed in Table~\ref{tab:giao-tiep}.
-
-\begin{table}[!htbp]
-\caption{Function groups the system exposes externally}
-\label{tab:giao-tiep}
-\cobang
-\begin{tabularx}{\linewidth}{P{3.4cm}Y}
-\toprule
-\textbf{Group} & \textbf{Functions}\\
-\midrule
-Identity & Tells who the current user is and which roles they may use.\\
-Conversations & Create a new conversation; list one's own conversations; reread a conversation; delete a conversation.\\
-Question answering & Send a question and receive the answer at once; or send a question and receive progress along with the answer in parts.\\
-Turns & Read the status and result of a turn; cancel a running turn.\\
-Action proposals & Read the content of a proposal; confirm; reject.\\
-Preferences & Read, save and delete self-declared preferences.\\
-Operations & Check whether the system is alive and ready; view operational metrics. Functions for viewing detailed logs require a separate key reserved for operators.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Every response includes the request's trace identifier. When a user reports an error, this identifier alone is enough for the operator to find the entire corresponding processing history.
 
 \section{Technologies Used}
 
@@ -393,4 +424,4 @@ This layout serves the ``evidence first'' principle: users see not only the answ
 
 \section{Chapter Summary}
 
-Evidence Atlas is a single application consisting of a gateway, an orchestration core, four fixed specialists and a database. A turn goes through nine steps, in which the language model participates in only three: proposing the plan, writing the explanation and assisting verification. All decisions on permissions, limits, figures and citations are held by the program. Answers must pass two checks before reaching the user, and the system chooses to say ``insufficient evidence'' rather than guess. The next chapter presents how the team evaluates this design.
+Evidence Atlas is a single application consisting of a gateway, an orchestration core, four fixed specialists and a database. A turn goes through nine steps. The language model reads the question, proposes the plan, rewrites retrieval queries, selects evidence in the specialist steps (multi-agent path only), writes the explanation and checks claims against their passages; all decisions on permissions, limits, figures and citations are held by the program. A rule-based router sends each turn to the single agent or to the specialists, and the two paths differ only in whether a specialist selects the evidence of each read. Retrieval merges keyword and semantic rankings over a pinned knowledge base, answers must pass two checks before reaching the user, and the system chooses to say ``insufficient evidence'' rather than guess. The next chapter presents how the team evaluates this design.

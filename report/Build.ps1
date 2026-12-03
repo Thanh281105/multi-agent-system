@@ -12,5 +12,5 @@ $ErrorActionPreference = 'Continue'
 & $reportCompiler --keep-logs --keep-intermediates --outdir $reportBuild (Join-Path $reportRoot 'main.tex') 2>&1 | Out-Host
 $ErrorActionPreference = 'Stop'
 if ($LASTEXITCODE -ne 0) { throw 'LaTeX compilation failed.' }
-Copy-Item -LiteralPath (Join-Path $reportBuild 'main.pdf') -Destination (Join-Path $reportRoot 'report-en.pdf') -Force
-Write-Output 'PDF: report-en.pdf'
+Copy-Item -LiteralPath (Join-Path $reportBuild 'main.pdf') -Destination (Join-Path $reportRoot 'report.pdf') -Force
+Write-Output 'PDF: report.pdf'

@@ -3,7 +3,7 @@
 
 After Round 2, the team set aside a dedicated phase to review the whole project: whether the tables already written really came from measurements, whether the source code had any bugs that distorted the results, and whether the system was ready for a confirmatory run. This chapter records what the team found and fixed \src{22}. The team regards this as part of the project's results, because the findings directly affect how far the numbers in Chapter~\ref{ch:ket-qua} can be trusted.
 
-\section{Overview of the four review passes}
+\section{Overview of the Four Review Passes}
 
 The review was divided into four passes by priority, as shown in Table~\ref{tab:bon-vong}.
 
@@ -23,7 +23,7 @@ The review was divided into four passes by priority, as shown in Table~\ref{tab:
 \end{tabularx}
 \end{table}
 
-\section{Pass 1: figures not derived from measurement}
+\section{Pass 1: Figures Not Derived from Measurement}
 
 This is the most serious finding, and the team considers it necessary to present it candidly.
 
@@ -47,9 +47,9 @@ The team handled this as follows:
 
 This finding is why the team chose to use in this report only numbers that can be traced back to the original result files. The lesson for the team is that the origin of every number must be checked before it goes into a document, because a table that looks plausible has not necessarily been measured.
 
-\section{Pass 2: reporting tools and turn-handling bugs}
+\section{Pass 2: Reporting Tools and Turn-Handling Bugs}
 
-\subsection{Reporting tools}
+\subsection{Reporting Tools}
 
 \begin{itemize}
     \item Reports are now recomputed from the analysis data every time they are opened, and are rejected if their content has been edited by hand.
@@ -57,7 +57,7 @@ This finding is why the team chose to use in this report only numbers that can b
     \item Fifteen ad hoc trial scripts written during development were retired. When run, they now only print instructions for using the official tool. Their old content is kept for reference.
 \end{itemize}
 
-\subsection{System bugs}
+\subsection{System Bugs}
 
 Table~\ref{tab:loi-vong-2} lists the turn-handling bugs fixed in this pass.
 
@@ -78,7 +78,7 @@ Table~\ref{tab:loi-vong-2} lists the turn-handling bugs fixed in this pass.
 \end{tabularx}
 \end{table}
 
-\section{Pass 3: lost information}
+\section{Pass 3: Lost Information}
 
 In this pass the team traced the path of information from question to answer to find where information was lost. The team found six bugs (Table~\ref{tab:sau-loi}). What they have in common is that the correct information was present in the data but did not reach the answer.
 
@@ -102,7 +102,7 @@ In this pass the team traced the path of information from question to answer to 
 
 While fixing these, the team kept unchanged everything that could inflate scores illegitimately: no change of judge, answer keys, metrics or model, and no loosening of budgets. Nor did the team add new agents or model calls to handle these bugs, since they were ordinary data-processing bugs.
 
-\subsection{Controlled tests}
+\subsection{Controlled Tests}
 
 To check that the bugs had really been fixed, the team wrote eight tests, each reproducing one information-loss scenario. Results:
 
@@ -115,7 +115,7 @@ This result must be interpreted correctly. The eight tests were written by the t
 
 Experience has shown this caution to be justified: Round 3 was run \emph{after} these fixes, and scores remained low on naturally phrased questions. The six bugs above were real and worth fixing, but they were not the system's biggest weakness. The biggest weakness, understanding natural questions, only surfaced with the new question set.
 
-\section{Pass 4: preparation for the confirmatory run}
+\section{Pass 4: Preparation for the Confirmatory Run}
 
 The final pass did not modify the system but added tools to make the next measurement more trustworthy. This entire pass made no model calls and incurred no cost:
 
@@ -125,9 +125,9 @@ The final pass did not modify the system but added tools to make the next measur
     \item \textbf{Preparing blind manual grading forms}, so that graders can grade a sample of answers without knowing the configuration. These forms are ready but \emph{have not been filled in}; the team has not yet carried out manual grading.
 \end{itemize}
 
-Thanks to these tools, Round 3 was run with pre-registered hypotheses, a hash-locked question set, and cost below the set ceiling.
+Thanks to these tools, Round 3 was run with pass criteria fixed in advance, a hash-locked question set, and cost below the set ceiling.
 
-\section{Automated testing}
+\section{Automated Testing}
 
 The system has an automated test suite. Table~\ref{tab:kiem-thu} gives the results of the most recent full run, on the team's development machine on 9 November 2026.
 
@@ -148,11 +148,13 @@ Frontend style and type checks & As above, for the frontend code & No errors\\
 \end{tabularx}
 \end{table}
 
+On 3 December 2026, after the code of the old comparison experiments was removed, the suite was run again on a machine without PostgreSQL: the 853 server-side tests that do not need a database passed, the 194 that need PostgreSQL could not run there, and all 108 frontend tests passed.
+
 The tests cover the important behaviours described in Chapter~\ref{ch:thiet-ke}: refusal when permission is lacking, resubmission not creating duplicate records, one completion message per turn, the data pipeline stopping on faulty data, and the reporting tools rejecting edited files.
 
 The limits of automated testing must be stated clearly: these tests do not call the real model, so that they run fast and at no cost. A 100\% pass rate shows that the program behaves as designed. It does not tell how good the real model's answers are; only the experimental rounds in Chapter~\ref{ch:ket-qua} can measure that.
 
-\section{What remains unverified}
+\section{What Remains Unverified}
 
 So that readers can judge the level of confidence correctly, the team lists what has not yet been done:
 
@@ -160,11 +162,11 @@ So that readers can judge the level of confidence correctly, the team lists what
     \item \textbf{No human grading yet.} All quality scores are given by the judge model. The manual grading forms have been prepared but not used.
     \item \textbf{Retrieval has not been measured separately.} It is unknown how much of the error is due to retrieving the wrong documents.
     \item \textbf{The effect of the six Pass 3 fixes has not been measured} in a controlled experiment with the real model.
-    \item \textbf{The ``memorisation'' hypothesis has not been checked} on individual Round 3 questions.
+    \item \textbf{The ``memorisation'' interpretation has not been checked} on individual Round 3 questions.
     \item \textbf{The Round 2 result bundle lacks a file recording the preparation step}, so this step cannot be fully reproduced from the stored bundle.
     \item \textbf{No testing with real users yet}, nor any measurement with many concurrent users.
 \end{itemize}
 
-\section{Chapter summary}
+\section{Chapter Summary}
 
-The review found that some older tables did not come from real measurements and removed them from all conclusions; fixed five turn-handling bugs and six information-loss bugs; and added tools so that the confirmatory run could be conducted more rigorously. The automated test suite of 1,456 server-side tests and 101 frontend tests all pass. Even so, some parts remain unverified, most importantly the absence of human grading to cross-check the judge model.
+The review found that some older tables did not come from real measurements and removed them from all conclusions; fixed five turn-handling bugs and six information-loss bugs; and added tools so that the confirmatory run could be conducted more rigorously. The full automated suite (1,456 server-side and 101 frontend tests) passed on 9 November 2026, and a rerun on 3 December 2026 passed every test that could run without PostgreSQL. Even so, some parts remain unverified, most importantly the absence of human grading to cross-check the judge model.

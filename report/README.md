@@ -1,6 +1,6 @@
-# Report (English version)
+# Report
 
-English translation of the Vietnamese report in `../report/`.
+Project report (English).
 
 Build (Tectonic/XeLaTeX):
 
@@ -8,4 +8,4 @@ Build (Tectonic/XeLaTeX):
 .\Build.ps1
 ```
 
-The PDF is written to `report-en.pdf`.
+The PDF is written to `report.pdf`.

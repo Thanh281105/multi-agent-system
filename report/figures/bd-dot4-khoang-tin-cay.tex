@@ -1,0 +1,25 @@
+% Round 4: difference in task completion and 95% confidence interval (1 percentage point = 0.75 cm)
+\begin{tikzpicture}[baocao, x=0.75cm, y=1cm]
+  % axis
+  \draw[line width=0.8pt] (-6,0) -- (8,0);
+  \foreach \v/\nhan in {-6/−6,-4/−4,-2/−2,0/0,2/+2,4/+4,6/+6,8/+8} {
+    \draw[line width=0.6pt] (\v,0) -- (\v,-0.15);
+    \node[font=\sffamily\footnotesize, anchor=north] at (\v,-0.18) {\nhan};
+  }
+  \node[font=\sffamily\footnotesize, anchor=north] at (1,-0.8) {Difference in task completion rate (percentage points)};
+  % zero line and H1 threshold
+  \draw[line width=1pt, dashed] (0,0) -- (0,4.4);
+  \node[ghichu, anchor=south] at (0,4.4) {0 line};
+  \draw[line width=1pt, dotted] (-3,0) -- (-3,4.4);
+  \node[ghichu, anchor=south] at (-3,4.4) {C1 threshold};
+  \foreach \y/\lo/\mid/\hi/\ten/\so in {
+      3.2/-3.96/-1.33/1.36/{Hybrid vs.\ MA (C1)}/{−1.33 [−3.96, +1.36]},
+      1.5/-0.44/1.71/4.14/{Hybrid vs.\ SA}/{+1.71 [−0.44, +4.14]}} {
+    \draw[line width=0.3pt, black!35] (-6,\y) -- (8,\y);
+    \draw[line width=1.5pt] (\lo,\y) -- (\hi,\y);
+    \draw[line width=1.5pt] (\lo,\y-0.17) -- (\lo,\y+0.17);
+    \draw[line width=1.5pt] (\hi,\y-0.17) -- (\hi,\y+0.17);
+    \fill (\mid,\y) circle[radius=1.5mm];
+    \node[font=\sffamily\footnotesize, anchor=east, align=right, text width=4.2cm] at (-6.3,\y) {\textbf{\ten}\\ \so};
+  }
+\end{tikzpicture}

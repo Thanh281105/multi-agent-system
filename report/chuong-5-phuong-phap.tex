@@ -1,11 +1,11 @@
 \chapter{Evaluation Methodology}
 \label{ch:phuong-phap}
 
-This chapter explains how the team measured the answers to the three research questions in Chapter~\ref{ch:gioi-thieu}: what is compared with what, which questions are asked, how answers are graded, and how the figures are computed. The results are presented in Chapter~\ref{ch:ket-qua}.
+This chapter explains how the team evaluated the chatbot: which setups are measured, which questions are asked, how answers are graded, and how the figures are computed. The results are presented in Chapter~\ref{ch:ket-qua}.
 
-\section{Comparison Principles}
+\section{Measurement Principles}
 
-Comparing ``a single agent'' with ``multiple agents'' can easily be unfair. If the multi-agent side is given a stronger model, more tools or more detailed instructions, any advantage says nothing about the way the work is organised. The team set five conditions that every compared configuration must hold constant:
+To compare the Hybrid chatbot fairly with MA and SA, the measured figures must reflect the real difference between the setups, not differences in model, tools or instructions. The team set five conditions that every measured configuration must hold constant:
 
 \begin{enumerate}
     \item \textbf{Same language model}, same release, same settings.
@@ -15,65 +15,37 @@ Comparing ``a single agent'' with ``multiple agents'' can easily be unfair. If t
     \item \textbf{Same grading}: same judge model, same answer key, and the judge does not know which configuration an answer came from.
 \end{enumerate}
 
-\section{The Four Compared Configurations}
+\section{The Measured Setups}
 \label{sec:bon-cau-hinh}
 
-Figure~\ref{fig:bon-cau-hinh} and Table~\ref{tab:bon-cau-hinh} describe the four configurations.
+The chatbot has two answer paths: a single agent (SA) and a team of specialists (MA). In normal use, the router chooses the path for each turn; the team calls this mode \textbf{Hybrid}. To see what the Hybrid gains and loses, the main evaluation runs it next to two setups that force every turn onto one path, \textbf{always MA} and \textbf{always SA}, and compares accuracy, cost and latency. In addition, to measure the contribution of document retrieval, the team also ran the chatbot with retrieval switched off and everything else unchanged: in rounds 2 and 3, and once more on the final Hybrid chatbot with the round 4 test set (\textbf{Hybrid without retrieval}).
 
-\hinh{bon-cau-hinh}{The four configurations and the three main comparisons}{fig:bon-cau-hinh}
+\section{Four Experimental Rounds}
 
-\begin{table}[!htbp]
-\caption{Differences between the four configurations}
-\label{tab:bon-cau-hinh}
-\cobang
-\begin{tabularx}{\linewidth}{P{2.7cm}YYC{2.0cm}C{1.6cm}}
-\toprule
-\textbf{Configuration} & \textbf{Organisation} & \textbf{Who plans} & \textbf{Plan revision} & \textbf{Retrieval}\\
-\midrule
-SA & One agent does everything & Model proposes & No & Yes\\
-Fixed MA & Orchestrator and specialists; each specialist has its own reasoning call & Program, by predefined rules & No & Yes\\
-Adaptive MA & As fixed MA & Model proposes & Once & Yes\\
-MA without retrieval & As adaptive MA & Model proposes & Once & No\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The four configurations yield three main comparisons:
-
-\begin{itemize}
-    \item \textbf{Comparison 1: SA versus the two MA configurations.} Answers research questions 1 and 3: whether organising multiple specialists helps, and how much extra it costs.
-    \item \textbf{Comparison 2: fixed MA versus adaptive MA.} Shows whether letting the model draw up and revise the plan is better than a predefined plan.
-    \item \textbf{Comparison 3: adaptive MA versus MA without retrieval.} Answers research question 2. These two configurations differ in exactly one respect, whether retrieval is used, making this the ``cleanest'' comparison.
-\end{itemize}
-
-One limitation of the design must be stated clearly. Table~\ref{tab:bon-cau-hinh} shows that SA and fixed MA differ in two respects at once (organisation and who plans); SA and adaptive MA also differ in two respects (organisation and plan revision). Hence no pair isolates the single factor of ``organisation''. The team partly mitigates this by comparing SA with \emph{both} MA configurations: if multiple agents are truly beneficial, at least one of the two should clearly outperform SA.
-
-\section{Three Experimental Rounds}
-
-The team conducted three rounds of measurement, each addressing weaknesses of the previous one. Table~\ref{tab:ba-dot} gives a summary.
+The team conducted four rounds of measurement. \textbf{Round 4 is the main evaluation}: it measures the complete chatbot (Hybrid) together with always-MA and always-SA setups on accuracy, cost and latency. The first three rounds are development measurements, used to measure the contribution of document retrieval and to find weaknesses of the system, each round addressing weaknesses of the previous one. The router is described in Section~\ref{sec:dinh-tuyen-lai}. Table~\ref{tab:ba-dot} gives a summary.
 
 \begin{table}[!htbp]
-\caption{Overview of the three experimental rounds}
+\caption{Overview of the four experimental rounds}
 \label{tab:ba-dot}
 \cobang
-\begin{tabularx}{\linewidth}{P{3.0cm}YYY}
+\begin{tabularx}{\linewidth}{P{2.6cm}YYYY}
 \toprule
- & \textbf{Round 1} & \textbf{Round 2} & \textbf{Round 3}\\
+ & \textbf{Round 1} & \textbf{Round 2} & \textbf{Round 3} & \textbf{Round 4}\\
 \midrule
-Nature & Exploratory & Main measurement on held-out set & Confirmatory, pre-registered\\
-Questions & 24 single questions & 60 conversations & 60 new conversations\\
-Configurations & 2 (SA, MA) & 4 & 4\\
-Repetitions & 3 & 3 & 3\\
-Answers & 144 & 720 & 720\\
-Question writing & Written by the team & Generated from templates & Written in natural phrasing\\
-What is measured & Answer synthesis only & Entire pipeline & Entire pipeline\\
+Nature & Trial run & Measurement on held-out set & Re-check with natural questions & Main evaluation, criteria fixed in advance\\
+Questions & 24 single questions & 60 conversations & 60 new conversations & 92 new conversations (116 turns)\\
+Setups & Two paths & With and without retrieval & With and without retrieval & Hybrid, MA, SA; extra: Hybrid without retrieval\\
+Repetitions & 3 & 3 & 3 & 5\\
+Answers & 144 & 720 & 720 & 1,740 (+580 extra)\\
+Question writing & Written by the team & Generated from templates & Written in natural phrasing & Written in natural phrasing\\
+What is measured & Answer synthesis only & Entire pipeline & Entire pipeline & Entire pipeline, with memory\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \subsection{Round 1: Exploratory}
 
-Round 1 compares the two forms of organisation on 24 questions written by the team, divided into four difficulty levels (Table~\ref{tab:muc-do}). All 24 questions are listed in Appendix~\ref{app:dot1}.
+Round 1 trials the chatbot on 24 questions written by the team, divided into four difficulty levels (Table~\ref{tab:muc-do}).
 
 \begin{table}[!htbp]
 \caption{The four difficulty levels of the round 1 question set}
@@ -97,7 +69,7 @@ A ``fact'' is a specific piece of information that a correct answer must contain
 
 Two features of round 1 limit its significance. First, both sides are \emph{given} the necessary documents rather than having to find them. This round therefore measures only answer synthesis, not retrieval. Second, the question set was written after the team had seen the system's errors in earlier runs, so it may be biased. The team regards round 1 results as exploratory.
 
-\subsection{Round 2: Main Measurement}
+\subsection{Round 2: Measurement on a Held-out Set}
 
 Round 2 measures the entire pipeline: the system must understand the question, plan, find documents and answer on its own. The question set comprises 80 conversations, split into two parts:
 
@@ -128,48 +100,70 @@ Sales, management & 8 & Requests for actions such as changing the sale price or 
 \end{tabularx}
 \end{table}
 
-Four configurations, each running every conversation three times, give $60 \times 4 \times 3 = 720$ answers.
+Each conversation was run three times in each setup, giving 720 answers in total.
 
 Round 2 questions are generated from fixed \emph{templates}, substituting only book titles and numbers. This guarantees accurate answer keys, but the questions sound rather mechanical. This is the weakness that round 3 targets.
 
 One thing must be said plainly about the round 2 held-out set: during development, the team ran this set many times and looked at the results to guide bug fixing. The set is therefore no longer ``held out'' in the strict sense, and results on it may be more optimistic than reality.
 
-\subsection{Round 3: Pre-registered Confirmation}
+\subsection{Round 3: Re-check with Natural Questions}
 \label{sec:dang-ky-truoc}
 
-To address the above weakness, the team carried out round 3 following a \emph{pre-registration} procedure: writing down the hypotheses and analysis plan \emph{before} any data exist, and then adhering to them exactly as written \src{20}.
+To address the above weakness, the team carried out round 3 by \emph{fixing the plan in advance}: writing down the runs and calculations \emph{before} any data exist, and then adhering to them exactly as written \src{20}, as in software acceptance testing.
 
 \begin{enumerate}
-    \item \textbf{Write hypotheses.} Three hypotheses were recorded and committed to the code repository before running (Table~\ref{tab:gia-thuyet}).
     \item \textbf{Write a new question set.} 60 new conversations, covering the same 13 book titles and six types as round 2, but written in the natural phrasing of real users. This question set and answer key were composed by an independent AI assistant that was not given the round 2 results, so that the phrasing of questions would not be influenced by what the team already knew.
     \item \textbf{Lock the question set.} The question set and answer key were hashed and the hash recorded. Any subsequent change would be detected.
     \item \textbf{Run once.} No reruns to pick nicer results.
-    \item \textbf{Report all deviations} from the registered plan, including minor ones.
+    \item \textbf{Report all deviations} from the fixed plan, including minor ones.
 \end{enumerate}
 
+\subsection{Round 4: Main Evaluation, Hybrid vs.\ MA and SA}
+\label{sec:dot-4}
+
+Round 4 measures the chatbot as it is finally used: a router chooses the single-agent or the team path for each turn, with the aim of keeping the accuracy of the team while spending less. The chatbot (Hybrid) is measured together with always-MA and always-SA setups as reference points, on three groups of metrics: accuracy, cost (tokens, US dollars) and latency.
+
+\textbf{Three setups.} All three run the final version of the system, with conversation memory switched on, and differ \emph{only} in the router:
+
+\begin{itemize}
+    \item \textbf{SA:} every turn goes to the single agent;
+    \item \textbf{MA:} every turn goes to the team of specialists;
+    \item \textbf{Hybrid:} the rules of Table~\ref{tab:luat-dinh-tuyen} choose the path for each turn.
+\end{itemize}
+
+\textbf{Question sets.} A development set of 35 conversations was used for a pilot run and for fixing bugs shared by all setups; the routing rules were \emph{not} changed on it. The test set has 92 conversations with 116 turns, of which 105 are graded (the others only set up the context of a follow-up). They cover eight types: single lookup, multi-constraint search, constrained suggestion, comparison, review and trust, questions that need several specialists, multi-turn memory, and missing or conflicting information. While writing the set, its author marked 41 conversations (44.6\%) as likely to need several specialists. The test set was written by a separate AI assistant session that had not seen the routing rules or any routing log, and it was locked by its hash before any run.
+
+\textbf{Grading.} Each turn is graded blind by the same judge model as in rounds 2 and 3, but with a shorter rubric that fits the hybrid benchmark. \emph{Task completion} is 1 when the answer does what the last message asks, in the required response mode, while respecting every condition the user set earlier in the conversation. \emph{Claim support} is 1 when every required fact is stated correctly and nothing contradicts the answer key. Because the rubric differs, the round 4 figures are \textbf{not directly comparable} with those of rounds 2 and 3. The judge was checked against a second model on 20 answers chosen by a fixed rule; the agreement threshold was fixed in advance.
+
+\textbf{Which path should a turn take?} Instead of labelling turns by hand, the team derives a label from the measured outcomes. Each turn runs five times under SA and five times under MA. A turn is labelled \emph{needs MA} when MA passes at least two more of the five runs than SA; otherwise it is labelled \emph{SA is enough}, including when both always fail. The router's decisions are then scored against these labels.
+
+\textbf{Pass criteria fixed in advance.} Before the test set was run, the following criteria and thresholds were committed to the code repository (Table~\ref{tab:gia-thuyet-dot-4}).
+
 \begin{table}[!htbp]
-\caption{The three pre-registered hypotheses of round 3}
-\label{tab:gia-thuyet}
+\caption{The three pass criteria of round 4, fixed in advance}
+\label{tab:gia-thuyet-dot-4}
 \cobang
-\begin{tabularx}{\linewidth}{P{1.9cm}YP{4.2cm}}
+\begin{tabularx}{\linewidth}{P{2.0cm}Y}
 \toprule
-\textbf{Hypothesis} & \textbf{Statement} & \textbf{Scope}\\
+\textbf{Criterion} & \textbf{Met when}\\
 \midrule
-H1 (primary) & Fixed MA has a higher task completion rate than SA & ``Multi-constraint'' type only\\
-H2 (secondary) & Fixed MA has a higher task completion rate than SA & All 60 conversations\\
-H3 (secondary) & Comparison of adaptive MA with SA & All 60 conversations\\
+C1 (accuracy) & The lower end of the 95\% confidence interval of $\Delta$ = hybrid $-$ MA in task completion is above $-3$ \pp{} (the hybrid loses at most a small, bounded amount of accuracy).\\
+C2 (cost) & The hybrid uses at least 30\% fewer tokens per turn than MA \emph{and} has a lower median latency.\\
+C3 (routing) & The balanced accuracy of the routing decisions against the outcome labels has a 95\% confidence interval whose lower end is above 0.5 (better than chance). If fewer than 10 turns are labelled \emph{needs MA}, C3 is only described, not judged.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-H1 was chosen as the primary hypothesis because in round 2 the ``Multi-constraint'' type was where fixed MA appeared to edge out SA the most. In other words, the team deliberately chose the most favourable ground for the hypothesis that ``multiple agents are better''. A hypothesis is considered \emph{supported} when the 95\% confidence interval of the difference lies entirely above zero.
+The run budget was capped at 13 US dollars. Confidence intervals use resampling by work group, as in earlier rounds (10,000 resamples, fixed seed). No cell is dropped or rerun because of a low score; a turn that fails for a technical reason counts as a fail.
+
+\textbf{Extra run: Hybrid without retrieval.} After the main run, the team ran a fourth setup on the same test set: the Hybrid with document retrieval switched off and everything else unchanged. During the run, the program rejects any model call that belongs to retrieval. This run was added after the criteria were fixed, so it is reported only descriptively and is not judged against C1--C3.
 
 \section{Evaluation Metrics}
 \label{sec:chi-so}
 
 \subsection{Quality Metrics}
 
-Each answer is graded on the metrics in Table~\ref{tab:chi-so}. Each metric takes only one of two values: pass (1) or fail (0). The team chose binary grading instead of a 1--5 scale because multi-level scales are hard to grade consistently.
+In rounds 1--3, each answer is graded on the metrics in Table~\ref{tab:chi-so}; round 4 uses the two metrics defined in Section~\ref{sec:dot-4}. Each metric takes only one of two values: pass (1) or fail (0). The team chose binary grading instead of a 1--5 scale because multi-level scales are hard to grade consistently.
 
 \begin{table}[!htbp]
 \caption{Quality metrics and their pass conditions}
@@ -228,7 +222,7 @@ This approach narrows the scope in which the judge model can err. However, the t
 
 \subsection{Checking Judge Stability}
 
-To find out whether the judge grades consistently, the team had all round 2 answers graded a second time and compared the two gradings \src{19}. The results are presented in Section~\ref{sec:cham-lai}.
+To find out whether the judge grades consistently, the team had all round 2 answers graded a second time and compared the two gradings \src{19}. On the 715 answers graded successfully both times, the two gradings agreed on 97.3\% of answers for task completion (kappa 0.946) and on 96.9\% for grounded claims (kappa 0.937); the metrics computed from run logs agreed completely. Consistent grading does not mean correct grading: this check does not show whether the judge agrees with humans.
 
 \section{Aggregation and Statistics}
 
@@ -239,12 +233,12 @@ Taking a straight average over the 720 gradings is incorrect, because the gradin
 \hinh{tong-hop-diem}{The three steps for aggregating a configuration's score}{fig:tong-hop}
 
 \begin{enumerate}
-    \item \textbf{Pool repetitions.} Average the three runs of each conversation.
+    \item \textbf{Pool repetitions.} Average the repeated runs of each conversation.
     \item \textbf{Pool by work.} Average the conversations belonging to the same work group.
     \item \textbf{Average the groups.} A configuration's score is the mean over 27 work groups (round 2) or 26 groups (round 3).
 \end{enumerate}
 
-In this way, every work group has equal weight, regardless of how many conversations it contains. Consequently, the official figure may differ from the straight average over the 60 conversations; wherever a straight average is used, the report says so explicitly.
+In this way, every work group has equal weight, regardless of how many conversations it contains. Consequently, the official figure may differ from the straight average over the 60 conversations. Round 4 follows its own plan fixed in advance: its rates are straight averages over all graded turns, and its 73 work groups are used only as the resampling unit for confidence intervals.
 
 \subsection{Comparing Two Configurations}
 
@@ -269,7 +263,7 @@ How to read the results: if the confidence interval \textbf{contains zero}, one 
 
 \section{Controlling Run Conditions}
 
-Table~\ref{tab:dieu-kien} lists the settings held fixed in rounds 2 and 3.
+Table~\ref{tab:dieu-kien} lists the settings held fixed in rounds 2 and 3. Round 4 uses the same models and data, with five repetitions instead of three.
 
 \begin{table}[!htbp]
 \caption{Fixed settings for the experimental runs}
@@ -285,23 +279,22 @@ Semantic search model & text-embedding-3-small\\
 Data & Evaluation set: 200 book titles, 1,773 reviews\\
 Knowledge base & 20 sources, same version for all configurations\\
 Repetitions & 3 per conversation and per configuration\\
-Run order & The four configurations answer the same conversation set on the same database\\
+Run order & All setups answer the same conversation set on the same database\\
 Bootstrap resamples for confidence intervals & 10,000\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-During runs, the experiment program checks each configuration's constraints. For example, if the SA configuration issues a model call reserved for a specialist, or the no-retrieval configuration issues a call involving the knowledge base, the run is stopped and an error is reported. This ensures that the four configurations really differ exactly as described in Table~\ref{tab:bon-cau-hinh}.
+During runs, the experiment program checks each configuration's constraints. For example, if the SA configuration issues a model call reserved for a specialist, or the no-retrieval configuration issues a call involving the knowledge base, the run is stopped and an error is reported. Thanks to this, the setups really differ exactly as described.
 
 \section{Limitations of the Methodology}
 
 Before turning to the results, the team summarises the limitations readers should keep in mind:
 
 \begin{itemize}
-    \item \textbf{Small scale.} 60 conversations around 13 book titles is few. The confidence intervals are therefore wide, and small differences cannot be detected.
+    \item \textbf{Small scale.} 60 conversations around 13 book titles in rounds 2 and 3, and 92 conversations in round 4, are few. The confidence intervals are therefore wide, and small differences cannot be detected.
     \item \textbf{The judge is a model.} It has not been compared with human graders on a large sample.
     \item \textbf{The round 2 held-out set was viewed many times.} Round 3 was carried out to compensate for this.
     \item \textbf{Retrieval was not measured separately.} The team could not measure the rate at which correct documents were found, so errors from wrong retrieval cannot be separated from errors in writing.
     \item \textbf{Only one model, one domain.} The results do not automatically carry over to other models or other problems.
-    \item \textbf{The factor of ``organisation'' cannot be isolated}, as noted in Section~\ref{sec:bon-cau-hinh}.
 \end{itemize}

@@ -24,9 +24,6 @@ Large language model (LLM) & A machine learning model trained on a very large am
 Agent & A software component that uses a language model to decide its next step, for example which tool to call, and then uses the result to answer.\\
 SA & Single agent: one agent that uses all the tools.\\
 MA & Multi-agent: an orchestrator divides the work among several specialists.\\
-Fixed MA & A multi-agent configuration whose plan is built by the program's predefined rules and is not adjusted midway.\\
-Adaptive MA & A multi-agent configuration whose plan is proposed by the model and may be extended once after the initial results arrive.\\
-MA without retrieval & Same as adaptive MA but with knowledge-base retrieval switched off.\\
 Specialist & A component responsible for only one kind of work (product, review, trust, market).\\
 Orchestrator & The component that receives the question, makes a plan and assigns work to the specialists.\\
 Retrieval (RAG) & Retrieval-Augmented Generation: relevant document passages are found first, and only then does the model write an answer based on them.\\

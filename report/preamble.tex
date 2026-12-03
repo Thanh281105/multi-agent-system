@@ -8,7 +8,7 @@
 \setsansfont{Arial}
 \usepackage{amsmath,amssymb,graphicx,booktabs,longtable,tabularx,array,multirow}
 \usepackage{enumitem,fancyhdr,titlesec,titletoc,caption,needspace,xurl,float,setspace,indentfirst}
-\usepackage[hidelinks,unicode,pdftitle={A Book Advisory Assistant Based on Multiple Agents},pdfauthor={Hoàng Xuân Thành, Trần Gia Lạc}]{hyperref}
+\usepackage[hidelinks,unicode,pdftitle={Agentic AI for Book Purchase Advice},pdfauthor={Hoàng Xuân Thành, Trần Gia Lạc}]{hyperref}
 \usepackage{tikz}
 \usepackage{adjustbox}
 \usetikzlibrary{positioning,arrows.meta,patterns,calc,shapes.geometric}
@@ -90,7 +90,7 @@
 % ---------- Mục lục, danh mục hình và bảng (theo template) ----------
 % Dòng chương: "CHƯƠNG 1. TÊN CHƯƠNG" đậm; mục 1.1 chữ thường; mục 1.1.1 nghiêng.
 \newcommand{\tienomucluc}{CHAPTER}
-\titlecontents{chapter}[0pt]{\addvspace{2pt}\bfseries}
+\titlecontents{chapter}[0pt]{\addvspace{2pt}\bfseries\addtolength{\rightskip}{0pt plus 10em}}
   {\tienomucluc~\thecontentslabel.\ \MakeUppercase}{\MakeUppercase}
   {\titlerule*[0.6pc]{.}\contentspage}
 \titlecontents{section}[0.4cm]{}{\thecontentslabel\ \ }{}{\titlerule*[0.6pc]{.}\contentspage}
