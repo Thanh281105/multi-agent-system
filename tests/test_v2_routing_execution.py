@@ -208,7 +208,7 @@ async def test_hybrid_records_decision_in_turn_result(store: _Store) -> None:
     )
     result = await _run(store, runtime, "conv_route_hybrid", MESSAGE)
     assert result.routing is not None
-    assert result.routing.router_version == "rules-v1"
+    assert result.routing.router_version == "rules-v1.1"
     assert result.routing.reason_vi
 
 

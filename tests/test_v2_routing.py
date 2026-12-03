@@ -97,7 +97,7 @@ def test_rule_router_v1(case: PlannedTurn, topology: str, rule_id: str) -> None:
     assert (decision.topology, decision.rule_id, decision.router_version) == (
         topology,
         rule_id,
-        "rules-v1",
+        "rules-v1.1",
     )
     assert decision.reason_vi
     assert "single" not in decision.reason_vi and "multi" not in decision.reason_vi
@@ -117,6 +117,32 @@ def test_correction_this_turn_routes_multi() -> None:
         "conflict_or_correction"
     )
     assert RuleRouterV1().route(case, state, turn_id="t2").rule_id == "default_single"
+
+
+@pytest.mark.parametrize("key", ["candidate_limit", "catalog_query"])
+def test_new_count_or_topic_is_not_a_correction(key: str) -> None:
+    state = ConversationState(
+        corrections=(
+            CorrectionEntry(key=key, old_value="a", new_value="b", turn_id="t1"),
+        ),
+    )
+    decision = RuleRouterV1().route(planned(services=["product"]), state, turn_id="t1")
+    assert decision.rule_id == "default_single"
+
+
+def test_filter_correction_counts_even_when_not_logged_last() -> None:
+    state = ConversationState(
+        corrections=(
+            CorrectionEntry(
+                key="max_price_vnd", old_value=200_000, new_value=150_000, turn_id="t1"
+            ),
+            CorrectionEntry(
+                key="candidate_limit", old_value=3, new_value=5, turn_id="t1"
+            ),
+        ),
+    )
+    decision = RuleRouterV1().route(planned(services=["product"]), state, turn_id="t1")
+    assert decision.rule_id == "conflict_or_correction"
 
 
 def test_pending_conflict_routes_multi() -> None:

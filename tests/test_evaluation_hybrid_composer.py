@@ -59,7 +59,7 @@ def test_routers_per_variant() -> None:
         assert isinstance(router, FixedRouter) and router.topology is topology
         assert runtime.router_version == "fixed"
     assert isinstance(hybrid.executor.handler.router, RuleRouterV1)
-    assert hybrid.router_version == "rules-v1"
+    assert hybrid.router_version == "rules-v1.1"
 
 
 def test_message_understanding_and_memory_enabled_for_all() -> None:

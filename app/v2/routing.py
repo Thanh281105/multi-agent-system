@@ -20,11 +20,14 @@ from app.v2.planning import PlannedTurn
 from app.v2.registry import ServiceId
 from app.v2.runtime_contracts import EvidenceObligationKind
 
-RULES_V1 = "rules-v1"
+RULES_V1 = "rules-v1.1"
 EXPERT_SERVICES: frozenset[str] = frozenset(
     {ServiceId.PRODUCT, ServiceId.REVIEW, ServiceId.TRUST, ServiceId.MARKET}
 )
 _NO_EXECUTION_INTENT_PREFIXES = ("conversation.", "general.unsupported")
+# A new result count or topic starts a new search; only filter changes are
+# corrections worth a second opinion.
+_NOT_A_CORRECTION = frozenset({"candidate_limit", "catalog_query"})
 
 
 __all__ = [
@@ -91,8 +94,9 @@ class RuleRouterV1:
             for obligation in planned.obligations
         )
         pending_conflict = memory.pending_clarification == CONSTRAINT_CONFLICT
-        corrected = (
-            bool(memory.corrections) and memory.corrections[-1].turn_id == turn_id
+        corrected = any(
+            entry.turn_id == turn_id and entry.key not in _NOT_A_CORRECTION
+            for entry in memory.corrections
         )
         features: dict[str, int | str | bool] = {
             "experts": ",".join(experts),
