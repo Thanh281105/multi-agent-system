@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -15,9 +15,7 @@ from app.contracts import AuthorizationContext
 from app.core.config import Settings
 from app.db.migrate import upgrade_database
 from app.db.v2_repository import V2Repository
-from app.evaluation.v3_variant_runtime import EvaluationV3VariantComposer
 from app.models.v2 import V2KnowledgeCorpusVersion
-from app.shared.model_runtime import ModelRuntime
 from app.v2.answers import GroundedAnswerProducer
 from app.v2.contracts import TurnResult, TurnStatus
 from app.v2.conversation_state import ConversationStateStore
@@ -30,7 +28,6 @@ from app.v2.planning import BoundedV2Planner, PlanningContext, RuntimeDataVersio
 from app.v2.routing import FixedRouter, RuleRouterV1, Topology, TurnRouter
 from app.v2.runtime_contracts import ExpertResult
 from app.v2.supervisor import V2ReadSupervisor
-from tests.test_evaluation_v3_variant_runtime import _RecordingRuntime, _shared_services
 from tests.test_v2_tools import read_tools, seed_tool_catalog, tool_access
 from tests.v2_postgres_support import disposable_postgres_database
 
@@ -216,15 +213,3 @@ def test_routing_mode_setting_validates() -> None:
     assert Settings(_env_file=None, app_env="test").v2_routing_mode == "hybrid"
     with pytest.raises(ValidationError):
         Settings(_env_file=None, app_env="test", V2_ROUTING_MODE="auto")
-
-
-def test_v3_composer_still_builds_supervisor_without_router() -> None:
-    composer = EvaluationV3VariantComposer(
-        _shared_services(),
-        model_runtime=cast(ModelRuntime, _RecordingRuntime()),
-    )
-    for runtime in composer.compose_all():
-        router = runtime.supervisor.router
-        assert isinstance(router, FixedRouter)
-        assert router.topology is Topology.MULTI
-        assert router.rule_id == "forced"

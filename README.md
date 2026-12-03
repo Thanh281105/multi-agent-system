@@ -1,27 +1,5 @@
 # Evidence Atlas — trợ lý sách Multi-Agent tiếng Việt
 
-> **Cập nhật 2026-11-09:** gói P8 gốc đã được đối chiếu lại: `preparation.json`
-> khôi phục nguyên byte từ bản chạy gốc, audit `evidence_integrity` hợp lệ cho
-> P8 và catalog. Kết quả chính (720 lượt, 27 nhóm tác phẩm): một tác tử 45,2%,
-> nhiều tác tử thích nghi 41,4% task completion, chênh lệch −3,8 điểm % với CI
-> 95% [−8,7; +1,0], tức chưa có bằng chứng nhiều tác tử tốt hơn. Chấm lại bằng
-> cùng judge cho đồng thuận 97,3% (κ 0,946) trên 715 câu, chưa có nhãn người
-> thật. Xem [`docs/rejudge_llm_judge_results.md`](docs/rejudge_llm_judge_results.md)
-> và [`docs/defense-qa.md`](docs/defense-qa.md) về giới hạn của từng bộ số liệu.
-
-> **Trạng thái bằng chứng — 2026-11-06:** báo cáo trade-off/ablation cũ có số
-> liệu viết sẵn và human calibration cũ là mô phỏng; không dùng chúng để chứng
-> minh ưu thế MA hay người thật chấm mù. Gói P8/catalog trong ZIP còn thiếu hoặc
-> sai hash artifact. Xem [quy trình báo cáo đã sửa](docs/evidence-reporting.md).
-> Các lệnh báo cáo mới yêu cầu evidence đầu vào rõ ràng và không ghi đè kết quả cũ.
-> Bản P1 bổ sung đối soát report → analysis → điểm chấm, tính lại bootstrap,
-> sửa migration/readiness và ngừng runner ad-hoc có thể sửa evidence frozen.
-> Xem [thay đổi P1 và giới hạn kiểm chứng](docs/p1-remediation-20261106.md).
-> Bản P2 cải thiện retrieval và độ đầy đủ của câu trả lời: giữ truy vấn gốc,
-> dùng tiêu đề đã cấp quyền khi chấm lexical, giữ attribution giữa các nguồn,
-> tăng phần trích dẫn khi vừa budget và yêu cầu đủ các trường đã dùng để lọc sách.
-> Xem [cơ sở nghiên cứu, đối chứng development và cách chạy benchmark](docs/benchmark-quality-p2.md).
-
 Evidence Atlas là reference implementation **production-oriented** cho trợ lý
 quyết định sách dựa trên evidence. `/api/v2` là API HTTP có version duy nhất,
 dùng PostgreSQL cho hội thoại, hành động và knowledge retrieval. Các endpoint
@@ -299,160 +277,22 @@ Offline tests dùng SQLite/fakeredis/mock adapters; chỉ tests có marker
 
 ## Evaluation
 
-Repository giữ hai đường historical để tương thích và một đường Package 7/8
-được freeze riêng. Paired v2 cũ dùng `tiki_books_vi_28_v1` và bảy variants:
-
-```text
-deterministic_book_catalog_v2
-  → deterministic_v2
-    → hybrid_full
-      ├─ hybrid_no_router
-      ├─ hybrid_no_planner
-      ├─ hybrid_no_specialist
-      └─ hybrid_no_synthesis
-```
-
-Full protocol đo 924 correctness + 245 latency = 1.169 observations, cộng 7
-warmups bị loại. Chạy paired deterministic offline:
+Benchmark hiện hành nằm ở `app/evaluation/hybrid/`: so sánh chatbot Lai (bộ
+định tuyến chọn SA hoặc MA cho từng lượt) với luôn-SA và luôn-MA về độ chính
+xác, chi phí và thời gian; thêm biến thể Lai tắt RAG để đo đóng góp của truy xuất.
+Bộ câu hỏi, script chạy và kết quả nằm trong
+[`evaluation/hybrid-20261202`](evaluation/hybrid-20261202).
 
 ```powershell
-python -m app.evaluation.v2_runner run `
-  --experiment evaluation/experiment.v2.json `
-  --variant deterministic_v2 `
-  --run-id run_books_deterministic_v2
-
-python -m app.evaluation.v2_runner validate `
-  --bundle output/evaluation-v2/run_books_deterministic_v2
+python evaluation/hybrid-20261202/run_live.py dry-run test     # ước tính chi phí, không gọi API
+python evaluation/hybrid-20261202/run_live.py run test          # gọi API thật, tốn phí
+python evaluation/hybrid-20261202/run_live.py judge test
+python evaluation/hybrid-20261202/results/analyze.py test
+python evaluation/hybrid-20261202/run_no_rag.py dry-run         # biến thể Lai tắt RAG
 ```
 
-Checked-in historical v2 evidence là deterministic
-[`evaluation/results/reference-v1`](evaluation/results/reference-v1). Repository
-không có checked-in live-LLM result cho historical v2 corpus Tiki Books. Các
-real-model report generic cũ dùng `sample_ecommerce_vi_28_v1`, nằm trong nhóm
-legacy và không hỗ trợ current Tiki claim.
-
-### P8 r3 lịch sử — 2026-10-12
-
-Sau khi sửa parser tên sách, đúng commit SUT
-`e99f186eb6662a99cd8397da1ea633473a6b3a54` hoàn tất P7 `36/36` và P8
-`720/720` (60 ca × 4 nhánh × 3 lần lặp). Đây là regression trên bộ held-out đã
-được dùng trong remediation, nên vẫn là **development**, không phải xác nhận độc
-lập. Chưa chạy semantic judge hoặc operate; `720/720` chỉ là độ phủ thu thập.
-
-P8 ghi `$4.27855988` known cost, 3.108.871 input+output tokens và không còn
-reservation chưa quyết toán. Số `answered` dưới đây là trạng thái ứng dụng thô,
-không phải độ đúng:
-
-| Nhánh | Answered / 180 | Latency p50 / p95 | Chi phí |
-| --- | ---: | ---: | ---: |
-| Single-Agent + RAG | 120 | 11,48 / 25,56 giây | $1,2867 |
-| Fixed Multi-Agent + RAG | 120 | 9,51 / 28,50 giây | $1,3089 |
-| Adaptive Multi-Agent + RAG | 119 | 10,82 / 28,00 giây | $1,3608 |
-| Adaptive Multi-Agent không RAG | 0 | 1,65 / 8,05 giây | $0,3221 |
-
-Raw checkpoint và hash: [`gói P7/P8 r3`](evaluation/v3/results/p8-trace-20261012-r3/README.md),
-[`summary.json`](evaluation/v3/results/p8-trace-20261012-r3/summary.json). Trace xác
-nhận parser đã bỏ lỗi tách sai liên từ viết hoa trong tên sách; vẫn còn nhiều
-`answer_repair_not_grounded` và `evidence_incomplete`, nên chưa thể kết luận về
-đúng/sai ngữ nghĩa hay ưu thế MA. Outcome lấy ở lượt cuối; latency E2E cộng thời
-gian các lượt trong cùng ca. Xem [phân tích evaluation](docs/evaluation.md)
-và [protocol xác nhận](docs/thesis-validation-protocol.md).
-
-Strict deployed HTTP/JSON/SSE/cancel rehearsal **chưa chạy**; xem
-[runbook](docs/operations.md) trước khi trình diễn.
-
-### P8 r7 mới nhất — 2026-10-13 (development trace, chưa chấm)
-
-Trên SUT `app/v2` tại commit
-`4238394ee932dbf79a53aaa1a565c5203f857263`, P7 hoàn tất `36/36`; P8 hoàn tất
-`720/720` (60 ca × 4 nhánh × 3 lần lặp), không thiếu hoặc lỗi ô. Held-out đã
-được dùng trong remediation nên lần chạy này vẫn là **development regression**.
-Chưa chạy semantic judge hoặc `operate`; 720/720 chỉ xác nhận độ phủ.
-
-| Nhánh | Calls | Known cost (USD) | Latency p50 / p95 (giây) | `answered` / 216 lượt user |
-| --- | ---: | ---: | ---: | ---: |
-| Adaptive MA + RAG | 874 | 1.601708 | 11.172 / 27.006 | 168 |
-| Single-Agent + RAG | 773 | 1.432035 | 11.125 / 24.429 | 168 |
-| Fixed MA + RAG | 700 | 1.457079 | 9.438 / 24.664 | 168 |
-| Adaptive MA không RAG | 234 | 0.339016 | 1.640 / 7.193 | 33 |
-
-Mỗi nhánh có 180 observations nhưng 216 lượt user do một số ca nhiều lượt; có
-27 work groups. Adaptive RAG dùng 13,1% thêm calls và 11,85% thêm chi phí so với
-SA RAG, p95 cao hơn 10,55%. Trong 8-fact cases, fallback sau sửa câu trả lời
-xuất hiện ở 32/36 Adaptive, 30/36 Fixed, 33/36 SA observations. Đây là tín hiệu
-về đường grounding dùng chung; chưa cho biết câu trả lời cuối đúng hay retrieval
-bỏ sót tài liệu.
-
-Protocol SHA-256 `342906ef4713edaef23fc0b829780ff7d70a3bc1f64fa58cd36cefe28f999a2a`;
-P8 schedule SHA-256 `e07a5e9996f12a57093a66f17de7585f63c0c1f0120cabf17aa2866fea495cef`;
-checkpoint SHA-256
-`cd9f7c0de094e1c7935880f3adc3c210604ac24c66f8cd9caede58f804e53261`. Xem [trace
-audit r7](evaluation/v3/results/p8-trace-20261013-r7/README.md) và [protocol xác
-nhận còn ở trạng thái draft](docs/thesis-validation-protocol.md). Tập xác nhận
-độc lập mới, đánh giá mù, semantic scores và document recall vẫn chưa có.
-
-### Snapshot lịch sử — 2026-10-01; ledger trước P8 v23 lúc 2026-10-02 02:07 UTC
-
-Schema judge hiện khóa `SemanticMetricVerdictV3.metric` vào đúng sáu metric
-semantic. Chẩn đoán P8 v11 cho thấy schema cũ cho phép cả chín metric enum, khiến
-model trả ba metric deterministic thay cho các metric semantic còn thiếu. Fix
-được commit riêng `d030f9a`; tại snapshot này, `v3_cli validate` xác nhận protocol
-`36ac8fec094b201345d74a324aa569057cb1dae5c506cd78763ee327ad5f983c`.
-
-`run_p7_successor_v10` hoàn tất 36/36 cell, không lỗi, theo protocol
-`36ac8fec094b201345d74a324aa569057cb1dae5c506cd78763ee327ad5f983c`. Repeat
-decision `9b4a7552919e687bdfe57a67f144571d26daf1c0ffbbcd432dc721411386c3df`
-freeze 3 lần lặp; projected held-out SUT cost `$5.97439800`. P7 v9 partial và
-preflight `aaa7026…`/`0b218d30…` là lịch sử. Người dùng đã cho phép Embeddings
-API cho P7/P8.
-
-P8 v14 có 720/720 SUT cell nhưng `operate` dừng ở exact `trust` evidence.
-P8 v15 dừng sau 213 cell, 82 lỗi mạng (`12 model_connection_failed`, 70
-`model_circuit_open`) và 425 cell chưa chạy; 24 provider attempts giữ
-`$0.131025` trong unknown. P8 v16 hoàn tất đủ 720/720 cell, 0 lỗi/thiếu/mơ hồ,
-schedule SHA-256
-`5c7930f734fb29ede24ef04c3cfec64c7c3fd70bc241a76f8ed93918a63ddb25`.
-`operate` đã qua exact evidence resolution và tạo 32/32 calibration records,
-nhưng không thể freeze judge: threshold frozen là max absolute error `0.25`,
-cả sáu metric đều có max error `1.0`. Mean absolute error / số case vượt `0.25`:
-task completion `0.1797/6`, abstention `0.4625/15`, claim support `0.4125/13`,
-authorization `0.1250/4`, valid plan `0.3500/12`, useful continuation `0.3219/12`.
-Không có calibration freeze, blind held-out judging, final score, paired metrics
-hay publication. Không tự nới threshold sau khi thấy kết quả calibration.
-
-Ledger clone được đối soát lại ngày 2026-10-02 02:07 UTC: known `$19.60072061`,
-unknown `$0.32514984`, reserved/active/pending `$0`, còn `$80.07412955` dưới cap
-`$100`. P7 v10 cost `$0.05652510` khớp 34 DB attempts; P8 v16 SUT cost
-`$1.47381435`; judge usage đã biết `$0.08778375`. Unknown gồm carry-forward
-`$0.18567534`, P8 v15 `$0.13102500` và một P8 v16 judge timeout `$0.00844950`.
-Diagnostic A `$0.05446350` đã được nhận diện là aggregate của clone lịch sử
-`p8_failed_diag_20260923_a`; attempt IDs/SQL rows gốc không còn nên vẫn là
-unknown carry-forward. Không còn reservation treo. Audit mới:
-`output/evaluation-v3/current-machine-ledger/ledger-reconciliation-20261002.json`;
-snapshot cũ ngày 2026-10-01 vẫn được giữ riêng.
-
-Ledger audit snapshot cũ tại 2026-10-01 10:35 UTC ghi known `$13.59111461`, unknown `$0.18567534`,
-reserved `$0`, còn `$86.22321005`; không dùng snapshot đó làm số dư hiện tại.
-Known judge attempts tại snapshot cũ là
-`$0.02340150` (8 response attempts của retry v11) và `$0.00588450` (2 attempts
-của chẩn đoán schema); unknown gồm 8 sandbox-blocked v11 judge attempts
-`$0.06824250`, 8 P7 v9 connection-failed attempts `$0.03670500`, carry-forward
-`$0.07100559` (trong đó diagnostic A `$0.05446350` thuộc clone
-`p8_failed_diag_20260923_a`, thiếu SQL rows gốc) và P8 v10 `$0.00972225`.
-Audit local-only lịch sử nằm tại
-`output/evaluation-v3/current-machine-ledger/ledger-reconciliation-20261001.json`.
-
-Focused suites pass: judge schema `8`, benchmark CLI/P8 bindings `21`, citation
-reporting/calibration `13`, executor/runner/supervisor/merchant `133` tests.
-GitHub Actions run `36844660998` on SHA `470d1817ccb8c2294dec7aace9319a69e2c93d78`
-failed at Type-check with eight mypy errors; the suite did not start. Commit
-`802369b` fixes them. Full CI run
-[`36846265660`](https://github.com/Thanh281105/multi-agent-system/actions/runs/36846265660)
-passed on SHA `802369b263b19da7ec4388605ef38cd19da2bc2f`, including the offline
-suite and deployment smoke checks. The five-file documentation commit `1331897`
-also passed full CI run
-[`36848384922`](https://github.com/Thanh281105/multi-agent-system/actions/runs/36848384922)
-on SHA `13318976919d349be73189194f08d354715761ab`.
+Code của các đợt đánh giá cũ (v1/v2/v3, P8, chấm lại) đã được gỡ khỏi nhánh này;
+dữ liệu và kết quả của các đợt đó vẫn giữ trong `evaluation/` và lịch sử git.
 
 ## Cấu trúc repository
 
@@ -467,7 +307,7 @@ app/
 ├── data/             # pinned download, cleaning, profiles, quality gate
 ├── db/, models/      # migration, profile-bound import/bootstrap
 ├── knowledge/        # v1 disabled seam + v2 Postgres corpus/retrieval
-├── evaluation/       # historical v1/v2 + frozen v3/P8 artifacts
+├── evaluation/       # hybrid SA/MA benchmark (evaluation/hybrid)
 ├── frontend/         # same-origin accessible web client
 └── shared/           # model runtime, Redis state, telemetry
 data/snapshots/       # committed test/eval normalized fixtures
@@ -490,20 +330,7 @@ tests/                # offline regression + optional integration
   **Chưa có long-term** preference, summary hoặc artifact memory.
 - Rate limiter, trace ring và metrics aggregation nằm trong một process; scale
   nhiều replica cần distributed replacements.
-- P7/P8 r7 trên SUT commit `4238394ee932dbf79a53aaa1a565c5203f857263` đã hoàn tất
-  36/36 và 720/720 SUT cells; các P8 v6-v9 cũ vẫn là terminal partial. r7 chạy
-  trên held-out đã dùng trong remediation, nên chỉ là development regression.
-  Chưa có calibrated semantic judge, exact evidence-resolution/operate result,
-  correctness analysis, document recall hoặc human audit; không dùng r7 để kết
-  luận MA hơn SA. Protocol xác nhận độc lập vẫn ở trạng thái draft.
-  Load/soak, fairness/drift và production HA cũng chưa được xác minh.
+- Load/soak, fairness/drift và production HA cũng chưa được xác minh.
 
 Các giới hạn này là một phần của evidence contract, không phải footnote tùy
 chọn.
-
-## Chuẩn bị benchmark P3 (API để sau)
-
-P3 thêm source identity cho live admission, áp dụng input bound của profile và
-operator cap cho P7, cùng công cụ readiness offline và tạo phiếu chấm mù chưa có
-nhãn. Chưa có điểm model mới hoặc kết luận MA vượt SA.
-Xem [hướng dẫn, giới hạn và kế hoạch đo](docs/benchmark-readiness-p3.md).

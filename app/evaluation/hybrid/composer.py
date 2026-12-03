@@ -17,11 +17,12 @@ from typing import TypeVar, cast
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.evaluation.hybrid.models import HYBRID_ALL_VARIANTS, HybridVariantId
-from app.evaluation.v3_variant_runtime import (
+from app.evaluation.hybrid.models import (
+    HYBRID_ALL_VARIANTS,
     PINNED_GENERATION_MODEL_V3,
     PINNED_MAX_OUTPUT_TOKENS_V3,
     PINNED_REASONING_EFFORT_V3,
+    HybridVariantId,
 )
 from app.knowledge.retrieval import (
     HybridKnowledgeRetriever,

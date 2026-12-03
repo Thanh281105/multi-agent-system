@@ -4,12 +4,36 @@ from __future__ import annotations
 
 import hashlib
 import json
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.evaluation.v3_gold import AnswerabilityV3, RequiredResponseModeV3
+from app.shared import ReasoningEffort
+
+PINNED_GENERATION_MODEL_V3: Literal["gpt-5.4-mini-2026-03-17"] = (
+    "gpt-5.4-mini-2026-03-17"
+)
+PINNED_REASONING_EFFORT_V3: ReasoningEffort = "none"
+PINNED_MAX_OUTPUT_TOKENS_V3 = 1_200
+
+
+class AnswerabilityV3(StrEnum):
+    ANSWERABLE = "answerable"
+    PARTIALLY_ANSWERABLE = "partially_answerable"
+    UNANSWERABLE = "unanswerable"
+    CONFLICTED_REQUIRES_CLARIFICATION = "conflicted_requires_clarification"
+
+
+class RequiredResponseModeV3(StrEnum):
+    DIRECT_ANSWER = "direct_answer"
+    ANSWER_WITH_LIMITATION = "answer_with_limitation"
+    ABSTAIN = "abstain"
+    ASK_CLARIFICATION = "ask_clarification"
+    AWAIT_CONFIRMATION = "await_confirmation"
+    DENY = "deny"
+
 
 HybridVariantId = Literal["sa_rag", "ma_rag", "hybrid_rag", "hybrid_no_rag"]
 HYBRID_VARIANT_ORDER: tuple[HybridVariantId, ...] = ("sa_rag", "ma_rag", "hybrid_rag")

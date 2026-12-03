@@ -12,16 +12,14 @@ from app.evaluation.hybrid.composer import (
     HybridModelCallRecorder,
     HybridVariantComposer,
 )
-from app.evaluation.hybrid.models import HYBRID_VARIANT_ORDER
-from app.evaluation.v3_variant_runtime import (
-    PACKAGE7_VARIANT_POLICIES,
+from app.evaluation.hybrid.models import (
+    HYBRID_VARIANT_ORDER,
     PINNED_GENERATION_MODEL_V3,
     PINNED_REASONING_EFFORT_V3,
-    package7_variant_policy,
 )
 from app.shared.model_runtime import ModelCallMetadata, ModelRuntime
 from app.v2.routing import FixedRouter, RuleRouterV1, Topology
-from tests.test_evaluation_v3_variant_runtime import (
+from tests.hybrid_support import (
     _metadata,
     _RecordingRuntime,
     _shared_services,
@@ -106,16 +104,6 @@ async def test_non_pinned_model_or_fallback_is_rejected() -> None:
     HybridModelCallRecorder("ma_rag").record(
         [_metadata(4, stage="v2_expert_reasoning", agent_id="product_expert")]
     )
-
-
-def test_v3_package7_policies_untouched() -> None:
-    assert [policy.variant_id for policy in PACKAGE7_VARIANT_POLICIES] == [
-        "sa_shared_tools_rag",
-        "ma_fixed_rag",
-        "ma_adaptive_rag",
-        "ma_adaptive_no_rag",
-    ]
-    assert package7_variant_policy("sa_shared_tools_rag").continuation_enabled is False
 
 
 def test_model_answer_repair_is_recorded_not_rejected() -> None:
