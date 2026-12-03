@@ -257,6 +257,7 @@ def test_understanding_input_shows_earlier_conditions_only() -> None:
     ("message", "names_topic"),
     [
         ("Trong đó cuốn nào rẻ nhất?", False),
+        ("Trong đám đó lấy cuốn nhiều trang nhất đi", False),
         ("Rồi cuốn nào rẻ nhất?", False),
         ("Trong mấy cuốn lúc nãy cuốn nào nhiều lượt đánh giá nhất?", False),
         ("Người mua có than phiền gì không?", False),

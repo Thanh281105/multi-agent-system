@@ -1938,7 +1938,8 @@ _ANOTHER_BOOK_ONLY_PATTERN = re.compile(
 # Questions about books already shown ("trong mấy cuốn đó", "2 cuốn đầu",
 # "cuốn thứ hai", "có cuốn nào ...") name no new topic; the remembered one stays.
 _SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
-    r"\btrong\s+(?:mấy|số|các|những)(?:\s+(?:cuốn|quyển))?\s+(?:đó|này|kia|trên)\b"
+    r"\btrong\s+(?:mấy|số|các|những|đám)(?:\s+(?:cuốn|quyển|sách))?"
+    r"\s+(?:đó|này|kia|trên)\b"
     r"|\b(?:\d+|hai|ba|bốn|năm)\s+(?:cuốn|quyển)\s+(?:đầu|cuối)\b"
     r"|\b(?:cuốn|quyển)\s+(?:đầu|cuối|thứ\s+\w+)\b"
     r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b"
