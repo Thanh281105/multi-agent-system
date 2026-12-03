@@ -1,0 +1,299 @@
+{
+ "split": "test-rerun",
+ "scored_rows": 1575,
+ "failed_or_unjudged_scored_turns": [
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 0,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_081",
+   "ordinal": 4,
+   "variant_id": "hybrid_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "required_model_evidence_unavailable",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_081",
+   "ordinal": 4,
+   "variant_id": "ma_rag",
+   "repetition": 1,
+   "outcome": "failed",
+   "error_code": "required_model_evidence_unavailable",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_081",
+   "ordinal": 4,
+   "variant_id": "sa_rag",
+   "repetition": 2,
+   "outcome": "failed",
+   "error_code": "required_model_evidence_unavailable",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_081",
+   "ordinal": 4,
+   "variant_id": "sa_rag",
+   "repetition": 3,
+   "outcome": "failed",
+   "error_code": "required_model_evidence_unavailable",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "ma_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "sa_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  },
+  {
+   "case_id": "test_080",
+   "ordinal": 1,
+   "variant_id": "hybrid_rag",
+   "repetition": 4,
+   "outcome": "failed",
+   "error_code": "no_authorized_read_plan",
+   "judge_status": null
+  }
+ ],
+ "claim_support": {
+  "sa_rag": 0.5540540540540541,
+  "ma_rag": 0.5664739884393064,
+  "hybrid_rag": 0.5549132947976878
+ },
+ "usd_total": {
+  "sa_rag": "2.34969197",
+  "ma_rag": "3.23489032",
+  "hybrid_rag": "2.48104158"
+ },
+ "usd_per_turn": {
+  "sa_rag": "0.004051193051724137931034482759",
+  "ma_rag": "0.005577397103448275862068965517",
+  "hybrid_rag": "0.004277657896551724137931034483"
+ },
+ "turns_run": {
+  "sa_rag": 580,
+  "hybrid_rag": 580,
+  "ma_rag": 580
+ },
+ "outcomes": {
+  "sa_rag": {
+   "answered": 332,
+   "abstained": 90,
+   "needs_clarification": 151,
+   "failed": 7
+  },
+  "ma_rag": {
+   "answered": 325,
+   "abstained": 87,
+   "needs_clarification": 162,
+   "failed": 6
+  },
+  "hybrid_rag": {
+   "answered": 331,
+   "abstained": 87,
+   "needs_clarification": 156,
+   "failed": 6
+  }
+ },
+ "hybrid_rule_counts": {
+  "named_comparison:multi": 47,
+  "no_execution:single": 29,
+  "single_first:single": 498
+ },
+ "task_completion_by_category": {
+  "comparison": {
+   "sa_rag": 0.21818181818181817,
+   "ma_rag": 0.21818181818181817,
+   "hybrid_rag": 0.16363636363636364
+  },
+  "constrained_suggestion": {
+   "sa_rag": 0.45454545454545453,
+   "ma_rag": 0.41818181818181815,
+   "hybrid_rag": 0.4909090909090909
+  },
+  "insufficient_conflict": {
+   "sa_rag": 0.5818181818181818,
+   "ma_rag": 0.5454545454545454,
+   "hybrid_rag": 0.5818181818181818
+  },
+  "multi_constraint": {
+   "sa_rag": 0.43636363636363634,
+   "ma_rag": 0.4727272727272727,
+   "hybrid_rag": 0.5636363636363636
+  },
+  "multi_expert": {
+   "sa_rag": 0.35384615384615387,
+   "ma_rag": 0.3230769230769231,
+   "hybrid_rag": 0.3230769230769231
+  },
+  "multi_turn_memory": {
+   "sa_rag": 0.144,
+   "ma_rag": 0.168,
+   "hybrid_rag": 0.12
+  },
+  "review_trust": {
+   "sa_rag": 0.05454545454545454,
+   "ma_rag": 0.05454545454545454,
+   "hybrid_rag": 0.05454545454545454
+  },
+  "single_lookup": {
+   "sa_rag": 0.31666666666666665,
+   "ma_rag": 0.36666666666666664,
+   "hybrid_rag": 0.31666666666666665
+  }
+ },
+ "descriptive_contrasts_pp": {
+  "ma_rag-sa_rag": [
+   0.38095238095238093,
+   -3.018867924528302,
+   3.789564428312158
+  ],
+  "hybrid_rag-sa_rag": [
+   0.19047619047619047,
+   -3.063063063063063,
+   3.4545454545454546
+  ],
+  "hybrid_rag-ma_rag": [
+   -0.19047619047619047,
+   -3.296759941089838,
+   2.8308625336927125
+  ]
+ },
+ "hybrid_no_rag_task_completion": null,
+ "memory": {
+  "sa_rag": {
+   "retention_rate": 0.864,
+   "reask_rate": 0.2424778761061947,
+   "wrongful_relaxation_count": 17
+  },
+  "ma_rag": {
+   "retention_rate": 0.872,
+   "reask_rate": 0.26017699115044246,
+   "wrongful_relaxation_count": 16
+  },
+  "hybrid_rag": {
+   "retention_rate": 0.872,
+   "reask_rate": 0.2513274336283186,
+   "wrongful_relaxation_count": 16
+  }
+ }
+}
