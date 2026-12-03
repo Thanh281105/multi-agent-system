@@ -80,13 +80,13 @@ To help readers interpret the results correctly, we state the scope of the proje
 
 \textbf{Data.} The system works on a snapshot of public book data taken at a point in the past. It is not live marketplace data. The system does not know current prices, stock, sellers or market trends. The evaluation dataset contains only 200 titles and 1,773 reviews and does not represent the whole book market.
 
-\textbf{Knowledge base.} The knowledge base has only 20 sources, confirmed for 20 of the 200 titles. For the remaining 180 books, the system has no documents beyond the catalogue and reviews to rely on.
+\textbf{Knowledge base.} In rounds 1 to 4 the knowledge base had only 20 sources, confirmed for 20 of the 200 titles. For round 5 it was extended to 101 sources covering 104 titles. For the remaining 96 books, the system has no documents beyond the catalogue and reviews to rely on.
 
 \textbf{Functionality.} The system only reads data. Operations such as adding to cart, placing an order or changing a price are merely simulated as proposals awaiting confirmation; no real transaction is ever executed.
 
 \textbf{Review analysis.} Detecting praise, criticism and signs of complaints relies on simple rules applied to a sample of reviews. The system cannot assert which reviews are fake, nor can it verify whether a book is genuine or pirated.
 
-\textbf{Evaluation.} Answers are scored by a different LLM acting as a judge, which has not been calibrated against human scores. The number of questions is still small (24 questions in round 1, 60 conversations in rounds 2 and 3, 92 in round 4) and revolves around a single dataset. The report's conclusions therefore hold only within the scope of this task and should not be generalised into general conclusions about multi-agent systems.
+\textbf{Evaluation.} Answers are scored by a different LLM acting as a judge, which has not been calibrated against human scores. The number of questions is still small (24 questions in round 1, 60 conversations in rounds 2 and 3, 92 in round 4, 82 new ones in round 5) and revolves around a single dataset. The report's conclusions therefore hold only within the scope of this task and should not be generalised into general conclusions about multi-agent systems.
 
 \section{Contributions}
 

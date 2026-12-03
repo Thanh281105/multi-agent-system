@@ -22,7 +22,7 @@ The chatbot has two answer paths: a single agent (SA) and a team of specialists 
 
 \section{Four Experimental Rounds}
 
-The team conducted four rounds of measurement. \textbf{Round 4 is the main evaluation}: it measures the complete chatbot (Hybrid) together with always-MA and always-SA setups on accuracy, cost and latency. The first three rounds are development measurements, used to measure the contribution of document retrieval and to find weaknesses of the system, each round addressing weaknesses of the previous one. The router is described in Section~\ref{sec:dinh-tuyen-lai}. Table~\ref{tab:ba-dot} gives a summary.
+The team conducted four rounds of measurement. \textbf{Round 4 is the main evaluation}: it measures the complete chatbot (Hybrid) together with always-MA and always-SA setups on accuracy, cost and latency. The first three rounds are development measurements, used to measure the contribution of document retrieval and to find weaknesses of the system, each round addressing weaknesses of the previous one. The router is described in Section~\ref{sec:dinh-tuyen-lai}. Table~\ref{tab:ba-dot} gives a summary. A fifth round, run after fixing the main weaknesses found in round 4, is described in Section~\ref{sec:dot-5}.
 
 \begin{table}[!htbp]
 \caption{Overview of the four experimental rounds}
@@ -157,6 +157,23 @@ C3 (routing) & The balanced accuracy of the routing decisions against the outcom
 The run budget was capped at 13 US dollars. Confidence intervals use resampling by work group, as in earlier rounds (10,000 resamples, fixed seed). No cell is dropped or rerun because of a low score; a turn that fails for a technical reason counts as a fail.
 
 \textbf{Extra run: Hybrid without retrieval.} After the main run, the team ran a fourth setup on the same test set: the Hybrid with document retrieval switched off and everything else unchanged. During the run, the program rejects any model call that belongs to retrieval. This run was added after the criteria were fixed, so it is reported only descriptively and is not judged against C1--C3.
+
+\subsection{Round 5: After Fixing Question Understanding}
+\label{sec:dot-5}
+
+Round 5 was added after the report's main evaluation to address the three largest limitations of round 4: weak understanding of natural questions, a router that did not choose usefully between the paths, and a knowledge base that covered only 20 titles. Its results are in Section~\ref{sec:ket-qua-dot-5}.
+
+\textbf{What changed.} Book titles in a question are now matched even when written without accents, with filler words, or with one typing mistake; follow-up phrases such as ``among those'' refer to the books already shown. The knowledge base was extended to 104 titles (Section~\ref{sec:kb-v3}). The router was simplified: only a comparison of two or more named books goes to the team of specialists, and every other turn goes to the single agent. While preparing the round, the team also found that the benchmark program had run as a different user than the one allowed to read the knowledge base, so retrieval returned nothing in round 4 (Section~\ref{sec:kq-rag-d4}); this was fixed.
+
+\textbf{Question sets and runs.} The model, judge, rubric, pass criteria C1--C3 and analysis code are the same as in round 4. Three runs were made, each with five repetitions:
+
+\begin{itemize}
+    \item \textbf{Test set again:} the 92 round-4 conversations, to compare with round 4. This set was seen during development, so it is not a held-out measurement.
+    \item \textbf{New held-out set:} 82 new conversations (101 turns, 98 graded), written by a separate AI assistant session and locked by its hash before the run. Four of them were seen in a short trial run. This run also included the Hybrid without retrieval.
+    \item \textbf{New set after two fixes:} the held-out run revealed two bugs shared by every path; after fixing them, the same set was run again. Because the fixes were chosen after seeing that set's failures, this run is not a held-out measurement either.
+\end{itemize}
+
+The budget for the whole round was capped at 40 US dollars. The judge was checked against two other models (gpt-5.4-nano and gpt-5.4-mini) on 60 answers each, and against a rule that checks whether the required numbers appear in the answer.
 
 \section{Evaluation Metrics}
 \label{sec:chi-so}

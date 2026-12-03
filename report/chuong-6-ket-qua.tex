@@ -1,7 +1,7 @@
 \chapter{Experimental Results and Discussion}
 \label{ch:ket-qua}
 
-This chapter presents the evaluation of the chatbot. The main evaluation is round 4: the complete chatbot, called \textbf{Hybrid} because it chooses the path for each turn, is measured on accuracy, cost and latency alongside two setups that always use \textbf{MA} and always use \textbf{SA}. The chapter then covers how the router chose paths, the contribution of document retrieval, and the weakness with naturally phrased questions. All figures are taken from the result files stored in the code repository \src{17}, \src{18}, \src{19}, \src{21}, \src{24}, \src{25}.
+This chapter presents the evaluation of the chatbot. Round 5, run after fixing the main weaknesses, is presented in Section~\ref{sec:ket-qua-dot-5}. The main evaluation is round 4: the complete chatbot, called \textbf{Hybrid} because it chooses the path for each turn, is measured on accuracy, cost and latency alongside two setups that always use \textbf{MA} and always use \textbf{SA}. The chapter then covers how the router chose paths, the contribution of document retrieval, and the weakness with naturally phrased questions. All figures are taken from the result files stored in the code repository \src{17}, \src{18}, \src{19}, \src{21}, \src{24}, \src{25}.
 
 \section{Chatbot Evaluation: Hybrid vs.\ MA and SA}
 \label{sec:ket-qua-dot-4}
@@ -173,6 +173,8 @@ Hybrid without retrieval & 24.95 & 56.30 & 3,605 & 3.92 & 0.40\\
 
 The round 4 result therefore says that retrieval cannot help when the chatbot fails to find the book first; it does not show that retrieval is useless. The rounds 2 and 3 effects were measured on question sets where many answers depended on the knowledge base.
 
+\textbf{Correction found in round 5.} While preparing round 5, the team found a further, more direct reason. The round 4 benchmark program ran under a different user account than the one allowed to read the knowledge base, so every retrieval in round 4 returned nothing, in the ``with retrieval'' setups as well. Measured directly on 208 questions about the books in the knowledge base, the correct account found the right source every time, the benchmark's account never. The round 4 comparison above therefore compares two setups that both lacked retrieval; it is not a measurement of retrieval. With the bug fixed, retrieval has a clear effect again (Section~\ref{sec:ket-qua-dot-5}).
+
 \section{Weakness: Naturally Phrased Questions}
 \label{sec:kq-tu-nhien}
 
@@ -180,7 +182,67 @@ Round 3 re-tested the chatbot with 60 new conversations written in natural phras
 
 The main cause lies in understanding the question and finding the books. In most failed turns, the chatbot did not answer but asked the user a clarifying question, giving the reason ``not enough verified matching books found yet''. For example, the chatbot handles ``Find Quốc Gia Khởi Nghiệp (Tái Bản 2019) priced no more than 145850 VND, rating at least 4.7\ldots'' but often fails on ``Is Quốc Gia Khởi Nghiệp (Tái Bản 2019) under 140,000 VND with a rating of at least 4.6?''. This stage is shared by every path, so changing the path does not fix it. Round 4 still shows traces of this weakness: the chatbot asks back in 30--33\% of the turns that did not need it.
 
-The high scores of round 2 therefore partly reflect the system having been tuned over many iterations on the round 2 templates. This is the first thing to improve in the chatbot.
+The high scores of round 2 therefore partly reflect the system having been tuned over many iterations on the round 2 templates. This is the first thing to improve in the chatbot, and it is what round 5 addresses.
+
+\section{Round 5: After Fixing Question Understanding}
+\label{sec:ket-qua-dot-5}
+
+Round 5 (Section~\ref{sec:dot-5}) reran the evaluation after improving question understanding, simplifying the router, extending the knowledge base and fixing the account bug of round 4. All figures come from the round 5 result files \src{27}.
+
+\subsection{Task Completion}
+
+Table~\ref{tab:d5-tong} gives task completion for the three runs, with round 4 for reference. Within a run the setups are comparable; between runs they are not, because the question sets differ.
+
+\begin{table}[!htbp]
+\caption{Round 5: task completion (\%) by run and setup}
+\label{tab:d5-tong}
+\cobang
+\begin{tabularx}{\linewidth}{YR{1.5cm}R{1.5cm}R{1.6cm}R{2.4cm}}
+\toprule
+\textbf{Run} & \textbf{SA} & \textbf{MA} & \textbf{Hybrid} & \textbf{Hybrid without retrieval}\\
+\midrule
+Round 4 (for reference) & 22.86 & 25.90 & 24.57 & 24.95\\
+Round 4 test set again & 29.71 & 30.10 & 29.90 & --\\
+New held-out set & 19.80 & 20.20 & 19.59 & 15.71\\
+New set after two fixes & 26.94 & 25.51 & 25.71 & 18.57\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{On the round 4 test set, all three setups gained 4--7 \pp{}} compared with round 4. This set was seen during development, so the gain is an upper estimate.
+
+\textbf{On the new held-out set, scores were lower (about 20\%)}, and the run revealed two bugs that hit every setup equally. With 101 sources, the knowledge planner refused to list them all, so many knowledge reads failed; and in shopping mode the catalogue lookup still used exact matching, so the new title matching did not apply. After fixing both, the same set was run again: the Hybrid answered 284 of 505 turns instead of 214, asked back on 113 instead of 164, and task completion on single-lookup questions rose from 16.7\% to 53.3\%. Because the fixes were chosen after seeing this set's failures, the second figure is not a held-out estimate.
+
+\subsection{Results against the Pass Criteria}
+
+\begin{table}[!htbp]
+\caption{Round 5: results against the pass criteria of round 4}
+\label{tab:d5-tieu-chi}
+\cobang
+\begin{tabularx}{\linewidth}{P{3.2cm}YYY}
+\toprule
+\textbf{Run} & \textbf{C1: Hybrid $-$ MA (\pp)} & \textbf{C2: tokens vs.\ MA} & \textbf{C3: routing}\\
+\midrule
+Round 4 test set again & $-0.19$ ($-3.30$ to $+2.83$), not met & 20.9\% fewer, faster; not met & only described\\
+New held-out set & $-0.61$ ($-3.76$ to $+2.38$), not met & 17.5\% fewer, faster; not met & only described\\
+New set after two fixes & $+0.20$ ($-2.71$ to $+3.02$), met & 17.9\% fewer, faster; not met & only described\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:d5-tieu-chi} shows that the Hybrid stays within about 0.6 \pp{} of MA in every run; C1 is met in one run and missed narrowly in the other two, where the lower end of the interval is just below $-3$ \pp{}. C2 is not met, but for a structural reason: on these question sets even always-SA uses only about 20\% fewer tokens than always-MA (4,108 vs.\ 5,112 tokens per turn after the fixes), so no router could reach the 30\% target. C3 can only be described, because just 2--6 turns per set were labelled \emph{needs MA}.
+
+\subsection{Single Agent or Team}
+
+The simplified router sent about 9\% of turns to the team, against 45\% in round 4. This choice is supported by the data: MA was not better than SA in any run (MA $-$ SA: $+0.38$, $+0.41$ and $-1.43$ \pp{}, all intervals containing zero), and an ideal router that always picked the better path would have gained only 0.8--2.5 \pp{} over always-SA. The Hybrid kept MA's accuracy at close to SA's cost: 18--21\% fewer tokens than MA and 0.7--1.4 seconds faster in median latency. The only question type where the team scored higher was comparison on the first held-out run (26\% vs.\ 20\%), which is the type the router sends to the team; this difference was not repeated after the fixes.
+
+\subsection{Retrieval and Judge Checks}
+
+\textbf{Retrieval helps again.} The Hybrid with retrieval completed 3.88 \pp{} more tasks than without it on the held-out set (confidence interval from $+0.22$ to $+8.00$), and 7.14 \pp{} more after the fixes ($+2.15$ to $+12.50$). Both intervals exclude zero. Measured on its own, retrieval finds the right source for 100\% of 208 questions when the book is already known, and for 88\% (95\% for books added in round 5) when only the question text is given.
+
+\textbf{The judge now passes its check.} Disagreement with the two reference models was 6.7--23.3\% and with the number-matching rule 20.5--23.8\%, all below the 25\% threshold fixed in round 4 (round 4 itself failed it with 30\%). The judge has still not been compared with human graders.
+
+\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 27 US dollars, within the 40-dollar cap.
 
 \section{Discussion}
 
@@ -199,7 +261,7 @@ The router can only save a lot when the team of specialists answers clearly bett
 Where does the chatbot's value come from? The data point to two components:
 
 \begin{itemize}
-    \item \textbf{Retrieval with source citation.} It had a large, statistically significant effect in rounds 2 and 3. On the round 4 test set, where few questions need the knowledge base and the chatbot often failed to find the book first, switching it off made no measurable difference.
+    \item \textbf{Retrieval with source citation.} It had a large, statistically significant effect in rounds 2 and 3. The apparent lack of effect on the round 4 test set came from a bug that left retrieval empty; once fixed, round 5 measured a significant gain of 3.9--7.1 \pp{}.
     \item \textbf{Programmatic control.} Permission compliance reached 100\% in every setup of round 2; injected instructions and out-of-permission requests in round 1 were all blocked. This result comes from permissions being checked by the program, independent of the model.
 \end{itemize}
 
@@ -217,4 +279,4 @@ The evaluation process itself also taught the team three lessons:
 
 \section{Chapter Summary}
 
-In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%), with cost and latency between MA and SA: 13\% fewer tokens than MA and about 0.6 seconds faster. The router sent 45\% of turns to the team of specialists; the criteria set in advance for the saving and for routing quality were not met. Document retrieval had the clearest effect in the development rounds (turning it off lowered task completion by 36.11 \pp{} in round 2), but in an extra run on the round 4 test set the Hybrid without retrieval scored the same as with it (24.95\% vs.\ 24.57\%), because few questions needed the knowledge base and the chatbot often failed to find the book first. The biggest weakness is naturally phrased questions, rooted in the question-understanding stage shared by every path. The next chapter presents the team's review of the system and the data.
+In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%), with cost and latency between MA and SA: 13\% fewer tokens than MA and about 0.6 seconds faster. The router sent 45\% of turns to the team of specialists; the criteria set in advance for the saving and for routing quality were not met. Document retrieval had the clearest effect in the development rounds (turning it off lowered task completion by 36.11 \pp{} in round 2), but in an extra run on the round 4 test set the Hybrid without retrieval scored the same as with it (24.95\% vs.\ 24.57\%), because few questions needed the knowledge base and the chatbot often failed to find the book first. The biggest weakness is naturally phrased questions, rooted in the question-understanding stage shared by every path. Round 5 found that retrieval had in fact returned nothing in round 4 because of an account bug. After that bug was fixed, question understanding was improved, the router was simplified and the knowledge base was extended to 104 titles. The Hybrid then stayed within 0.6 \pp{} of MA with 18--21\% fewer tokens, retrieval added 3.9--7.1 \pp{}, and the judge passed its check. The cost criterion is out of reach on this task, because even always-SA saves only about 20\%. The next chapter presents the team's review of the system and the data.

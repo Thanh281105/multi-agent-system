@@ -7,26 +7,26 @@ Measured against the objectives stated in Chapter~\ref{ch:gioi-thieu}, the proje
 
 \textbf{Product.} The team built Evidence Atlas, an agentic chatbot for book purchase advice in Vietnamese that works end to end: from the web interface, through the server, to the database. The chatbot plans its steps, calls tools, finds and compares books, summarises buyer reviews, answers questions about works with citations, remembers the shopper's conditions across turns, and prepares action proposals that await user confirmation. For each turn it chooses between a single agent and a team of four specialist agents.
 
-\textbf{Data.} The team built an eight-step pipeline that turns a public dataset into usable data, with checks at every step, masking of private information, and identical output on every run. The team also built a knowledge base of 20 self-written notes drawn from authoritative sources.
+\textbf{Data.} The team built an eight-step pipeline that turns a public dataset into usable data, with checks at every step, masking of private information, and identical output on every run. The team also built a knowledge base of self-written notes drawn from authoritative sources, first for 20 titles and, in round 5, for 104 of the 200 titles.
 
 \textbf{Design.} The system clearly separates the work of the program from the work of the language model. Permissions, budgets, figures and citations are controlled by the program. Every claim must pass two checks before reaching the user. In the 720 runs of Round 2, the system never performed an action beyond its permissions.
 
-\textbf{Evaluation.} The team carried out four experimental rounds with a total of 3,904 answers (1,584 in the first three rounds, 1,740 in the fourth and 580 in an extra run without retrieval), the last two of which had pass criteria fixed before running. Every difference is reported with a confidence interval.
+\textbf{Evaluation.} The team carried out four experimental rounds with a total of 3,904 answers (1,584 in the first three rounds, 1,740 in the fourth and 580 in an extra run without retrieval), the last two of which had pass criteria fixed before running, and a fifth round after fixing the main weaknesses (5,780 more answers on the round 4 test set and a new held-out set). Every difference is reported with a confidence interval.
 
 \textbf{Honesty.} The team reviewed its own figures, found and removed tables that did not come from real measurements, and reported results that were not as hoped as well.
 
 \section{Main Conclusions}
 
-From the four experimental rounds, the team draws four conclusions. Their scope is the book advisory task, and the dataset and model used in this project.
+From the five experimental rounds, the team draws four conclusions. Their scope is the book advisory task, and the dataset and model used in this project.
 
 \begin{enumerate}
-    \item \textbf{Retrieval with cited sources matters when questions depend on the knowledge base.} Turning retrieval off lowered the task completion rate by 36.11 \pp{} in Round 2, and this result was replicated in Round 3. On the Round 4 test set, where only 19 of 105 graded turns need the knowledge base and the chatbot often failed to find the book first, the Hybrid without retrieval scored the same as with it (24.95\% vs.\ 24.57\%).
+    \item \textbf{Retrieval with cited sources matters.} Turning retrieval off lowered the task completion rate by 36.11 \pp{} in Round 2, and this result was replicated in Round 3. The Round 4 run that showed no effect turned out to have had no working retrieval at all because of an account bug; after the fix, Round 5 measured a significant gain of 3.9--7.1 \pp{} on a new question set.
 
-    \item \textbf{The Hybrid chatbot balances accuracy and cost.} In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%). Compared with MA, it used 13\% fewer tokens, cost US\$0.07 less per 100 turns and answered about 0.6 seconds faster; compared with SA, it used about 24\% more tokens. The accuracy differences are within the margin of error.
+    \item \textbf{The Hybrid chatbot balances accuracy and cost.} In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%). Compared with MA, it used 13\% fewer tokens and answered about 0.6 seconds faster. In Round 5, with the simplified router, it stayed within 0.6 \pp{} of MA in every run, with 18--21\% fewer tokens and a faster median answer. The accuracy differences are within the margin of error.
 
-    \item \textbf{The router saves part of the cost, less than targeted.} The router sent 45\% of turns to the team of specialists. The 13\% saving fell short of the 30\% target set in advance, and its choices were not better than chance. On most turns the two paths succeeded or failed together, so even an ideal router could have gained only 3.8 \pp{} over SA.
+    \item \textbf{On this task the team of specialists rarely beats a single agent, so the router should send little to it.} In Round 4 the router sent 45\% of turns to the team without a gain in accuracy. Round 5 sent only comparisons of named books (about 9\%), which kept accuracy and saved more. MA was never significantly better than SA, and an ideal router could have gained at most 0.8--3.8 \pp{} over SA. The 30\% saving target set in advance cannot be met here, because even always-SA saves only about 20\%.
 
-    \item \textbf{The chatbot is still weak on naturally phrased questions.} For the same question type, the completion rate fell from 94\% to about 6\% when switching from templated to natural questions. This weakness lies in question understanding, which is shared by every path.
+    \item \textbf{Question understanding matters most; it has improved but is still weak.} For the same question type, the completion rate fell from 94\% to about 6\% when switching from templated to natural questions. Round 5 made title matching tolerate missing accents, filler words and typing mistakes; on the new set this raised single-lookup completion from 17\% to 53\%, but overall task completion is still only 20--30\%.
 \end{enumerate}
 
 The practical lesson for building agentic chatbots is that the value comes first from understanding the question and finding the right item, from grounding answers in retrieved, cited sources and from strict program control, and only then from how the agents are organised. Retrieval can only help once the earlier stages work. A team of agents should be called when a request truly needs it, not for every request; this is the design the chatbot follows, and the router can be tuned further once a task shows clear differences between the two paths.
@@ -38,24 +38,26 @@ The team gathers here the limitations mentioned throughout the report.
 \textbf{Data limitations.}
 \begin{itemize}
     \item The data are a past snapshot, with no seller or time information.
-    \item The knowledge base covers only 20 of the 200 titles.
+    \item The knowledge base covers 104 of the 200 titles (20 in rounds 1--4); 79 titles still have no source, and the new notes, written with the help of AI assistants, have not been reviewed by a person.
     \item The evaluation set covers only 200 titles; the system has not been tested on the full dataset.
 \end{itemize}
 
 \textbf{Evaluation limitations.}
 \begin{itemize}
-    \item Small scale: 60 conversations around 13 titles in rounds 2 and 3, and 92 in round 4. The experiments lack the power to detect small differences.
-    \item The judge is a language model and has not been cross-checked against human graders. In round 4 it also did not pass its check, fixed in advance, against a second model (30\% disagreement against a 25\% threshold).
+    \item Small scale: 60 conversations around 13 titles in rounds 2 and 3, 92 in round 4 and 82 new ones in round 5. The experiments lack the power to detect small differences.
+    \item The judge is a language model and has not been cross-checked against human graders. It failed its check against a second model in round 4 (30\% disagreement against a 25\% threshold) and passed it in every run of round 5 (6.7--23.8\%).
     \item The Round 2 held-out set was viewed many times during development.
-    \item The Round 3 and Round 4 questions and answer keys were written by an AI assistant; Round 3 hit a floor effect in four of the six conversation types.
+    \item The Round 3, 4 and 5 questions and answer keys were written by an AI assistant; Round 3 hit a floor effect in four of the six conversation types.
+    \item In round 5 only the first run on the new set is a held-out measurement (four of its 82 conversations were seen in a trial run); the rerun after two fixes and the rerun of the round 4 test set were seen during development.
+    \item Too few turns need the team of specialists (2--6 per set) to judge the router's choices statistically.
     \item Only one language model and one domain were tested.
 \end{itemize}
 
 \textbf{System limitations.}
 \begin{itemize}
-    \item The task completion rate was below 50\% in Round 2, about 20\% in Round 3 and 23--26\% in Round 4.
+    \item The task completion rate was below 50\% in Round 2, about 20\% in Round 3, 23--26\% in Round 4 and 20--30\% in Round 5.
     \item The two conversation types ``Comparison, recommendation'' and ``Sales, management'' are almost not handled at all.
-    \item Question understanding and finding suitable books break easily when phrasing changes.
+    \item Question understanding and finding suitable books are more robust than before but still often end in asking back (22--32\% of Hybrid turns in round 5).
     \item The automated verification step has errors and does not guarantee that all false information is removed.
     \item All purchasing actions exist only in a simulated environment.
     \item No testing with real users yet, and no measurement under many concurrent users.
@@ -65,15 +67,15 @@ The team gathers here the limitations mentioned throughout the report.
 
 Based on the results and limitations above, the team proposes the following next steps, ordered by priority.
 
-\textbf{Priority 1: improve question understanding.} This is the biggest weakness revealed by Round 3. Recognising book titles and conditions in a question needs to become more robust to different phrasings, and should be re-measured on a new set of natural questions.
+\textbf{Priority 1: keep improving question understanding.} Round 5 improved how book titles are recognised, but conditions such as price limits or ``cheaper than the previous one'' in natural phrasing are still often missed. Each change should be re-measured on a new, unseen set of natural questions.
 
 \textbf{Priority 2: human grading.} Manually grade a sample of answers using the prepared blind forms, then compare with the judge model. This will show how far the numbers in the report can be trusted.
 
 \textbf{Priority 3: build a better question set.} The question set should be written by people in natural language, cover more titles, have moderate difficulty to avoid both ceiling and floor effects, and be truly held out.
 
-\textbf{Priority 4: expand the knowledge base.} Increase coverage from 20 to all titles with authoritative sources, and measure retrieval separately.
+\textbf{Priority 4: review and complete the knowledge base.} Have a person review the notes added in round 5, and find sources for the 79 titles still without one where possible.
 
-\textbf{Priority 5: give the team of agents harder work and tune the router.} The team may only pull ahead when a request needs more information than a single agent can handle, for example comparing dozens of books at once or analysing thousands of reviews. Once such requests show a clear difference between the two paths, the router's rules can be tuned on them, using the turn labels from real outcomes as a ready way to check the choices.
+\textbf{Priority 5: give the team of agents harder work.} Round 5 confirmed that for today's questions a single agent is usually enough, so the router now sends little to the team. The team may only pull ahead when a request needs more information than a single agent can handle, for example comparing dozens of books at once or analysing thousands of reviews. Once such requests show a clear difference between the two paths, the router's rules can be tuned on them, using the turn labels from real outcomes as a ready way to check the choices.
 
 \textbf{Priority 6: test with other models and real users.} Rerun the experiments with other language models to see whether the conclusions hold, and collect feedback from real users.
 
