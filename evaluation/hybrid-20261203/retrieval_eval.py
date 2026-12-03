@@ -7,8 +7,11 @@ tenant: ``default`` (tenant ghi trong manifest nguồn) và ``evaluation`` (tena
 mà bộ chạy benchmark dùng), để kiểm tra quyền đọc tri thức trong benchmark.
 
 Chỉ gọi API embedding (vài trăm câu ngắn, chi phí không đáng kể).
+``--unscoped`` hỏi mà không truyền sách đã xác định (chỉ có tên sách trong câu),
+giống bước đọc tri thức chạy trước bước tìm sách.
+
 Cách dùng: python evaluation/hybrid-20261203/retrieval_eval.py
-[--tenants default,evaluation]
+[--tenants default,evaluation] [--unscoped]
 """
 
 from __future__ import annotations
@@ -42,7 +45,7 @@ def _short_title(name: str) -> str:
     return name.strip()
 
 
-async def _main(tenants: tuple[str, ...], out: Path) -> int:
+async def _main(tenants: tuple[str, ...], out: Path, scoped: bool = True) -> int:
     os.environ.update(runtime_env("retrieval"))
     os.chdir(ROOT)
     from app.evaluation.hybrid import cli
@@ -96,7 +99,8 @@ async def _main(tenants: tuple[str, ...], out: Path) -> int:
                     max_concurrency=1,
                 )
                 request = KnowledgeRetrieveInput(
-                    query=template.format(title=title), product_ids=(product_id,)
+                    query=template.format(title=title),
+                    product_ids=(product_id,) if scoped else (),
                 )
                 error = None
                 sources: list[str] = []
@@ -152,10 +156,17 @@ async def _main(tenants: tuple[str, ...], out: Path) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tenants", default="default,evaluation")
-    parser.add_argument("--out", type=Path, default=HERE / "results" / "retrieval.json")
+    parser.add_argument("--out", type=Path, default=None)
+    parser.add_argument(
+        "--unscoped",
+        action="store_true",
+        help="do not pass the resolved product (question names the book only)",
+    )
     args = parser.parse_args()
+    name = "retrieval-unscoped.json" if args.unscoped else "retrieval.json"
+    out = args.out or HERE / "results" / name
     tenants = tuple(part.strip() for part in args.tenants.split(",") if part.strip())
-    return asyncio.run(_main(tenants, args.out))
+    return asyncio.run(_main(tenants, out, scoped=not args.unscoped))
 
 
 if __name__ == "__main__":
