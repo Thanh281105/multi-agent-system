@@ -154,3 +154,120 @@ async def test_restatement_of_follow_up_keeps_remembered_topic(
             message, ctx(catalog_query="kỹ năng sống", max_price_vnd=80_000)
         )
     assert planned.catalog_query == "kỹ năng sống"
+
+
+async def _plan_with(message: str, restated: str, context: Any = None) -> Any:
+    runtime = _UnderstandingRuntime(
+        {"kind": "book_request", "restated_request": restated}
+    )
+    with provider_budget_scope(_budget_context()):
+        return await _planner(runtime).plan(message, context or _context())
+
+
+@pytest.mark.asyncio
+async def test_shopper_star_number_wins_over_a_rounded_restatement() -> None:
+    planned = await _plan_with(
+        "Tìm truyện trinh thám, từ 4.8 sao trở lên, giá dưới 120k.",
+        'Tìm sách "trinh thám" rating ít nhất 4.5 dưới 120.000 đồng',
+    )
+    assert planned.min_rating == 4.8
+    assert planned.max_price_vnd == 120_000
+
+
+@pytest.mark.asyncio
+async def test_page_bound_dropped_by_the_restatement_is_restored() -> None:
+    planned = await _plan_with(
+        "Sách lịch sử Việt Nam nào từ 4.8 sao, dày ít nhất 350 trang mà dưới 100k?",
+        'Gợi ý sách "lịch sử" dưới 100.000 đồng rating ít nhất 4.8',
+    )
+    assert planned.min_page_count == 350
+
+
+@pytest.mark.asyncio
+async def test_volume_count_is_never_a_price() -> None:
+    planned = await _plan_with(
+        "Tru Tiên trọn bộ 6 tập giá nhiêu z shop",
+        'Tìm sách "Tru Tiên" từ 6 tập giá nhiêu',
+    )
+    assert planned.min_price_vnd is None
+    assert planned.catalog_query == "Tru Tiên"
+
+
+@pytest.mark.asyncio
+async def test_questions_dropped_by_the_restatement_are_kept() -> None:
+    planned = await _plan_with(
+        "Những người phụ nữ bé nhỏ bản bìa cứng kể về gì? Giá với số trang bao nhiêu?",
+        'Tìm sách "Những người phụ nữ bé nhỏ"',
+    )
+    assert "knowledge.retrieve" in planned.desired_capabilities
+    assert planned.catalog_query == "Những người phụ nữ bé nhỏ"
+
+
+@pytest.mark.asyncio
+async def test_star_score_quoted_about_a_named_book_is_not_a_filter() -> None:
+    planned = await _plan_with(
+        "Từ Điển Tiếng Em 4.8 sao mà hơn 5 nghìn lượt đánh giá, mua có ổn không?",
+        'Khách hàng đánh giá sách "Từ Điển Tiếng Em" thế nào? rating ít nhất 4.8',
+    )
+    assert planned.min_rating is None
+    assert planned.entity_queries == ("Từ Điển Tiếng Em",)
+
+
+@pytest.mark.asyncio
+async def test_suggestion_topic_is_not_resolved_as_a_title() -> None:
+    planned = await _plan_with(
+        "Mình mê truyện kinh dị, có cuốn nào dưới 100 nghìn không? "
+        "Người đọc nhận xét sao?",
+        'Gợi ý sách "kinh dị" dưới 100.000 đồng. Khách hàng đánh giá sách thế nào?',
+    )
+    assert planned.entity_queries == ()
+    assert planned.catalog_query == "kinh dị"
+
+
+@pytest.mark.asyncio
+async def test_reference_word_never_becomes_a_title() -> None:
+    from tests.test_v2_conversation_memory import ctx
+
+    planned = await _plan_with(
+        "Cuốn dày đó người mua review sao?",
+        'Khách hàng đánh giá sách "đó" thế nào?',
+        ctx(catalog_query="học tiếng Hàn"),
+    )
+    assert planned.entity_queries == ()
+    assert planned.catalog_query == "học tiếng Hàn"
+
+
+def test_understanding_input_shows_earlier_conditions_only() -> None:
+    from app.v2.planning import _understanding_input
+    from tests.test_v2_conversation_memory import ctx
+
+    message = "À không, dưới 150 nghìn thôi."
+    assert _understanding_input(message, _context()) == message
+    text = _understanding_input(
+        message, ctx(catalog_query="quản trị", max_price_vnd=150_000, min_rating=4.5)
+    )
+    assert "chủ đề quản trị" in text
+    assert "rating ít nhất 4.5" in text
+    # The current message's own bound is not shown as remembered.
+    assert "giá dưới 150000" not in text
+    assert text.endswith(f"Tin nhắn mới nhất: {message}")
+
+
+@pytest.mark.parametrize(
+    ("message", "names_topic"),
+    [
+        ("Trong đó cuốn nào rẻ nhất?", False),
+        ("Rồi cuốn nào rẻ nhất?", False),
+        ("Trong mấy cuốn lúc nãy cuốn nào nhiều lượt đánh giá nhất?", False),
+        ("Người mua có than phiền gì không?", False),
+        ("Cuốn dày đó người mua review sao?", False),
+        ("Người mua nhận xét sách Nhật Ký Tarot ra sao?", True),
+        ("Thiên Quan Tứ Phúc tập 1 giá bao nhiêu?", True),
+    ],
+)
+def test_follow_ups_about_shown_books_name_no_new_topic(
+    message: str, names_topic: bool
+) -> None:
+    from app.v2.planning import _extract_catalog_query
+
+    assert (_extract_catalog_query(message) is not None) is names_topic

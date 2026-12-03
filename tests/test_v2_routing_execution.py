@@ -91,6 +91,7 @@ def _runtime(
     *,
     router: TurnRouter | None,
     with_memory: bool = False,
+    planner: BoundedV2Planner | None = None,
 ) -> DurableReadTurnExecutor:
     def factory(session: Session) -> ConversationStateStore:
         return ConversationStateStore(session, ttl_seconds=3600)
@@ -99,7 +100,7 @@ def _runtime(
     tools = read_tools(sessions)
     supervisor = V2ReadSupervisor(
         sessions,
-        planner=BoundedV2Planner(runtime_mode="off"),
+        planner=planner or BoundedV2Planner(runtime_mode="off"),
         operation_executor=DurableOperationExecutor(
             sessions, tools, expert_reasoner=reasoner
         ),
@@ -213,3 +214,34 @@ def test_routing_mode_setting_validates() -> None:
     assert Settings(_env_file=None, app_env="test").v2_routing_mode == "hybrid"
     with pytest.raises(ValidationError):
         Settings(_env_file=None, app_env="test", V2_ROUTING_MODE="auto")
+
+
+class _TopicPlanner(BoundedV2Planner):
+    """Stands in for model understanding that shortens the topic."""
+
+    async def plan(self, message: str, context: PlanningContext) -> Any:
+        from dataclasses import replace
+
+        planned = await super().plan(message, context)
+        return replace(planned, catalog_query="kinh tế")
+
+
+@pytest.mark.asyncio
+async def test_memory_keeps_the_understood_topic_not_the_raw_sentence(
+    store: _Store,
+) -> None:
+    runtime = _runtime(
+        store.sessions,
+        _CountingReasoner(),
+        router=FixedRouter(Topology.SINGLE),
+        with_memory=True,
+        planner=_TopicPlanner(runtime_mode="off"),
+    )
+    result = await _run(
+        store,
+        runtime,
+        "conv_route_topic",
+        "Có sách kinh tế nào dưới 200.000 đồng không shop?",
+    )
+    assert result.memory.hard_constraints["catalog_query"] == "kinh tế"
+    assert result.memory.hard_constraints["max_price_vnd"] == 200_000

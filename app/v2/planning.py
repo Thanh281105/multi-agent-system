@@ -356,35 +356,57 @@ class ModelMessageUnderstanding(V2Contract):
 
 
 _UNDERSTANDING_INSTRUCTIONS = """\
-You read one Vietnamese message sent to a book shopping assistant that only \
-searches a historical Tiki book catalog. Classify it and, for book requests, \
-restate it in the fixed Vietnamese wording below so a rule-based parser can \
-read it. Never invent books, prices or facts that the user did not say.
+You read the latest Vietnamese message sent to a book shopping assistant that \
+only searches a historical Tiki book catalog. The input may first list the \
+shopper's earlier messages and the conditions already remembered; use them only \
+to understand the latest message. Classify the latest message and, for book \
+requests, restate it in the fixed Vietnamese wording below so a rule-based \
+parser can read it. Never invent books, prices, numbers or facts that the \
+shopper did not say.
 
 kind:
-- "greeting": greetings, thanks, small talk, or asking what you can do.
-- "out_of_scope": not about books (other products, weather, coding...).
+- "greeting": only greetings, thanks, small talk, or asking what you can do.
+- "out_of_scope": not about books at all (other products, weather, coding...).
 - "book_request": anything about finding, recommending, comparing or \
-reviewing books. restated_request must be filled.
+reviewing books, including a short follow-up that changes a condition \
+("À không, dưới 150 nghìn thôi", "Lấy loại từ 4.8 sao thôi") or asks about \
+books already shown ("Cuốn nào rẻ nhất?", "Người mua có than phiền gì không?"). \
+restated_request must be filled.
 
-Wording for restated_request (combine as needed, keep it to one sentence):
+Wording for restated_request (combine as needed, one or two sentences):
 - Start with "Gợi ý sách" for suggestions, "Tìm sách" for lookups.
-- Topic, genre, keyword or author name: put it in double quotes, e.g. \
-Gợi ý sách "lịch sử". Use the shortest Vietnamese keyword (e.g. "lịch sử", \
-"kinh tế", "thiếu nhi", "Nguyễn Nhật Ánh"). Only one quoted keyword.
+- A named book: put its title in double quotes as the shopper wrote it, \
+adding back Vietnamese accents if they were left out (giet con chim nhai -> \
+"Giết Con Chim Nhại"). Leave words like "cuốn", "sách", "bản bìa cứng" and \
+the question itself out of the quotes.
+- Otherwise a topic, genre or author name in double quotes, using the \
+shortest Vietnamese keyword ("lịch sử", "kinh tế", "thiếu nhi", "Nguyễn Nhật \
+Ánh"). Only one quoted keyword, except when comparing.
 - Price: "dưới X đồng", "trên X đồng" or "từ X đồng đến Y đồng", with X as a \
-full number with dots (200.000). "tầm/khoảng/cỡ X" means from X minus 25% to \
-X plus 25%, e.g. tầm 200k -> từ 150.000 đồng đến 250.000 đồng. "rẻ" without a \
-number means dưới 100.000 đồng.
-- Rating: "rating ít nhất 4.5". "đánh giá tốt/được khen" means rating ít \
-nhất 4.5.
+full number with dots (200.000). "không quá X" and "ngân sách X" mean dưới X. \
+"tầm/khoảng/cỡ X" means from X minus 25% to X plus 25%, e.g. tầm 200k -> từ \
+150.000 đồng đến 250.000 đồng. "rẻ" without a number means dưới 100.000 đồng. \
+A number of volumes ("6 tập") is never a price.
+- Rating: copy the shopper's number exactly: "rating ít nhất 4.8" for "từ 4.8 \
+sao", "rating ít nhất 5" for "5 sao". Without a number, only "đánh giá tốt" \
+or "được khen" means rating ít nhất 4.5. A star score the shopper only quotes \
+about a named book ("4.8 sao mà ... có đáng tin không") is not a condition.
+- Pages: "từ N trang", "trên N trang" or "dưới N trang", with the shopper's N.
+- Keep every condition the shopper gave in the latest message.
 - A number of books: "Gợi ý 3 sách ...".
-- Comparing named books: So sánh sách "A" với sách "B".
+- Comparing named books or volumes: So sánh sách "A" với sách "B", e.g. \
+So sánh sách "Husky Và Sư Tôn Mèo Trắng Của Hắn tập 3" với sách "Husky Và Sư \
+Tôn Mèo Trắng Của Hắn tập 4". Then keep what they want compared.
 - Reviews of a named book: Khách hàng đánh giá sách "A" thế nào?
-- Questions about a named book's author or content: keep the question and \
-put the book title in double quotes.
-- If the message refers to an earlier book ("cuốn đó", "cuốn này", "nó"), \
-keep that reference word as written.
+- After the main sentence, keep every other question the shopper asked in \
+plain words: nội dung nói về gì, tác giả là ai, người dịch là ai, giá bao \
+nhiêu, dày bao nhiêu trang, khách hàng đánh giá thế nào, có phàn nàn gì không.
+- A follow-up about books already shown ("cuốn đó", "trong đó", "cuốn nào rẻ \
+nhất", "người mua"): keep the reference words without quotes and do not \
+repeat the old topic, e.g. "Trong mấy cuốn đó cuốn nào rẻ nhất?", "Khách hàng \
+đánh giá cuốn đó thế nào? Có phàn nàn gì không?".
+- A follow-up that only changes a condition: restate only that condition, \
+e.g. "Gợi ý sách dưới 150.000 đồng".
 For greeting and out_of_scope, set restated_request to an empty string."""
 
 
@@ -535,8 +557,13 @@ class BoundedV2Planner:
                     template_id="book_domain_unsupported",
                 )
             elif understood.restated_request.strip():
-                restated = _deterministic_request(
-                    understood.restated_request.strip(), context
+                restated_text = _with_dropped_questions(
+                    understood.restated_request.strip(), message, context
+                )
+                restated = _reconcile_restated(
+                    _deterministic_request(restated_text, context),
+                    request,
+                    suggestion=restated_text.casefold().startswith("gợi ý"),
                 )
                 # A restatement may only refine a read request, never turn it
                 # into a write proposal the user did not ask for.
@@ -989,7 +1016,7 @@ class BoundedV2Planner:
                 agent_id="supervisor",
                 model=self.model,
                 instructions=_UNDERSTANDING_INSTRUCTIONS,
-                input_text=message[:2_000],
+                input_text=_understanding_input(message, context),
                 schema=ModelMessageUnderstanding,
                 max_output_tokens=_MODEL_OUTPUT_TOKEN_BOUND,
                 reasoning_effort=self.reasoning_effort,
@@ -1395,6 +1422,9 @@ def _deterministic_request(
         "bàn về",
         "viết về",
         "kể về",
+        "về gì",
+        "thuộc mảng",
+        "series",
         "tác giả",
         "tác phẩm",
         "người dịch",
@@ -1911,9 +1941,178 @@ _SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
     r"\btrong\s+(?:mấy|số|các|những)(?:\s+(?:cuốn|quyển))?\s+(?:đó|này|kia|trên)\b"
     r"|\b(?:\d+|hai|ba|bốn|năm)\s+(?:cuốn|quyển)\s+(?:đầu|cuối)\b"
     r"|\b(?:cuốn|quyển)\s+(?:đầu|cuối|thứ\s+\w+)\b"
-    r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b",
+    r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b"
+    # Follow-ups about books already shown name no new topic.
+    r"|\btrong\s+(?:đó|số\s+đó)\b"
+    r"|\b(?:mấy|các|những)\s+(?:cuốn|quyển)\s+(?:đó|này|lúc\s+nãy|vừa\s+rồi|trên)\b"
+    r"|^\s*(?:rồi|thế|vậy|còn)\s+(?:cuốn|quyển)\s+nào\b"
+    r"|^\s*(?:(?:cuốn|quyển)\s+)?(?:\w+\s+)?(?:đó|ấy)\s+(?:người|khách)\b"
+    r"|^\s*(?:người|khách)\s+(?:mua|đọc)(?:\s+(?:cuốn|quyển)\s+(?:đó|này))?"
+    r"\s+(?:có\s+)?(?:than\s+phiền|phàn\s+nàn|chê|khen|review|đánh\s+giá|nhận\s+xét)"
+    r"(?:\s+(?:gì|điều\s+gì|không|thế\s+nào|ra\s+sao|sao|nhiều))*\s*[?.!]?\s*$",
     re.IGNORECASE,
 )
+
+
+_REFERENCE_ENTITY_PATTERN = re.compile(
+    r"^(?:(?:cuốn|quyển|sách)\s+)?(?:đó|này|ấy|kia|nó)$", re.IGNORECASE
+)
+_MIN_PLAUSIBLE_PRICE_VND = 1_000
+
+
+def _with_dropped_questions(
+    restated: str, message: str, context: PlanningContext
+) -> str:
+    """Re-attach questions the restatement dropped from the shopper's message.
+
+    The shopper's own wording is checked for content, price and review cues
+    once the quoted titles are removed (a title such as "Bàn Về Khế Ước Xã
+    Hội" is not a content question). Only fixed sentences are appended, and
+    only when the restatement names a quoted title or topic to attach them to.
+    """
+    titles = [
+        match.group("query") for match in _QUOTED_QUERY_PATTERN.finditer(restated)
+    ]
+    if not titles:
+        return restated
+    stripped = message
+    for title in titles:
+        stripped = re.sub(re.escape(title), " ", stripped, flags=re.IGNORECASE)
+    try:
+        own = _deterministic_request(stripped, context)
+        restated_request = _deterministic_request(restated, context)
+    except PlanningError:
+        return restated
+    if own.clarification_code is not None or own.proposal is not None:
+        return restated
+    own_capabilities = set(own.capabilities)
+    restated_capabilities = set(restated_request.capabilities)
+    own_kinds = {item.kind for item in own.obligations}
+    restated_kinds = {item.kind for item in restated_request.obligations}
+    additions: list[str] = []
+    if "knowledge.retrieve" in own_capabilities - restated_capabilities:
+        additions.append("Nội dung sách nói về gì?")
+    if EvidenceObligationKind.PRICE in own_kinds - restated_kinds:
+        additions.append("Giá bao nhiêu?")
+    if EvidenceObligationKind.REVIEW in own_kinds - restated_kinds:
+        additions.append("Khách hàng đánh giá thế nào?")
+    if {"trust.analyze", "trust.compare"} & own_capabilities and not {
+        "trust.analyze",
+        "trust.compare",
+    } & restated_capabilities:
+        additions.append("Có phàn nàn gì không?")
+    if not additions:
+        return restated
+    return " ".join((restated.rstrip(), *additions))[:1_000]
+
+
+def _reconcile_restated(
+    restated: _DeterministicRequest,
+    own: _DeterministicRequest,
+    *,
+    suggestion: bool = False,
+) -> _DeterministicRequest:
+    """Keep the shopper's own numbers where the parser read them directly.
+
+    The model may round "từ 4.8 sao" to 4.5 or drop "từ 350 trang"; an
+    explicit number parsed from the shopper's message wins whenever the
+    restatement also sets that bound, and an explicit page bound the
+    restatement dropped is restored. Reference words never become titles.
+    """
+    if restated.proposal is not None:
+        return restated
+    updates: dict[str, object] = {}
+    if own.clarification_code is None:
+        for key in ("min_rating", "max_rating"):
+            mine = getattr(own, key)
+            if mine is not None and getattr(restated, key) is not None:
+                updates[key] = mine
+        for key in ("min_page_count", "max_page_count"):
+            if getattr(own, key) is not None:
+                updates[key] = getattr(own, key)
+        for key in ("min_price_vnd", "max_price_vnd"):
+            mine = getattr(own, key)
+            if mine is not None and getattr(restated, key) is not None:
+                updates[key] = mine
+    for key in ("min_price_vnd", "max_price_vnd"):
+        value = updates.get(key, getattr(restated, key))
+        if isinstance(value, int) and value < _MIN_PLAUSIBLE_PRICE_VND:
+            updates[key] = None
+    # A star score quoted about one named book ("4.8 sao mà có đáng tin
+    # không") is not a filter unless the shopper's own words set one.
+    if restated.entity_queries and own.min_rating is None and restated.min_rating:
+        updates["min_rating"] = None
+    # In a suggestion the quoted keyword is a topic, never a title to resolve.
+    entities = tuple(
+        query
+        for query in restated.entity_queries
+        if _REFERENCE_ENTITY_PATTERN.fullmatch(query.strip(" ?.!,")) is None
+        and not (suggestion and len(restated.entity_queries) == 1)
+    )
+    if entities != restated.entity_queries:
+        updates["entity_queries"] = entities
+    if (
+        restated.catalog_query is not None
+        and _REFERENCE_ENTITY_PATTERN.fullmatch(restated.catalog_query.strip(" ?.!,"))
+        is not None
+    ):
+        updates["catalog_query"] = None
+    if not updates:
+        return restated
+    merged = replace(restated, **updates)  # type: ignore[arg-type]
+    if (
+        merged.min_price_vnd is not None
+        and merged.max_price_vnd is not None
+        and merged.min_price_vnd > merged.max_price_vnd
+    ) or (
+        merged.min_page_count is not None
+        and merged.max_page_count is not None
+        and merged.min_page_count > merged.max_page_count
+    ):
+        return restated
+    return merged
+
+
+_REMEMBERED_LABELS = {
+    "catalog_query": "chủ đề",
+    "min_price_vnd": "giá từ",
+    "max_price_vnd": "giá dưới",
+    "min_rating": "rating ít nhất",
+    "min_page_count": "từ số trang",
+    "max_page_count": "dưới số trang",
+}
+
+
+def _understanding_input(message: str, context: PlanningContext) -> str:
+    """The latest message, preceded by the shopper's last messages and memory.
+
+    Only shopper-authored text and server-parsed conditions are shown, so a
+    follow-up such as "À không, dưới 150 nghìn thôi" can be read in context.
+    """
+    current = message[:2_000]
+    earlier = [
+        turn.user_message[:300]
+        for turn in context.model_context.recent_turns
+        if turn.user_message
+    ][-2:]
+    # Active constraints already overlay this message's own parse; show only
+    # what earlier turns left in memory.
+    own = {item.key: item.value for item in context_constraints_from_message(message)}
+    remembered = [
+        f"{_REMEMBERED_LABELS[item.key]} {item.value}"
+        for item in context.model_context.active_constraints
+        if item.key in _REMEMBERED_LABELS and own.get(item.key) != item.value
+    ]
+    if not earlier and not remembered:
+        return current
+    lines: list[str] = []
+    if earlier:
+        lines.append("Tin nhắn trước của khách:")
+        lines.extend(f"- {text}" for text in earlier)
+    if remembered:
+        lines.append("Điều kiện đang nhớ: " + "; ".join(remembered))
+    lines.append(f"Tin nhắn mới nhất: {current}")
+    return "\n".join(lines)
 
 
 def _remembered_catalog_query(context: PlanningContext) -> str | None:

@@ -228,6 +228,14 @@ class V2ReadSupervisor:
         current = {
             item.key: item.value for item in context_constraints_from_message(message)
         }
+        # Remember the topic as the planner understood it ("light novel"),
+        # not the raw sentence ("light novel nào dưới 100 nghìn không shop").
+        if (
+            "catalog_query" in current
+            and planned.catalog_query
+            and planned.clarification_code is None
+        ):
+            current["catalog_query"] = planned.catalog_query[:300]
         removals = removal_keys_from_message(message)
         target = approximate_price_target(message)
 
