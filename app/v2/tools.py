@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -999,9 +1000,42 @@ def _single_topic_row(
     return topical if len(topical) == 1 else []
 
 
+# Everyday shopper words for a topic that the catalogue files under a
+# differently worded category (folded text on both sides).
+_KIDS_CATEGORIES = (
+    "truyen tranh thieu nhi",
+    "van hoc thieu nhi",
+    "truyen ke cho be",
+    "sach kien thuc ky nang cho tre",
+    "truyen tranh ehon",
+)
+_PARENTING_CATEGORIES = ("sach lam cha me", "sach thai giao")
+_TOPIC_CATEGORY_ALIASES: dict[str, tuple[str, ...]] = {
+    "nuoi day con": _PARENTING_CATEGORIES,
+    "day con": _PARENTING_CATEGORIES,
+    "nuoi con": _PARENTING_CATEGORIES,
+    "cha me": _PARENTING_CATEGORIES,
+    "bo me": _PARENTING_CATEGORIES,
+    "thieu nhi": _KIDS_CATEGORIES,
+    "tre em": _KIDS_CATEGORIES,
+    "tre nho": _KIDS_CATEGORIES,
+    "cho be": _KIDS_CATEGORIES,
+    "em be": _KIDS_CATEGORIES,
+    "tarot": ("sach chiem tinh horoscope",),
+    "cung hoang dao": ("sach chiem tinh horoscope",),
+    "tap tho": ("tho",),
+    "tho ca": ("tho",),
+    "hoc ve": ("my thuat kien truc",),
+    "huong dan ve": ("my thuat kien truc",),
+    "day ve": ("my thuat kien truc",),
+}
+_TOPIC_ALTERNATIVES = re.compile(r"\s*(?:,|/|;|\bhoặc\b|\bhay\b)\s*", re.IGNORECASE)
+
+
 def _mentions_topic(query: str, product: Product) -> bool:
-    lowered = query.strip().casefold()
-    folded = fold_text(lowered)
+    """A topic matches when any of its alternatives ("chiêm tinh, tarot") is
+    written in the book's details or names the book's category."""
+
     values = (
         product.name,
         product.category,
@@ -1009,10 +1043,27 @@ def _mentions_topic(query: str, product: Product) -> bool:
         product.description,
         *(str(author) for author in product.authors),
     )
-    return any(
-        lowered in value.casefold() or (folded and folded in fold_text(value))
-        for value in values
-    )
+    category = fold_text(product.category)
+    alternatives = [
+        part
+        for part in _TOPIC_ALTERNATIVES.split(query.strip())
+        if len(fold_text(part)) >= 3
+    ]
+    for alternative in alternatives or [query.strip()]:
+        lowered = alternative.casefold()
+        folded = fold_text(lowered)
+        if any(
+            lowered in value.casefold() or (folded and folded in fold_text(value))
+            for value in values
+        ):
+            return True
+        padded = f" {folded} "
+        if any(
+            f" {phrase} " in padded and category in categories
+            for phrase, categories in _TOPIC_CATEGORY_ALIASES.items()
+        ):
+            return True
+    return False
 
 
 def _matches_sandbox_catalog(

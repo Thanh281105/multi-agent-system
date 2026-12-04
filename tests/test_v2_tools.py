@@ -794,3 +794,26 @@ async def test_reads_leave_imported_rows_unchanged(
             session.execute(select(Product.id, Product.price, Product.updated_at)).all()
         )
     assert after == before
+
+
+def test_topic_alternatives_and_everyday_category_words_match_the_catalogue():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _mentions_topic
+
+    def book(name, category):
+        return SimpleNamespace(
+            name=name, category=category, publisher="", description=name, authors=[]
+        )
+
+    tarot = book("Nhật Ký Tarot", "Sách Chiêm Tinh - Horoscope")
+    parenting = book("Dạy con học nói sớm", "Sách Làm Cha Mẹ")
+    poems = book("Và Sao Không Thể Hết Yêu Em?", "Thơ")
+    novel = book("Bạch Dạ Hành", "Truyện trinh thám")
+    assert _mentions_topic("chiêm tinh, tarot", tarot)
+    assert _mentions_topic("cung hoàng đạo hoặc phong thủy", tarot)
+    assert _mentions_topic("nuôi dạy con", parenting)
+    assert _mentions_topic("co tap tho nao duoi 60 nghin", poems)
+    assert not _mentions_topic("nuôi dạy con", novel)
+    assert not _mentions_topic("tập thơ", novel)
+    assert not _mentions_topic("chiêm tinh, tarot", parenting)
