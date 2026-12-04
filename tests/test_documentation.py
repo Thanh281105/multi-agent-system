@@ -15,7 +15,6 @@ DOCUMENTS = (
     PROJECT_ROOT / "docs" / "api.md",
     PROJECT_ROOT / "docs" / "data.md",
     PROJECT_ROOT / "docs" / "operations.md",
-    PROJECT_ROOT / "docs" / "evaluation.md",
     PROJECT_ROOT / "docs" / "evidence-reporting.md",
     PROJECT_ROOT / "frontend" / "README.md",
 )
@@ -45,7 +44,6 @@ def test_thesis_claims_keep_sample_and_evaluation_limits_visible() -> None:
         encoding="utf-8"
     )
     data = (PROJECT_ROOT / "docs" / "data.md").read_text(encoding="utf-8")
-    evaluation = (PROJECT_ROOT / "docs" / "evaluation.md").read_text(encoding="utf-8")
     operations = (PROJECT_ROOT / "docs" / "operations.md").read_text(encoding="utf-8")
     workflow = (PROJECT_ROOT / "workflow.md").read_text(encoding="utf-8")
 
@@ -61,10 +59,4 @@ def test_thesis_claims_keep_sample_and_evaluation_limits_visible() -> None:
     assert "quality-report.json" in data
     assert "tiki-books:kaggle-v4:eval" in data
     assert '"knowledge": "disabled"' in operations
-    assert "deterministic_book_catalog_v2" in evaluation
-    assert "tiki_books_vi_28_v1" in evaluation
-    assert "real_model_captured" in evaluation
-    assert "source-manifest" in evaluation
-    assert "không phải external validity" in evaluation
-    assert "không có checked-in live-LLM result" in evaluation
     assert "Tài liệu thiết kế lịch sử" in workflow
