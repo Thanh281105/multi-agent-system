@@ -10,6 +10,7 @@ No human grader was used.
 | Area | Change | Commit |
 | --- | --- | --- |
 | Knowledge base | books-v3: 101 sources, `exact_work` for 104/200 titles (was 20) | 8427b88 |
+| Knowledge base | books-v4 (after all runs below, which stay on books-v3): 166 sources, `exact_work` for 170/200 titles, mostly from National Library of Vietnam records; retrieval check `retrieval_eval.py --corpus books-v4`: 99.7% with the book given, 92.4% with the title only (books-v3: 88.0%) | see `data/knowledge/books-v4/coverage.md` |
 | Question understanding | fuzzy title matching (accents, filler segments, one typo) | 6f67586, 2585451 |
 | Question understanding | follow-ups such as "trong đám đó" use the books already shown | bc02221, 11a2c57 |
 | Question understanding | shopper catalogue also matches accent-free and misspelt titles | b54105e |

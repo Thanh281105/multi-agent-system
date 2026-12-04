@@ -11,7 +11,7 @@ Chỉ gọi API embedding (vài trăm câu ngắn, chi phí không đáng kể).
 giống bước đọc tri thức chạy trước bước tìm sách.
 
 Cách dùng: python evaluation/hybrid-20261203/retrieval_eval.py
-[--tenants default,evaluation] [--unscoped]
+[--tenants default,evaluation] [--unscoped] [--corpus books-v4]
 """
 
 from __future__ import annotations
@@ -28,6 +28,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "evaluation" / "hybrid-20261203"
+# books-v4 (170/200 titles, third research pass) published on 2026-12-04.
+CORPORA = {
+    "books-v4": (
+        "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
+        "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
+    ),
+}
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 
@@ -45,8 +52,14 @@ def _short_title(name: str) -> str:
     return name.strip()
 
 
-async def _main(tenants: tuple[str, ...], out: Path, scoped: bool = True) -> int:
+async def _main(
+    tenants: tuple[str, ...], out: Path, scoped: bool = True, corpus: str = "books-v3"
+) -> int:
     os.environ.update(runtime_env("retrieval"))
+    if corpus in CORPORA:
+        corpus_id, index_id = CORPORA[corpus]
+        os.environ["V2_CORPUS_VERSION_ID"] = corpus_id
+        os.environ["V2_INDEX_MANIFEST_ID"] = index_id
     os.chdir(ROOT)
     from app.evaluation.hybrid import cli
     from app.models.product import Product
@@ -59,7 +72,7 @@ async def _main(tenants: tuple[str, ...], out: Path, scoped: bool = True) -> int
     cli._ensure_account(services, Decimal("1"))
     ledger = services.budget_ledger
     mappings = json.loads(
-        (ROOT / "data/knowledge/books-v3/mappings.json").read_text(encoding="utf-8")
+        (ROOT / f"data/knowledge/{corpus}/mappings.json").read_text(encoding="utf-8")
     )["mappings"]
     v1 = {
         item["product_id"]
@@ -162,11 +175,14 @@ def main() -> int:
         action="store_true",
         help="do not pass the resolved product (question names the book only)",
     )
+    parser.add_argument("--corpus", default="books-v3", choices=("books-v3", *CORPORA))
     args = parser.parse_args()
     name = "retrieval-unscoped.json" if args.unscoped else "retrieval.json"
+    if args.corpus != "books-v3":
+        name = name.replace("retrieval", f"retrieval-{args.corpus}")
     out = args.out or HERE / "results" / name
     tenants = tuple(part.strip() for part in args.tenants.split(",") if part.strip())
-    return asyncio.run(_main(tenants, out, scoped=not args.unscoped))
+    return asyncio.run(_main(tenants, out, scoped=not args.unscoped, corpus=args.corpus))
 
 
 if __name__ == "__main__":
