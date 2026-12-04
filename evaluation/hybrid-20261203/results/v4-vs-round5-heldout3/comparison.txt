@@ -1,0 +1,5 @@
+raw-v4 tc=0.209 turns=244 {'answered': 122, 'abstained': 23, 'needs_clarification': 92, 'failed': 7} tokens/turn=3450 usd=0.963
+raw tc=0.303 turns=244 {'answered': 140, 'needs_clarification': 60, 'abstained': 37, 'failed': 7} tokens/turn=3741 usd=0.948
+round5 - v4 +9.43 pp [+1.95; +18.22]
+v4 {'comparison': 0.0, 'constrained_suggestion': 0.46, 'insufficient_conflict': 0.56, 'multi_constraint': 0.14, 'multi_expert': 0.04, 'multi_turn_memory': 0.25, 'review_trust': 0.05, 'single_lookup': 0.11}
+round5 {'comparison': 0.15, 'constrained_suggestion': 0.54, 'insufficient_conflict': 0.44, 'multi_constraint': 0.57, 'multi_expert': 0.12, 'multi_turn_memory': 0.3, 'review_trust': 0.05, 'single_lookup': 0.18}

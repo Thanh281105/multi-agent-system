@@ -20,6 +20,7 @@ No human grader was used.
 | Router | rules-v3: every turn goes to SA (MA stays available as a fixed setting) | c90e62b |
 | Question understanding | everyday review and trust wording ("có ai chê", "sao ảo", "giao thiếu cuốn") keeps review facts in the answer | ac0bd90 |
 | Question understanding | a follow-up keeps the remembered topic unless it names a new book or topic ("còn cuốn nào rẻ hơn không" no longer starts a new search) | 4e5936c |
+| Question understanding | everyday content questions ("nhân vật chính là ai", "tên gốc", "ai chủ biên"), also without accents, need the knowledge base; "marketing" is no longer a market question; "chưa tới", "rẻ hơn", "180k đổ lại" and accent-free bound words are price/page bounds; "trên 100 lượt" is not a price; "bỏ mấy cuốn từ 400 trang trở lên" keeps the shorter books; condition-only follow-ups ("sợ đọc ko nổi…", "chỉ giữ lại quyển nào…") keep the topic | ad99bdd |
 | Knowledge retrieval | with >64 sources, search every source instead of failing | a55a7c7 |
 | Evaluation | benchmark tenant fixed to `default` | 9c24217 |
 
@@ -65,8 +66,10 @@ the same quality; the route features are still recorded for later analysis.
 | `heldout2` | second new set `heldout2-cases.json`, 48 conversations, 59 graded turns, written blind after fc94d80–161f7ca | yes | sa, ma, hybrid | $3.85 |
 | `heldout2-after-fix` | same second set | **no**: 94391c9 and 0163bb6 were chosen by reading `heldout2` failures | sa, hybrid | $2.85 |
 | `heldout3` | third new set `heldout3-cases.json`, 48 conversations, 61 graded turns, written blind after rules-v3 and 4e5936c | yes | ma, hybrid (= SA on every turn), 4 runs each | $2.27 |
+| `heldout4` | fourth new set `heldout4-cases.json`, 48 conversations, 61 graded turns, written blind after ad99bdd | yes | sa, ma, hybrid, 4 runs each | $3.81 |
+| v4 code on `heldout3` | code of branch `v4-evidence-clean` (0b5087a) plus the tenant fix 9c24217, same set | yes (comparison with the older code) | hybrid, 4 runs | $0.96 |
 
-Each variant ran every conversation 5 times (4 on `heldout3`, to stay within budget). Raw observations, judge journals
+Each variant ran every conversation 5 times (4 on `heldout3` and `heldout4`, to stay within budget). Raw observations, judge journals
 and calibration files are in `results/<run>/raw/`.
 
 The `heldout` run exposed two bugs that hit every variant equally:
@@ -94,6 +97,7 @@ Task completion (share of graded turns, 490 per variant on the held-out set,
 | `heldout2` | 0.339 | 0.325 | 0.319 | – |
 | `heldout2-after-fix` | 0.451 | – | 0.468 | – |
 | `heldout3` | (= Hybrid) | 0.324 | 0.303 | – |
+| `heldout4` | 0.299 | 0.299 | 0.279 | – |
 
 Pass criteria (fixed in round 4, unchanged):
 
@@ -104,6 +108,7 @@ Pass criteria (fixed in round 4, unchanged):
 | `heldout-after-fix` | +0.20 [−2.71; 3.02] → met | 17.9% fewer, faster → not met | descriptive only (4 needs-MA turns) |
 | `heldout2` | −0.68 [−4.44; 3.27] → not met | 22.4% fewer, faster → not met | descriptive only (1 needs-MA turn) |
 | `heldout3` | −2.05 [−5.56; 0.86] → not met | 29.0% fewer, faster (5.2 s vs. 7.2 s median) → not met | descriptive only (2 needs-MA turns) |
+| `heldout4` | −2.05 [−6.05; 1.75] → not met | 33.4% fewer, faster (6.2 s vs. 9.7 s median) → **met** | descriptive only (2 needs-MA turns) |
 
 Other measurements:
 
@@ -148,6 +153,32 @@ Other measurements:
   line is wrong because the run has no `sa_rag` rows and SA is counted as 0
   passes. With Hybrid standing in for SA, 2 of 61 turns need MA
   (h3_026#1, h3_046#1) and none favour SA by 2 runs.
+- **Round 5 against the older code (clean).** The code of branch
+  `v4-evidence-clean` (with only the tenant fix added, so its retrieval
+  works) was run on `heldout3`, which neither version was tuned on:
+  task completion 0.209 → 0.303 for round 5, +9.43 pp [+1.95; +18.22]
+  (`results/v4-vs-round5-heldout3/compare.py`, `comparison.txt`), at the same
+  cost ($0.96 vs. $0.95). Asking back fell from 92 to 60 of 244 turns. By
+  category: multi-constraint 0.14 → 0.57, comparison 0.00 → 0.15,
+  single lookup 0.11 → 0.18, constrained suggestion 0.46 → 0.54, multi-turn
+  memory 0.25 → 0.30; insufficient-or-conflicting fell 0.56 → 0.44 (4 cases).
+- **Fourth held-out set (clean).** Reading the `heldout3` failures led to
+  ad99bdd; a replay of the 35 failing `heldout3` conversations (not clean)
+  raised task completion on their failing turns from 0.02 to 0.18. Another
+  separate AI assistant then wrote `heldout4` with the same isolation rules
+  (`heldout4-authoring-notes.md`); it had to reuse 22 knowledge sources
+  (different passages) because 97 of 101 had been used. Results
+  (`compare_heldout4.py`, `results/heldout4/`): SA 0.299, MA 0.299, Hybrid
+  0.279. Hybrid and SA are the same setting under rules-v3, so their 2 pp gap
+  is run-to-run noise. Hybrid − MA −2.05 pp [−6.02; +1.79] (H1 not met);
+  SA − MA +0.00 pp [−4.39; +4.23]. Hybrid used 33.4% fewer tokens than MA
+  and was faster, so H2 is met on this set. By category (Hybrid / MA): single
+  lookup 0.57 / 0.57, multi-constraint 0.43 / 0.54, comparison 0.35 / 0.35,
+  constrained suggestion 0.29 / 0.25, insufficient 0.50 / 0.44, multi-turn
+  memory 0.19 / 0.20, review/trust 0.10 / 0.10, multi-expert 0.00 / 0.12.
+  Overall task completion on unseen questions therefore stays near 0.28–0.30;
+  the sets differ, so the higher single-lookup score (0.57 vs. 0.18 on
+  `heldout3`) is not by itself proof that ad99bdd helped.
 - **Why review answers stay weak.** In the review/trust failures the review
   and trust tools do return findings (e.g. a 10-review sample averaging 2.9
   with complaint counts per aspect), but the final answer keeps only catalogue
@@ -166,12 +197,14 @@ Other measurements:
   written answer. On that replay task completion went from 0.10 (10 turns)
   to 0.15 (20 turns); these questions were used to find the fix, and the
   sample is too small to show a real gain. Cause (1) is not fixed.
-- **The 30% token target (H2) cannot be reached on this task.** Even always-SA
-  uses only 19.6% fewer tokens than always-MA on `heldout-after-fix` (4,108 vs.
-  5,112 per turn), so no router can save 30%.
+- **The 30% token target (H2) depends on the set.** Always-SA uses 19.6%
+  fewer tokens than always-MA on `heldout-after-fix` (4,108 vs. 5,112 per
+  turn), 29.0% on `heldout3` and 34.3% on `heldout4`; Hybrid (= SA) meets
+  H2 only on `heldout4`.
 - **MA is not better than SA.** MA − SA: +0.41 pp [−1.88; 2.60] on `heldout`,
   −1.43 pp [−4.30; 1.70] on `heldout-after-fix`, MA +2.05 pp over SA
-  [−0.82; +5.45] on `heldout3` (all intervals contain zero). A perfect router (oracle)
+  [−0.82; +5.45] on `heldout3`, SA − MA +0.00 pp [−4.39; +4.23] on
+  `heldout4` (all intervals contain zero). A perfect router (oracle)
   would gain at most 0.8–2.5 pp over always-SA.
 - **Why no router can score well on H3 here.** A turn is labelled "needs MA"
   when MA passes at least 2 more of its 5 runs than SA. These labels do not
@@ -211,5 +244,9 @@ Other measurements:
   22.5% with the number rule (threshold 25%).
 - `heldout3` cases came from the same 200-book catalogue; 38 of its 50 books
   also appear in earlier sets (questions and answer keys are new).
-- Total API spend for round 5: about $37 of the $40 allowed (runs, judging,
-  calibration and retrieval checks).
+- Judge calibration on `heldout4`: disagreement 15.0% with gpt-5.4-nano
+  (20 answers) and 23.8% with the number rule (threshold 25%).
+- `heldout4` reuses 22 knowledge sources from earlier sets (different
+  passages); almost no unused sources remain for another held-out set.
+- Total API spend for round 5: about $42 (budget raised from $40 to $70 on
+  2026-12-04; runs, judging, calibration, diagnostics and retrieval checks).

@@ -1,0 +1,22 @@
+{
+ "threshold": "0.25",
+ "model_reference": {
+  "labelled": 20,
+  "disagreement": "0.15",
+  "within_threshold": true
+ },
+ "rule_reference": {
+  "labelled": 558,
+  "disagreement": "0.2383512544802867383512544803",
+  "within_threshold": true
+ },
+ "rule_description": "task_completion = 1 iff every number carrying a unit (đồng, trang, sao, %, lượt, nhận xét, đánh giá) in every required fact appears in the answer; turns whose facts carry no such number get no rule label",
+ "reference_model": "gpt-5.4-nano",
+ "reference_judging": {
+  "judged_answers": 20,
+  "scored": 20,
+  "format_errors": 0,
+  "provider_errors": 0,
+  "attempts": 20
+ }
+}

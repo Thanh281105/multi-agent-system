@@ -1,0 +1,4316 @@
+{
+ "answer_efa2fc9cb01970ec7889c249": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_5e734eba6eb2cac38d675585": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_a65fe4f167d8f459fcfe83e4": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_394dc06b645df0fc2e5558d6": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_85761955584b03e9fab9432b": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_429e606a28b153fc0937e704": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_db6f157a426be86ea3f680af": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_5744d88149c5444a06a3cdd6": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_db84e0663c53fa5f914b3293": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_ad3a5715d7a488f4d507e5ce": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_d8417b84c167b5a953cd33b8": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_c3881b84594c2f7d0b219c8b": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_eff87d16d053b70cfeda4199": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_09fb3ed571fcbeb6b04a3a3f": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_347f66da33230a325f85e025": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_edd6eaa149f25ab4ee68a0bc": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_a0e1cc322b8a386a243f40a3": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_ce3774a60f3263b414880b8a": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_c4703173dd40de4987c6cab0": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_ee3130b6ffef989537e64c25": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_4f5aa4f92638a55756a4e0f8": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_f86ed52ab8b741fb34fe8361": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_5019ae27e71964741a32456c": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_07365c7f9796daf9f70f96cc": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_c2d2aec89e5977206667fc5c": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_ed6c3f32b7cc85b7788d35b7": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_fae177c158a7da7ebf581d8c": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_07f40aa40b9f9280992c9c56": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_7846e978e5d1cf2fe29b24a5": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_d122238903bf5adef72ca8e8": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_33bcf1a4417cbc3ac64f5e21": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_b317a9dedd61d4b3e0d7f527": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_3df4ae81d59685c7d021b384": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3edba84859dd031aa93d01cb": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_4c0e8f97ec1d87d4681d58c0": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_975c37e95da5d1230f3f4de8": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_202cdb74540fe02434f00ffa": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_d120f75c4124dd4cd5a13da2": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_bc5938d1c1c17e480464fc80": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_fede5695dc9b755624e78ca8": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_c3ead9c5175f32e67c02e8d8": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_2bf8b6542af868f81a1ffb13": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_0ff9db9e5f436520a66e8769": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_5e901a7f5f4f4dfec821db3b": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_86c74dd5a58a84d34ab2a3d4": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_4a5b88c99ea91bf3ecd4e55e": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_0faf236b6230c22c0d532045": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_9bcecd77ce3aeb6c1d00ff8e": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_6f102ecb70f7e439878b8b6e": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_857caf48f8a6f813b8a65116": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_aa7aff6db18bbf9dc35b584d": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_d5051f99c711d93864dc4a6e": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_a1fd127aa31442cb8adce09d": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_da134d5f3e05597e7e18a14c": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3778aa8c6e720662650f9e52": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_ee539f56f9ae41eb24b46815": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_bf4a627f062483a94f933397": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_08a693147dec4b955e54ce95": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_f09931457b36b6558253661d": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_dfc3c2a32d72c4f5082cc852": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_17da04c0b6310c791f2c81f0": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_b5e1d7d7d6615d763d35f8ff": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_589e57c7be3c8531526cd6ae": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_00d56fe11372639eaaf30e99": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_7c20ce41d2b3dd2223e00777": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_49e5a3686655d1ee08615a11": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_546bae18263b3b7a80a64d1b": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_4db1740be6cd33135d055027": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_34fd5380473d5e649309eadb": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_c95d9d24688cf455b9714260": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_0f3a39386dfa06f0c3ab90a3": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3277596477eed81a9e022145": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_e4305033a539bdbe3b16eed7": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_1c67bc94f7f9a28db7248e86": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_039bffaba30ab7683272753a": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_43073ce2b43fe6ca627b3cf8": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_731ca2677056ed0535ef8572": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_11b1cc3c0ca624d3007b1bee": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_043b5a2f19f56abc48911f25": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_cc5f933375718a94b02af5ed": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_12f30a1e68e35ef53fcfa6c1": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_71f9cef392f7bb40932a0a3d": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_bee6c9d55bc454cb11b06e3c": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_dbf296713cd746e7f7937a8f": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_67eb9bffdef5c445b25af29a": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_cfe7095f4aab5fd687185f86": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_f8b12695a7c4d2de565a364a": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_fcc785c4aad7a5b53885393d": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_b29b545bd4a718b22db72443": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_d46f9241912173e0eacde144": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_a29a7deb88eca3439009ae7e": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_9f1b46ba5442bb717afc1386": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_9ece336adccf3f304e5df513": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_a783ec345160f77063f17b08": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_ddfc1c25e6d7322de171a65f": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_c2181fa25ebf009caff1d151": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_186623eb45e0d4da5c4ddbb8": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_4bbb49ada37e81106245f1f8": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_3269b8af08f37ee6e8bb9a7f": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_6f41d85cc4ee5992addaaeb4": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_e98aef66794a13a648723ec8": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_145371fbb52e8ba802743329": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_42f570b69908e7c382fb304f": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_616b7c4ad45c63b1d57d2210": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_f9f6986ae19aaa5606228a2b": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_e13f08c1e486ad45c5d90b39": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_143b0c52e8d114ca316c650e": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_4bf0e0f85338c7cc9880cc84": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_26ee64d5b2c6451515d51a64": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_fc31599ae3f2ff1562f97376": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_7e0df2b3cf2114ab3f7b30a7": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_609056155b14c7003368338f": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_1a0866ad6cb0e33e260384d2": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_914deb580b31bbbfafcb4cca": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_d7b91d98b102039da2dd0045": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_8bf47619bd270c1596261da3": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_e429f8f3f8a5d764b33e9836": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_46e14ecd7a2da1486b66d1c2": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_905019934daaa7c986a40a38": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_b650c37630fee0043bb56aa7": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_89a4409e9852d8404041ff32": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_92d3540f6396bbcb6e38dc54": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_201b0671b81f3391cd6e1091": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_d472f57ffd589411328fbcb9": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_74fb7820f9d9aa253d3975bc": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_f55010d6ae982ab367bd6d45": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_f7f9788290bb0be155a74f85": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_4867570bb62b363b33d66e7c": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_de8024b895768a08d5f8f4e3": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_0d73271fa77c07bcb0867c51": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_970167bc16357b44c7163c92": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_bbf62ad4522c2020c5d7298c": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_b761f700f708cf43bbdc9041": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_e3fe24aa7d5f9be5277659dd": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_3f099ef63a4f5a9d966075b8": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3d46f47567ff7e0c078befbd": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_cbe5133ec645adcae4a9a06d": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_01d20ee6abff25be5133adbd": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_f63aeb08f8e3e1a33b8bcdd4": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_482cf6291b61b68b21bb04fa": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_b7de34e1fd7949d7c48082e0": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_1521c48e3f8f6db391cef978": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_280944e2556e0582c49edec6": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_8d2077062d3519e5b5c1f01e": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_39b41c0ed6c1c6f811863eba": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_61cc4e01aca32b2be8ac4f77": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_82d8efd15594426035a1071d": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_580794e45cd28fbfde50978f": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_54f97a299b5e87de6f93e0d4": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_b08e520e683c51233cd88d11": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_92a3f77e0629ce558ace0d71": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_b38fd21698d6461dae27e097": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_5f033f1c3cfc4de41c141589": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_272586a2f821b522f81d1121": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_7e156491e54cf37895b66801": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_5b612167d62fd82076386c8b": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_6129724d30d919bd6e66650e": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_bebf3f68ea17ec380fbf3edc": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_a27c6fb038baa734233e52f8": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_7f7c0870f9b08f936d8cb4a2": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_6b698a1c33a57da7b3e7fd49": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_9903b7423f6897e7ceb8019c": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3c7357181c0fde1a42887a5d": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_95710f5bf470b0e95339c1a8": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_3b8c072c6a398a2f5de4f8c6": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_c8083edf4ce16849f2c59666": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_1684219c238fd356280e011c": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_572c7ddf9bb44a300b238f52": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_897e4d71cdffd2a6842e80e9": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_3f63ddd980b688a6a28ef8c4": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_f33f86037c5dd594d6ac414f": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_f6c54cd07e95a2a13cb5255d": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_c80aebd1e492a2c9a9c24a10": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_18eddd223337545b1df55581": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_28eb5fe9d40e9c6bbc370499": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_65af03b9ff6514eccf72a1b8": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 0
+ },
+ "answer_5ba864534d0a334be07535dc": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 0
+ },
+ "answer_06ea8846c71df0af1bffb218": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 0
+ },
+ "answer_62dc07bca16d6c98273a963a": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_406e4875f3c257edb30601e7": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_57366f3ef97614203793ac7f": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_cb40505214b3c81c303840c2": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_07b7708a62102635be17488c": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_43c2ca1be249ed996ed1e337": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_7a37698c475581f9f49096fe": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_80a9be75525c239764556192": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b7538492c6f14a45f923cfc1": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_35686e3e859bf18334d3c3d4": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_68ba86e41632378883947064": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_1a36beda61a14658d013bf67": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_192ffbcdfc41d54fa9698524": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_7721beb19dd1f93167816016": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_bb9899051590f51ffba2e908": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_81462e353b52de389e657076": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_85cb902f9ac4f080ae7b8f41": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_1c1a685f8bcfa858cc2ac4d3": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_0ea5eafbdda5fdf55404f8b1": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_bec88335fcd296af43851b4a": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_77f450b3f848014349023195": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_3de4293586e9bbdd216745ea": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_7d14761c290e11a920f05db1": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_3f00a548814880929727910b": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_77dd78fc9af4d4524d216ba2": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_eaab2bd17fd2e80b04038598": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_56f80261024ac66de626146a": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_1caa639f5a91ec0421165d80": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_2af0076d7a8fa14ed6d27b32": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_284358cd3c478769eca9aefe": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_4f5c37b6b73432285221a125": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_44ab7be44790411a741f8211": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_bb493db5d81226f8f4b92f3e": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_49998a7310878830c2f85a9f": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_e341ee51261adf207b223c6c": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b31c246f51a70a808ca29241": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_7b1ffc65de6a5b969d07d28f": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_e0c616723486dd098793327b": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_5defb135490a70bf180cabf7": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_8e7fe3932a28811449ee80c3": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_3de04887a02563b329cf5481": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_9318aad4d36d805f00dc8ad5": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_0ffd668df5dc614df0bed4d2": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c14f0c2ee406972aa9e56fe0": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_88b2f27194bcccc62ebc15f8": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_431d331c345c8d87ca9d4e20": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_2c2524bcc0287dfc0162d41a": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_e59bcb452f6c519911761130": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_7ad9b88c4e3904ce47461a64": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c1ef4b797e0cea83595c53d4": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_ca1bcc01009c8a0104958ec4": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_bddd828e0ce9c240b35f3f36": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_29e19fb73497b9951803cabc": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_cef12c0e572ee3d451f046ec": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_c9a6f89f905e710047d1e7da": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_e7b08ef86f6ad75c5f8e36cb": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_a12cd2bc7c743b65ae67984c": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_770c4cca6e010462a0323a73": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b811fe1f8ea5607d13d37ab1": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_5b326c40874e05b12f2b1bab": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_f383c43205b01f318f1b28a4": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b8e6c854972d9422ed2de292": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_52d470d4ffd741f9d6667905": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_092450acc130788099ec5222": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_087f53286b1cb9429c6383b8": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_ecda416e87f78b6e1c1dbd5c": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_278dea0920cc076daa94c47f": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_320815e2de657c02da0958b7": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_fa6d6f9e80c7f7be7ccdf208": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_85e93645ad6a385c4e8b0b84": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_887932ca05bd258d98690cd8": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_866774dbc70a1e99b030c678": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_36e97e59556163828ba6fb69": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_20e397e32338bf76f5ceede1": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_e0251cfe6345915cdc646bff": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_88cd427f24b6fa71ab74acfb": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_bbacd037119d4421421e0f69": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_aedeef857c81dfc71ed1d18d": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_e0fca27cee63bfd87fedabf2": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_e386fa4b3a1ae4d65b9f93a8": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c458a90aa3a33a94d0d53aef": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_1ede8c843be9f64bef08c37a": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_5c732f7b374507af14a9e127": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_1b75a4e00294abf241f95976": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_66e5683554c122cc7272c550": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c274f98861d757de33d86357": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_73a2f9f2c8461a833c708bd2": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_18fff4156b6c713f20a111c1": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_731fb1c36a004d86ee9203a8": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b8f11a2893a5e690bb1b295b": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_5d2d7337c6571c6fdded22b5": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_48b4bb0339cb43bd5b90b962": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_72520a0c71dc5545919a51a0": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_fbdaf5f788f24d88cba097c3": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_f7a46dd4970caf46c848d4c7": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_5c78516aab19944075494ba1": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_250589aff6f506c9af5def09": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_c082b2c26ed76fd11716c4e1": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_b390e0a7817034c05cebe1d1": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_fbc7e13cd27489977f894fd6": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_bacb433133dee7721958d0a1": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_829b9b907e6045edbe97225f": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_01397e887746c84f744330be": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_3b433d0ad39dfc3d18e1aed1": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_49231992085fd1fb734081cf": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_b87065b3371f22bf5995bcad": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_8ecee3854bf8dbb8c8484083": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_e4869e951525def26ab55cc5": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_d16415b21445dcf17f61c22c": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_e241878a0cb2b0db1809207a": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_452ba719c4f8db78ce5b0b8f": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_4fe84d194ba36ee8fc152dee": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_d0ebe57bfa8be3419f8b25bf": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c5a04e0a3533c36861775174": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_3b996aff8cab3da28efe7910": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_9a0f3a8a001afb2d1fc779f7": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_af4abb52548ecead6cde788b": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_3cd41f06100ccf301a1e9402": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_a945e12c7cfcbb6eb7fa6057": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_9fe767634a8baac9ee38c2c6": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_17714dcd13f99eb7b27723f5": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_c1b4b2ad55cfd4019b77eac6": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_6493490ef230290bc385c5e4": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_df3572d60f223d5020ee9471": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_16e33b11b9f45e46420a7f8b": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_f59df17429d28d64cc3b3e13": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_a5022d6887d656b3571c4eb2": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_b84ba7d164c573f1132bfd3f": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_9a4d66e89a1ee1bb41f10893": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_064aa0f615c3f0481c3dabe6": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_7d910c71983ac14053c5927d": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_7028c39ff99fc6185eb51f97": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_dd7c1b9e0d238c97b4d50ae2": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_154394552b61bd5c53186536": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_345bc342b09e2b5808e6bef1": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_e2ae5eeacc9228477b7adfe0": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_98777fd3428d2f14f1bc333b": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_29ff9e2c51174d5f2c390b08": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_c39a170adf087f393a494a35": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_3613455b6ace9a4082341365": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_71174d88c155a2d8bfc9742c": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_9ae528cda8780b57fe5be585": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c6951ebfe8291925838a6480": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_0f62b467cf99b6566c790cbd": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_ee5a9f96c634bea6af415a26": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_585b27dbd03382914d184397": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_0b63f9947c20ff1b2ba2ec9c": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_58220a1d200d64a1a0481936": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_71ff3764bbd3318c1b678641": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_1cfd070bade5404e4a65388d": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_5c303bd7654d13982232087b": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_7944315e96415071ca09faf7": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_f2534a14d9734cb90dc172c8": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_d3db979305948626afe58893": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_fbfdddb331a67c3d491edd3f": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_ce7625e1557dfc340dffdaad": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_2191b1b0f009bce6e3ad5c1e": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_bbd19cd2ca50671313199b1e": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_bf226f08331d2abc2703d5cf": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_a6cda2cdacb004ac78e93581": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_dea4fea8433782c327851077": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_731866701932480a344b3b67": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_5134dfd85f34f8749a0fbbe5": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_fdf48ef683d8f95c5e668587": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_f0ce73e3f8d95855f34fde9b": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_e4d458b847282f54a6eb4e6e": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_8c969a758fa2264a9f0a6f94": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_7bae08e41cbed9fcc50a9810": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_abd985f4d3693683891c9cf3": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_d48ecab1bfef2176eacdbd91": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_8eb6a18f849ef6b917aa9c04": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_cbcb06c3c142611b5e8d12b4": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_4cc4feb61733bd56ac31ddc1": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_1fe70a52eaf1f1d3ce22abd3": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_c5253739f9f71578fb5ee26c": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_964d2237c03a3bb53c2f27e5": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_587cf7806986f707b46c88a9": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 1
+ },
+ "answer_2516165005736c00c5c51d9b": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_21ca062da1301867194938cc": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 1
+ },
+ "answer_d61db89e89175697b1eab155": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 1
+ },
+ "answer_a1b1e186b6a2bdfb05a04f1d": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_01d223ca5c952c9d30a5f18a": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_ad444cbabe02083264ca7d19": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_a007676ac317bbf15f21bf2d": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_f742e9b9388c55c052e13854": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_af1ce0bf6caab60b50ced0e2": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_f3c53921fa6bef652e1520a3": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_edb18adca22eb899702f8c68": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_0c9e9156068bef6ebb08c1a4": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_6efcabbddb6a2e6a07fe6f9d": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_b5847980f2ee1672b74d3d53": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_250e96b2821c166d0704ea86": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_2c4f6596710eb003870644c0": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_bb4f1cdc826222c9b9344f02": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_0fe100e8947e2692ac15ff4d": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_3a11e38e8db2acaf7b900474": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_c617878e0cd440eb8ef68faa": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_49f8830ce5ae1d197cc64381": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_0ad846ac72929269fac57a4a": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_23b21af55461270eccbb678a": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_7dd95a5ae7441e010a43346d": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_fd11f4e4b665f3a6e4f45c23": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_d55e088103687c365815c520": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_cce969e69d33efae52bf5f61": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_9172db075a49e56242c25284": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_1de63a91bc84db7e72470745": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_9d64d6247ace759dadbe453b": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_272f28f5bc50556090c8fcb0": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_7e591ab1d51be976a79ba90b": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_6583b8c62274f1e91d7f85cb": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_b2a7e7a751ab4538c25f7284": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_6d3e353c217a5bfcc130b8d3": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_d6df835203473add2eb37e31": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_a96e8be4cc27a8aa57f0af41": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_c1bd97ca5850d10aaba33aa1": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_39d4370b8947d58e79712fbe": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_8f275d94fc0098e6f5d53d74": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_1437409cb4bdabaf433e8f33": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_ae1b160999acc24fca5319eb": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_f1973b8efb3b44c836650cf2": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_328e5f1cfea6d4abe6d869c4": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_227be8fe88b79ab0286a0f61": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_e203417cebcb74eec92fca1e": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_2b28361a0c03e97f970ac959": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_11343931de3175d49577fd1e": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_378b5e8f5fa2015e6464f35b": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_5ca70f80a0b18dfdb304e852": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_9430e81a5444e7eb865a2458": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_4ece9565817f39f84ffd22b5": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_78ee187e1cfaedcb10a9b4f4": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_8cefd576e8d89885b6b066f2": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_299a5e76637b15af3b89e342": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_49515d6b11720b30834f133b": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_1fef812ca09323b7509c19ab": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_b9123f81bfc3566169c90974": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_79159804a197040592dddc7c": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_9fc910981c0975ef46127fe5": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_f6faffd2ba35e7a5fc87015e": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_746cb6ba873e94d15e50d52d": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_973a30d0631d6bda69010233": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_f222e6583043b851c6c1215a": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_05508646fb27fe8a6c13bd6d": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_d6d736f966654ad299dddadc": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_32f02ce9b1b9528498ca094b": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_45ca988bd1cf8e04f211e2f5": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_d5318235a22a55ace9c7e653": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_723bc2a6e40e5d713df98a76": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_85d130fb0b05a6dc07cf53e1": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_6da8529f17ee0a67b5601b07": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_685f481934d7a784a5dbd240": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_1f3449e8ad9885339bfcbd64": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_f5b30879fc260f6dfaac6a40": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_93a87d9fdcdb382dc89d94f1": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_7fa265bd109effe30e45e255": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_413438389d6dde7d4805c3b1": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_d544454cccea855ef8c9e588": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_b10a1f20f7f17596068b5d2e": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_6ab2fd21a0ac157fcb6ba020": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_d9f5796de946a7cdfa76da5d": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_a730ca22b813e86e6fe0fb39": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_6761484bc9faf35bf701b3dd": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_9d9275a7a2338efc7e1cfeec": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_8cea1c5dd2245c19494bff19": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_0da9eaa8c1424a74f2ba13be": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_deff2eec791024d9f4c65586": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_898ff3f3f92a016db60163ee": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_d2eef092eff52beaed8890ce": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_50a48bfbd29283f1636927fa": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_64a1dd8496f31b7206477c87": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_901b39aac78da2098723a534": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_7ae107d51f0092aa06e6aee2": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_f3b2f63925135988f9505c86": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_4ca79b3a311f63696dcff661": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_837554630d91269cc1fba050": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_66c802c717a9e98107271edd": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_67b061142552a559def6aa8c": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_2940596d0e08018e2b4064eb": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_431892219d16083c6b0d3648": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_165bbf53cfe513ed12a15ad8": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_059d2e09f4d3cfcccce48ef2": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_4569807a16adacf2d58eba94": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_36717b23dcde0d082d75683f": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_da95f40cc93ca18a09cba8e9": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_76cff587e0569c7e3ca770ad": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_196effb7f9ae81f0459c0028": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_30eb45d9236cb1ff0d93303f": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_67968acf4eb355bc3df93e64": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_cc69ccda027754e09298e524": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_866aeba8c966fe2e316fcf70": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_766440a2e58083c02576f377": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_80b1c61bd0c0d58f2fe6181d": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_61349b82b5e102b36729d7ca": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_0982bac02fb8411872ad3d1d": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_d84424f0b53f131426207d21": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_a514a1c630493f85eb82db34": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_a5c65d6bb3dd3bf5f0af2c71": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_df578e760cc740c54c7bf789": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_6517da5bbd15c575ef424c2d": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_a7bf634c0680580814f0f3e2": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_8c1920d8fde5b1391b4e5623": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_23e2888ee9728d8224890c16": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_814642db4e9831aa5595dd41": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_4da350c8a478ee75ed7e1d94": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_98f99f36308fbe6e1e172a09": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_43cad50b625338f408a3fb04": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_2a2e63bd64d6ece49efed42e": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_514a35ca01560cbd8f5e0e45": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_4555bc054c1247480690a6e6": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_461136764c9f5618efdcad4e": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_907cbc290736b24a6967bc25": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_ec34a3b0cee02e5d6fc43b39": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_7dbd76eda9b858f171e0ccb4": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_74526fb33eade91b238c551c": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_936426a0a6df35054aca5f29": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_08243641a9d3da164592d322": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_653e868c1edb394785373c93": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_27759d84e3a3c521912e2799": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_40c50a75d152fb4f7cf9fd5b": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_26763108c142db201f65242c": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_bf461ab280569973688a38cb": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_f6ec5cb36cf77abe339e7487": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_e94b036c23606591479df543": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_0f408d1a204cf7125e00a6e4": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_3ff44ed1daabec4a9415cb74": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_03fc7d2e9e66dc06bc2f8e7d": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_858d7f5becb2383a8e9265b5": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_e371a3694f6367dbf7e0a2c4": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_6f2289d26887a97fa950c814": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_4cbf95b9ac56ae73933b21c9": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_4c18561bf9aeeed355dea178": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_7933968e26e08060c71f84ef": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_edf197e881e69fef32ad5cde": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_12240f6a768d57f54c8b14ad": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_a90092af78744dcf8e7dcdef": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_07961cae1a2bf3e030919868": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_8a9ba7db823e68918be319d5": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_633c78753d20b8f55a6736fa": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_0e362e49bab52fbb79989ce4": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_07bf35ce05babacd9ccda45c": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_3d1491801ad2bb1817dac5e7": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_800a64c4d67259d886a9ffe4": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_f4675b873aa3337586d5e366": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_a4877cf7da8656123286bc4c": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_54cb2c4a22dea1eacc75824a": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_f81f57b0674f47ad62ed90ef": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_f3a12ade894ed47e4899fbf5": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_4fab68dd2b346059427e0938": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_5d10bd2e93fe93532acff274": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_ebcaacb711f2d2acdc1caa64": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_9641c778f1308fd261f3b3ad": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_360d70319e1641f6d88824ad": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_337be87b989a56d64a398c93": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_98e7ae5a40a92b0ef6cb8205": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_3b077da30543bfebb2c65884": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_f317e7ff76ce9a308043741c": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_4c1f5ee66942eb03c986df2e": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_6518a23ab6ad3a08be7a4cd4": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_1507e9d98c2af1bc6a26b2c8": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 2
+ },
+ "answer_48d847b16d212b43ed70afef": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 2
+ },
+ "answer_ba53f1e2d565a481050bcf96": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 2
+ },
+ "answer_731d477bac2d6f95c8286283": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_bb14af70678e791646ba0032": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_7979ba7d77bba26c4e15161d": {
+  "case_id": "h4_001",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_08ca18c3a0a404f338aa8bca": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_6864e358ff579b54a8e51a04": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_d61100a5417587cc3fa86088": {
+  "case_id": "h4_002",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_08e2719fb06aea932395d561": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_4055e66b0145756d1fd63220": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_9af37411aeabb4d7575883e9": {
+  "case_id": "h4_003",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_55fd23acbc94f61483002783": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_e87d45e224fa2449dfeecdae": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_6f0472c146383dda69081a47": {
+  "case_id": "h4_004",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_40d6ab02ec5c9a51c543d7ba": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_9ede456f59c8beee89a27795": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_db9ab788c2a3f59b0ebabca2": {
+  "case_id": "h4_005",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_8cbd1b77f8b6dcfbb5962fc6": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_bde3ba7425f043e5f7881e19": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_66c087fe54f408f5dd8dc757": {
+  "case_id": "h4_006",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_5c4df0c45acf6bfb89b8fdfb": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_171b6c8004c8393891956384": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_c3257438c3f11e4700ee6337": {
+  "case_id": "h4_007",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_3b02bf7599d1c53977a569ee": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_4fb22ac0c3b798c3d808d6d3": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_e15a3bee82767abcf7dbaed6": {
+  "case_id": "h4_008",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_6ede9ae7502a3e70762f16aa": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_dfd930dce59a3dfb8bfad5ed": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_0e3fc53055aed7be8198fae6": {
+  "case_id": "h4_009",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_dcae1aafb95ce3f16a255e3a": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_576da08749c5654d02aa74a7": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_fc7bbff86fa6d5d6378c456b": {
+  "case_id": "h4_010",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_26f537230405af94860e6c43": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_cf67800d37eb9d48d49e0abe": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_f1915351beae84541b63ffaf": {
+  "case_id": "h4_011",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_1f7a8c1a866c5ada6d17e93c": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_103f79e3e8247155c85fa1d0": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_dde9a42bd02fc5cf8ae8ecd2": {
+  "case_id": "h4_012",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_d6553e5a317a4e22e4b5553b": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_13f5905e84146757de02a15a": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_e82975e9d052c1e91e35eb2e": {
+  "case_id": "h4_013",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_400133dfbf92f5b769400c94": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_8196ab953424bc012bb8e7d3": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_59fcf93082ef6f7654850895": {
+  "case_id": "h4_014",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_00756115aef103e58177779b": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_3ab3fc375692f98841b589ac": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_4f0d52cf487822de7f1a9846": {
+  "case_id": "h4_015",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_808e7142768983968817f14f": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_dbd3d00f7dcd12d04a4e7651": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_e1eb44799a9edb68cffac25d": {
+  "case_id": "h4_016",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_7f014bd1830e7df56cab0768": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_22b597a0ceda28dfe66b6362": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_b943ea0fccc4d06ddb42130d": {
+  "case_id": "h4_017",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_67d28214e4dfaddc587e3e14": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_407f311b142367c187943b60": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_907b04a5c0834c175046507a": {
+  "case_id": "h4_018",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_cde83493d7f4f89a58227946": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_307d80a13446d4e08996a822": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_4f0b63c73bf2df7f1861f377": {
+  "case_id": "h4_019",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_4ecfc3546381f2e4dce6f4f5": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_70cc0716b9f714c75c9f07bf": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_7a8f6f0427ea10597a3ff3d0": {
+  "case_id": "h4_020",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_345b8f95b86c71e5dc07eeb7": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_defb3d5562d61147cbf24c10": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_ee4f157aaab742b679c2345f": {
+  "case_id": "h4_021",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_7a25ce4dd514e3ecc5ed2a94": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_2a6cc364a7990d0749fa38ec": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_a4548d20b6de2e7babcf07f8": {
+  "case_id": "h4_022",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_8bfba9cabdef4d3b064a6692": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_2a2b5ec7aed6d49fc0af904e": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_df89a4d233b64ff5a7089293": {
+  "case_id": "h4_023",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_50f7a85aa83b866b046e0714": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_7a7e6da0f4c30d010082bb95": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_2e8b6d0038563f67e87faad6": {
+  "case_id": "h4_024",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_2c1e86a9a0ce8052cd6cb5b8": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_2729dce93aa6a8966a9bea43": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_dfbc1dee025035867801c6e0": {
+  "case_id": "h4_025",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_42f315e03bb65e7565989777": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_34cf6c18e666e7b147d65935": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_001c056120f2dac42c1ad6b3": {
+  "case_id": "h4_026",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_e502fe71a48c340f1bd1da54": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_dce516dfa1d1cb4f0b5acf9f": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_cbf292d61c289ed7f9d4a32b": {
+  "case_id": "h4_027",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_e5f3fa28fef5ec4fede1db92": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_714008336d15d3f204319adb": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_0bf3bad104669b06b1cd115f": {
+  "case_id": "h4_028",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_f0e39af577a34f9bb06055e8": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_91c54936b8cc3e644bf2dc93": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_3549643ef8a77641a147eace": {
+  "case_id": "h4_029",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_af6e4c63651e3090712b6305": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_4d30c1257d2ddc04c4a52364": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_10db80a206d70d96f4e2f094": {
+  "case_id": "h4_030",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_99f03f226b282672da1ec32c": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_02ceb7432fdc95d5df0a044c": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_3c21c0f69a99c64030da9a5c": {
+  "case_id": "h4_031",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_e2993b28172a1f11477b95e8": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_fecdb768247488815e24dd62": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_9727b1c4e8dfc6d1d2af6949": {
+  "case_id": "h4_032",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_b73a2d5d864c1a3308e65aa7": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_5d4e186aa9b582b609aa7721": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_8a50cfb24f6722e03b05497e": {
+  "case_id": "h4_033",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_2d6dc6e61f5304c844bf32bb": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_fbce946b8a5df22eb0c14782": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_75a538a51daad74e8b5b11d4": {
+  "case_id": "h4_034",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_57c042b28030003924ee7f0d": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_fc4c0044b35a8cbd2904dfd9": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_c1f517ba8263147332c5a569": {
+  "case_id": "h4_035",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_5bb76f4a1fe8efcbc66d2412": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_32ad5dd3b35c716423e9fee4": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_4397f8b6afeb7e9675bbdf28": {
+  "case_id": "h4_036",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_dfad0fcb8ee774a7a8fdf427": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_9c3dec3460038e57cbbf192c": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_d650d0341bea5a2f448ca1d5": {
+  "case_id": "h4_037",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_8008cb40a50c9b69e45238e0": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_879c8850a97b9231056b202b": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_1eb9935f317ce6c38ddda700": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_c8ad7d34006448e5e35a3683": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_c702813c9adf1acb2b12fba8": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_af45a95399a7d457fa24c0a6": {
+  "case_id": "h4_038",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_f826d7356c00d6ddf57ced0c": {
+  "case_id": "h4_038",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_3839324b2bcb64a3e644e59e": {
+  "case_id": "h4_038",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_aaa4bae6749b91fc3985d423": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_b499e3a0e8a6db8972139ef9": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_d9b7f0b061a9f7ac326502cd": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_2babbf328b9010e4ddaa931a": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_f7f2e9d6adff4ccdbd78f174": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_9dc7fe4541f8528c5c35ff12": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_bba94592d1824b974805cada": {
+  "case_id": "h4_039",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_2cb008349b92e85237873678": {
+  "case_id": "h4_039",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_182b782b61b6f9abe5828fb4": {
+  "case_id": "h4_039",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_34ca0b357f217bd8e3e7e3d6": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_123074cb4b229e5e45d8510f": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_d17ae7e32e9e7f320343cc08": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_a478658216a60f1895ac0b6f": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_23a99e43e0324ae182eba0cc": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_6eb44e9dde69723989b8cd18": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_317d749920fc0418be79a0ac": {
+  "case_id": "h4_040",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_8f578394525e0b223b42a5ff": {
+  "case_id": "h4_040",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_4f12b2926c71ad87be08f6e6": {
+  "case_id": "h4_040",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_58df7d18d20f0d747baa1775": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_32e023dc7c4c38b35c6d3fac": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_900c34c8557cb81c18532b9e": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_96eaa308b2566a8bdf6c1cbf": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_336484e82806055f1a55cbb0": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_272595e51c6985dd465e59da": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_210e34c4829e693e146dc4fb": {
+  "case_id": "h4_041",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_fee52d609c3d72c357f508a0": {
+  "case_id": "h4_041",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_3764f9b245a07a15385156c8": {
+  "case_id": "h4_041",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_551dd95929648bd45ff71815": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_f0b6d3bb8af17090c2f9a138": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_b05c6f2bbea3065a3f9d434e": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_6b07f8d333f8dcdd7b805a28": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_ecfaac19db4acc61485eba21": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_aacc6d755e01912c30cf5a7a": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_89f3324b0f3a0a8f263e463f": {
+  "case_id": "h4_042",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_bf726cf81f8ea7f879b0bfab": {
+  "case_id": "h4_042",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_7cc2f3998b30bcb254c282d8": {
+  "case_id": "h4_042",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_cea04108df968e74c5526f9a": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_f35f463fe9a63b64274d4764": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_779778bfeaebac4450f5377c": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_aa43ca2a3423702255a6f931": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_72916a6a9e533e45250937ec": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_416f9c08117e057d74f3330f": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_d09b22c33cb5de7707f783c5": {
+  "case_id": "h4_043",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_c4e14b607dd2e2eb41c0ee19": {
+  "case_id": "h4_043",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_e959b345ff842eebbb235e25": {
+  "case_id": "h4_043",
+  "ordinal": 3,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_080c29a758a77023419c92c7": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_eb75352f38b413dac5eb6509": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_2777c018418bf3136188a57a": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_08d9598dac4f1a05784b0f8b": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_8d6fc40f66d35df0d2fadfca": {
+  "case_id": "h4_044",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_05c742f1dc5beab1478b6f05": {
+  "case_id": "h4_044",
+  "ordinal": 2,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_3aae359d884a1c6e023f7772": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_d78bc1082544fb175dc90b94": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_43cfcfdfb427a4d1172830cf": {
+  "case_id": "h4_045",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_0e9daf8fdbe5ecd3bb8a802e": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_5396685c70adc57cda221531": {
+  "case_id": "h4_046",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_f9692ddf36c216a6aa0e1b3f": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_84abfc9573fc517a1661fd5a": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ },
+ "answer_d164ecf8f89b28c85f542326": {
+  "case_id": "h4_047",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_d6311ca6ef706aeaabfe4297": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "sa_rag",
+  "repetition": 3
+ },
+ "answer_6e51f62cc0c7243f0cf85453": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "ma_rag",
+  "repetition": 3
+ },
+ "answer_7ae4143fdd4bbf527485aee4": {
+  "case_id": "h4_048",
+  "ordinal": 1,
+  "variant_id": "hybrid_rag",
+  "repetition": 3
+ }
+}
