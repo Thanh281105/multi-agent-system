@@ -7,6 +7,7 @@ Hai bộ câu hỏi:
 - ``heldout2``: bộ held-out thứ hai, soạn mù sau ba bản sửa hiểu câu hỏi.
 - ``heldout3``: bộ held-out thứ ba, soạn mù sau rules-v3 và bản sửa câu hỏi nối tiếp.
 - ``heldout4``: bộ held-out thứ tư, soạn mù sau bản sửa hiểu câu hỏi tự nhiên (ad99bdd).
+- ``heldout4-after-fix``: cùng bộ thứ tư, chạy lại sau các sửa lỗi chọn từ lỗi của chính bộ này (không sạch).
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -65,6 +66,11 @@ SPLITS = {
     # Fourth held-out set, written blind after the question-understanding
     # fixes (ad99bdd); never used to tune the system.
     "heldout4": (
+        HERE / "heldout4-cases.json",
+        "872ccad23b35f0b9fa6d738027a85920661b38a94a870f74df355ef7d599a8fd",
+    ),
+    # Same fourth set after fixes chosen by reading its failures: not clean.
+    "heldout4-after-fix": (
         HERE / "heldout4-cases.json",
         "872ccad23b35f0b9fa6d738027a85920661b38a94a870f74df355ef7d599a8fd",
     ),
