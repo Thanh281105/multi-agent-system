@@ -21,6 +21,7 @@ No human grader was used.
 | Question understanding | everyday review and trust wording ("có ai chê", "sao ảo", "giao thiếu cuốn") keeps review facts in the answer | ac0bd90 |
 | Question understanding | a follow-up keeps the remembered topic unless it names a new book or topic ("còn cuốn nào rẻ hơn không" no longer starts a new search) | 4e5936c |
 | Question understanding | everyday content questions ("nhân vật chính là ai", "tên gốc", "ai chủ biên"), also without accents, need the knowledge base; "marketing" is no longer a market question; "chưa tới", "rẻ hơn", "180k đổ lại" and accent-free bound words are price/page bounds; "trên 100 lượt" is not a price; "bỏ mấy cuốn từ 400 trang trở lên" keeps the shorter books; condition-only follow-ups ("sợ đọc ko nổi…", "chỉ giữ lại quyển nào…") keep the topic | ad99bdd |
+| Question understanding | a first turn's raw sentence is no longer treated as a remembered topic (the restated topic is searched instead of the whole sentence); slang amounts ("2 xị", "80 cành", "1 củ"); a title named twice is one book; books found but only partly covered by the knowledge base get a catalogue answer that states the gap instead of a refusal | a0106f2 |
 | Knowledge retrieval | with >64 sources, search every source instead of failing | a55a7c7 |
 | Evaluation | benchmark tenant fixed to `default` | 9c24217 |
 
@@ -67,6 +68,8 @@ the same quality; the route features are still recorded for later analysis.
 | `heldout2-after-fix` | same second set | **no**: 94391c9 and 0163bb6 were chosen by reading `heldout2` failures | sa, hybrid | $2.85 |
 | `heldout3` | third new set `heldout3-cases.json`, 48 conversations, 61 graded turns, written blind after rules-v3 and 4e5936c | yes | ma, hybrid (= SA on every turn), 4 runs each | $2.27 |
 | `heldout4` | fourth new set `heldout4-cases.json`, 48 conversations, 61 graded turns, written blind after ad99bdd | yes | sa, ma, hybrid, 4 runs each | $3.81 |
+| `heldout4-after-fix` | same fourth set | **no**: a0106f2 was chosen by reading `heldout4` failures | hybrid, 4 runs | $1.38 |
+| `heldout3-after-fix` | same third set | **no**: `heldout3` was read for ad99bdd (a0106f2 came from `heldout4`) | hybrid, 4 runs | $1.08 |
 | v4 code on `heldout3` | code of branch `v4-evidence-clean` (0b5087a) plus the tenant fix 9c24217, same set | yes (comparison with the older code) | hybrid, 4 runs | $0.96 |
 
 Each variant ran every conversation 5 times (4 on `heldout3` and `heldout4`, to stay within budget). Raw observations, judge journals
@@ -98,6 +101,8 @@ Task completion (share of graded turns, 490 per variant on the held-out set,
 | `heldout2-after-fix` | 0.451 | – | 0.468 | – |
 | `heldout3` | (= Hybrid) | 0.324 | 0.303 | – |
 | `heldout4` | 0.299 | 0.299 | 0.279 | – |
+| `heldout3-after-fix` | (= Hybrid) | – | 0.426 | – |
+| `heldout4-after-fix` | (= Hybrid) | – | 0.393 | – |
 
 Pass criteria (fixed in round 4, unchanged):
 
@@ -179,6 +184,24 @@ Other measurements:
   Overall task completion on unseen questions therefore stays near 0.28–0.30;
   the sets differ, so the higher single-lookup score (0.57 vs. 0.18 on
   `heldout3`) is not by itself proof that ad99bdd helped.
+- **After-fix runs on the third and fourth sets (not clean).** Reading the
+  `heldout4` failures showed two causes. (1) On a first turn the planner
+  treated the shopper's whole sentence as a remembered topic, so the catalogue
+  was searched with the raw sentence and found nothing. (2) A suggestion was
+  refused when the knowledge base covered only some of the books found. Fixed
+  in a0106f2 (with slang amounts and duplicate titles). Hybrid then rose on
+  `heldout4` from 0.279 to 0.393, +11.48 pp [+3.68; +20.75], and is +9.43 pp
+  [+1.17; +19.07] above SA before the fix (`compare_heldout4_fix.py`). On
+  `heldout3` (code before ad99bdd → after a0106f2) Hybrid rose from 0.303 to
+  0.426, +12.30 pp [+5.43; +20.34]; +10.25 pp [+3.03; +18.22] above MA and
+  +21.72 pp [+13.08; +31.47] above the v4 code (`compare_heldout3_fix.py`).
+  Asking back fell 43 → 24 (`heldout4`) and 60 → 37 (`heldout3`) of 244 turns.
+  Largest gains: constrained suggestion (0.29 → 0.64; 0.54 → 0.96) and
+  multi-expert (0.00 → 0.21; 0.12 → 0.50). Review/trust stayed at 0.10 and
+  0.00–0.05. Tokens per turn rose about 14% (5031 → 5712) because more turns
+  are now answered. Both runs are optimistic: neither set is unseen for
+  the code it measures. `heldout3` is the less biased of the two for a0106f2,
+  and its gain agrees with `heldout4`.
 - **Why review answers stay weak.** In the review/trust failures the review
   and trust tools do return findings (e.g. a 10-review sample averaging 2.9
   with complaint counts per aspect), but the final answer keeps only catalogue
@@ -248,5 +271,5 @@ Other measurements:
   (20 answers) and 23.8% with the number rule (threshold 25%).
 - `heldout4` reuses 22 knowledge sources from earlier sets (different
   passages); almost no unused sources remain for another held-out set.
-- Total API spend for round 5: about $42 (budget raised from $40 to $70 on
+- Total API spend for round 5: about $45 (budget raised from $40 to $70 on
   2026-12-04; runs, judging, calibration, diagnostics and retrieval checks).
