@@ -71,6 +71,7 @@ the same quality; the route features are still recorded for later analysis.
 | `heldout4` | fourth new set `heldout4-cases.json`, 48 conversations, 61 graded turns, written blind after ad99bdd | yes | sa, ma, hybrid, 4 runs each | $3.81 |
 | `heldout4-after-fix` | same fourth set | **no**: a0106f2 was chosen by reading `heldout4` failures | hybrid, 4 runs | $1.38 |
 | `heldout3-after-fix` | same third set | **no**: `heldout3` was read for ad99bdd (a0106f2 came from `heldout4`) | hybrid, 4 runs | $1.08 |
+| `heldout5` | fifth new set `heldout5-cases.json`, 37 conversations, 46 graded turns, written blind after a0106f2 and 1e183e7; every knowledge fact from a books-v4 source; run on the books-v4 corpus | yes | hybrid (= SA), 4 runs | $1.10 |
 | v4 code on `heldout3` | code of branch `v4-evidence-clean` (0b5087a) plus the tenant fix 9c24217, same set | yes (comparison with the older code) | hybrid, 4 runs | $0.96 |
 
 Each variant ran every conversation 5 times (4 on `heldout3` and `heldout4`, to stay within budget). Raw observations, judge journals
@@ -104,6 +105,7 @@ Task completion (share of graded turns, 490 per variant on the held-out set,
 | `heldout4` | 0.299 | 0.299 | 0.279 | – |
 | `heldout3-after-fix` | (= Hybrid) | – | 0.426 | – |
 | `heldout4-after-fix` | (= Hybrid) | – | 0.393 | – |
+| `heldout5` (books-v4) | (= Hybrid) | – | 0.283 | – |
 
 Pass criteria (fixed in round 4, unchanged):
 
@@ -203,6 +205,14 @@ Other measurements:
   are now answered. Both runs are optimistic: neither set is unseen for
   the code it measures. `heldout3` is the less biased of the two for a0106f2,
   and its gain agrees with `heldout4`.
+- **The fifth clean set does not confirm the after-fix level.** `heldout5`
+  (written blind after a0106f2 and 1e183e7, asked on books-v4): Hybrid 0.283
+  [0.183; 0.392] (`summarize_heldout5.py`), back at the 0.28–0.30 of the
+  clean `heldout3`/`heldout4` runs, so most of the 0.39–0.43 after-fix gain
+  was tuning to those sets. Judge calibration passed (model 0/20, rule
+  21% on 144). 151/184 turns answered; strongest constrained suggestion 0.60,
+  single lookup 0.45, multi-constraint 0.40, review/trust 0.31; weakest
+  comparison 0.06, multi-expert 0.05, insufficient/conflict 0.06.
 - **Why review answers stay weak.** In the review/trust failures the review
   and trust tools do return findings (e.g. a 10-review sample averaging 2.9
   with complaint counts per aspect), but the final answer keeps only catalogue
@@ -278,5 +288,5 @@ Other measurements:
   (20 answers) and 23.8% with the number rule (threshold 25%).
 - `heldout4` reuses 22 knowledge sources from earlier sets (different
   passages); almost no unused sources remain for another held-out set.
-- Total API spend for round 5: about $45 (budget raised from $40 to $70 on
+- Total API spend for round 5: about $47 (budget raised from $40 to $70 on
   2026-12-04; runs, judging, calibration, diagnostics and retrieval checks).
