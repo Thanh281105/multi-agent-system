@@ -18,6 +18,7 @@ No human grader was used.
 | Question understanding | topic alternatives ("chiêm tinh, tarot") and everyday words for categories ("nuôi dạy con" → parenting) | 0163bb6 |
 | Router | rules-v2: only a comparison of ≥2 named books goes to MA | cca185c |
 | Router | rules-v3: every turn goes to SA (MA stays available as a fixed setting) | c90e62b |
+| Question understanding | everyday review and trust wording ("có ai chê", "sao ảo", "giao thiếu cuốn") keeps review facts in the answer | ac0bd90 |
 | Question understanding | a follow-up keeps the remembered topic unless it names a new book or topic ("còn cuốn nào rẻ hơn không" no longer starts a new search) | 4e5936c |
 | Knowledge retrieval | with >64 sources, search every source instead of failing | a55a7c7 |
 | Evaluation | benchmark tenant fixed to `default` | 9c24217 |
@@ -152,7 +153,19 @@ Other measurements:
   with complaint counts per aspect), but the final answer keeps only catalogue
   facts: the draft's review sentences fail the grounding check and the repair
   step drops them (`answer_repair_removed_unsupported_claims`). The trace
-  does not record which check rejected them, so this was not fixed.
+  does not record which check rejected them. A diagnostic replay of the 10
+  review/trust questions of `heldout2` and `heldout3` (single-agent path,
+  rejection codes logged, $0.25) showed two causes: (1) the model writes
+  review numbers as free sentences instead of citing the checked facts, so
+  they fail with `structured_fact_required` or `number_not_in_evidence`;
+  (2) everyday wording ("có ai chê gì ko", "sao ảo", "giao thiếu cuốn",
+  "lỗi in ấn") was not recognised as a review or trust question, so the
+  review facts were optional and could be dropped. Cause (2) is fixed
+  (ac0bd90): the review sample, average and aspect
+  counts are now kept, but often as a listing of checked facts rather than a
+  written answer. On that replay task completion went from 0.10 (10 turns)
+  to 0.15 (20 turns); these questions were used to find the fix, and the
+  sample is too small to show a real gain. Cause (1) is not fixed.
 - **The 30% token target (H2) cannot be reached on this task.** Even always-SA
   uses only 19.6% fewer tokens than always-MA on `heldout-after-fix` (4,108 vs.
   5,112 per turn), so no router can save 30%.
