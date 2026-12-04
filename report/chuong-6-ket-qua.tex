@@ -207,6 +207,7 @@ New held-out set & 19.80 & 20.20 & 19.59 & 15.71\\
 New set after two fixes & 26.94 & 25.51 & 25.71 & 18.57\\
 Second held-out set & 33.90 & 32.54 & 31.86 & --\\
 Second set after two more fixes & 45.08 & -- & 46.78 & --\\
+Third held-out set (4 runs) & = Hybrid & 32.38 & 30.33 & --\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -216,6 +217,8 @@ Second set after two more fixes & 45.08 & -- & 46.78 & --\\
 \textbf{On the new held-out set, scores were lower (about 20\%)}, and the run revealed two bugs that hit every setup equally. With 101 sources, the knowledge planner refused to list them all, so many knowledge reads failed; and in shopping mode the catalogue lookup still used exact matching, so the new title matching did not apply. After fixing both, the same set was run again: the Hybrid answered 284 of 505 turns instead of 214, asked back on 113 instead of 164, and task completion on single-lookup questions rose from 16.7\% to 53.3\%. Because the fixes were chosen after seeing this set's failures, the second figure is not a held-out estimate.
 
 \textbf{A second held-out set was written after three further fixes} to question understanding (a suggestion whose conditions leave a single book, a topic phrased like a title, spoken prices such as ``dưới 1 trăm'' and page comparisons). It contains 48 new conversations (59 graded turns) on books not used before, and was written by a separate assistant that did not see the system's code or earlier results. On it the three setups scored 32--34\%. Its failures showed two more general causes. A question that also asked what a book is about was refused whenever that book had no knowledge source (96 of the 200 books), even though author, price and page count had been found; and everyday topic words such as ``chiêm tinh, tarot'' or ``nuôi dạy con'' did not match the catalogue's category names. After fixing both, the Hybrid rose from 31.9\% to 46.8\% ($+14.9$ \pp{}, interval $+6.7$ to $+24.5$) and SA from 33.9\% to 45.1\% ($+11.2$ \pp{}, $+3.0$ to $+20.4$); the Hybrid asked back on 39 of 295 turns instead of 72. The largest gains were on questions with several conditions (40\% to 89\%) and on suggestions (43\% to 71\%); multi-turn conversations (29\%), review questions (28\%) and questions needing several specialists (23\%) remain weak. As before, this rerun was seen during development, so its gain is optimistic; the clean figure for the second set is 32--34\%.
+
+\textbf{A third held-out set checked whether these gains carry over.} It was written in the same way by another separate assistant after the last two changes (the router below and a fix that keeps the topic of a follow-up such as ``còn cuốn nào rẻ hơn không''), with 48 conversations and 61 graded turns, and run four times per setup. The Hybrid, which now sends every turn to SA, scored 30.3\% and MA 32.4\%. So on unseen questions task completion is still about 30--34\%: the 47\% of the rerun above did not carry over. Questions with several conditions (57\%) and suggestions (54\%) stay the strongest; single lookups (18\%), comparisons (15\%), questions needing several specialists (12\%) and review questions (5\%) the weakest. In the review failures the review and trust tools did return findings, but the review sentences of the draft answer failed the source check and were removed, leaving only catalogue facts; this was found but not fixed.
 
 \subsection{Results against the Pass Criteria}
 
@@ -231,6 +234,7 @@ Round 4 test set again & $-0.19$ ($-3.30$ to $+2.83$), not met & 20.9\% fewer, f
 New held-out set & $-0.61$ ($-3.76$ to $+2.38$), not met & 17.5\% fewer, faster; not met & only described\\
 New set after two fixes & $+0.20$ ($-2.71$ to $+3.02$), met & 17.9\% fewer, faster; not met & only described\\
 Second held-out set & $-0.68$ ($-4.44$ to $+3.27$), not met & 22.4\% fewer, faster; not met & only described\\
+Third held-out set & $-2.05$ ($-5.56$ to $+0.86$), not met & 29.0\% fewer, faster; not met & only described\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -238,8 +242,11 @@ Second held-out set & $-0.68$ ($-4.44$ to $+3.27$), not met & 22.4\% fewer, fast
 Table~\ref{tab:d5-tieu-chi} shows that the Hybrid stays within about 0.6 \pp{} of MA in every run; C1 is met in one run and missed narrowly in the other two, where the lower end of the interval is just below $-3$ \pp{}. C2 is not met, but for a structural reason: on these question sets even always-SA uses only about 20\% fewer tokens than always-MA (4,108 vs.\ 5,112 tokens per turn after the fixes), so no router could reach the 30\% target. C3 can only be described, because just 2--6 turns per set were labelled \emph{needs MA}.
 
 \subsection{Single Agent or Team}
+\label{sec:d5-sa-ma}
 
 The simplified router sent about 9\% of turns to the team, against 45\% in round 4. This choice is supported by the data: MA was not better than SA in any run (MA $-$ SA: $+0.38$, $+0.41$, $-1.43$ and $-1.36$ \pp{}, all intervals containing zero), and an ideal router that always picked the better path would have gained only 0.8--2.5 \pp{} over always-SA. The Hybrid kept MA's accuracy at close to SA's cost: 18--21\% fewer tokens than MA and 0.7--1.4 seconds faster in median latency. The only question type where the team scored higher was comparison on the first held-out run (26\% vs.\ 20\%), which is the type the router sends to the team; this difference was not repeated after the fixes.
+
+\textbf{Why the router now sends every turn to SA.} Pooling the four runs in which both paths answered every turn (377 turns), MA $-$ SA is $-0.4$ \pp{} ($-1.8$ to $+1.1$); no question type shows the team ahead, and on the named comparisons that the rules sent to the team it scored 1.8 \pp{} lower with 45\% more tokens. To test whether any per-turn rule could do better, the \emph{needs MA} labels from one run were applied to a second run of the same questions: this gained between $-0.3$ and $+0.7$ \pp{} over always-SA, while the ideal router inside the same run gained 3--5 \pp{}. The turns on which the team wins do not repeat from run to run, so they cannot be predicted from the question. The router was therefore changed to send every turn to the single agent (rules-v3); the team stays available as a fixed setting. On the third held-out set MA scored 2.05 \pp{} above this router ($-0.82$ to $+5.45$, interval containing zero) at 41\% more tokens, and only 2 of 61 turns were labelled \emph{needs MA}.
 
 \subsection{Retrieval and Judge Checks}
 
@@ -247,7 +254,7 @@ The simplified router sent about 9\% of turns to the team, against 45\% in round
 
 \textbf{The judge now passes its check.} Disagreement with the two reference models was 6.7--23.3\% and with the number-matching rule 20.5--24.0\%, all below the 25\% threshold fixed in round 4 (round 4 itself failed it with 30\%). The judge has still not been compared with human graders.
 
-\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 35 US dollars, within the 40-dollar cap.
+\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 37 US dollars, within the 40-dollar cap.
 
 \section{Discussion}
 
