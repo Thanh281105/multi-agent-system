@@ -407,7 +407,12 @@ class V2ReadTools:
                 exact = [
                     row for row in matches if query.casefold() == row[0].name.casefold()
                 ]
-                matches = exact or matches or _fuzzy_title_rows(query, filtered)
+                matches = (
+                    exact
+                    or matches
+                    or _fuzzy_title_rows(query, filtered)
+                    or _single_topic_row(query, filtered)
+                )
                 if len(matches) != 1 or matches[0] in selected:
                     raise ReadToolError(
                         "catalog_entity_ambiguous"
@@ -984,6 +989,32 @@ def _fuzzy_title_rows(
     return [row for score, row in scored if score >= top - 1e-9]
 
 
+def _single_topic_row(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """A named "book" that is really a topic ("truyện trinh thám") resolves only
+    when exactly one filtered book is about it; otherwise it stays not found."""
+
+    topical = [row for row in rows if _mentions_topic(query, row[0])]
+    return topical if len(topical) == 1 else []
+
+
+def _mentions_topic(query: str, product: Product) -> bool:
+    lowered = query.strip().casefold()
+    folded = fold_text(lowered)
+    values = (
+        product.name,
+        product.category,
+        product.publisher or "",
+        product.description,
+        *(str(author) for author in product.authors),
+    )
+    return any(
+        lowered in value.casefold() or (folded and folded in fold_text(value))
+        for value in values
+    )
+
+
 def _matches_sandbox_catalog(
     product: Product,
     offer: V2Offer,
@@ -991,21 +1022,12 @@ def _matches_sandbox_catalog(
 ) -> bool:
     if product.id in request.exclude_product_ids:
         return False
-    if request.query and not request.entity_queries:
-        query = request.query.strip().casefold()
-        values = (
-            product.name,
-            product.category,
-            product.publisher or "",
-            product.description,
-            *(str(author) for author in product.authors),
-        )
-        folded = fold_text(query)
-        if not any(
-            query in value.casefold() or (folded and folded in fold_text(value))
-            for value in values
-        ):
-            return False
+    if (
+        request.query
+        and not request.entity_queries
+        and not _mentions_topic(request.query, product)
+    ):
+        return False
     if request.author:
         author = request.author.strip().casefold()
         if not any(author in str(item).casefold() for item in product.authors):

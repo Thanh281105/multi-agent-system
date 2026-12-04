@@ -253,6 +253,55 @@ async def test_shopper_sandbox_catalog_matches_titles_typed_without_accents(
 
 
 @pytest.mark.asyncio
+async def test_shopper_sandbox_topic_named_as_a_book_resolves_only_when_unique(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_topic_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in (1, 2, 5)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+    )
+
+    async def search(topic: str):
+        return await tools.execute(
+            operation_for(
+                tools,
+                "product.catalog.search",
+                {"query": topic, "entity_queries": [topic]},
+            ),
+            tool_access(),
+        )
+
+    single = await search("văn học")
+    assert single.status == TaskStatus.SUCCESS, single.error
+    output = ProductResult.model_validate(single.output)
+    assert [product.product_id for product in output.products] == [5]
+    several = await search("cong nghe")
+    assert several.status == TaskStatus.FAILED
+    assert several.error is not None
+    assert several.error.code == "catalog_entity_not_found"
+
+
+@pytest.mark.asyncio
 async def test_shopper_sandbox_catalog_uses_demo_price_for_filters_and_evidence(
     tool_sessions: sessionmaker[Session],
 ) -> None:
