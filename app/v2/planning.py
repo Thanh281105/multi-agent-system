@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, replace
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Literal
@@ -149,14 +150,16 @@ _COUNT_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _MAX_PRICE_PATTERN = re.compile(
-    r"(?:dưới|không vượt quá|không quá|tối đa|under|maximum|max)\s*"
-    r"(?P<amount>[0-9][0-9.,]*)\s*(?P<unit>k|nghìn|triệu|tr|đồng|đ|vnd)?\b",
+    r"(?:dưới|không vượt quá|không quá|tối đa|chưa tới|chưa đến|rẻ hơn|under|maximum|max)\s*"
+    r"(?P<amount>[0-9][0-9.,]*)\s*(?P<unit>k|nghìn|triệu|tr|đồng|đ|vnd)?\b"
+    r"(?!\s*(?:lượt|người|lần|năm))",
     re.IGNORECASE,
 )
 _MIN_PRICE_PATTERN = re.compile(
     "(?:bắt buộc chi ít nhất|không được dưới|không dưới|tối thiểu|trên|ít "
     "nhất|từ|over|minimum|min)\\s*"
-    r"(?P<amount>[0-9][0-9.,]*)\s*(?P<unit>k|nghìn|triệu|tr|đồng|đ|vnd)?\b",
+    r"(?P<amount>[0-9][0-9.,]*)\s*(?P<unit>k|nghìn|triệu|tr|đồng|đ|vnd)?\b"
+    r"(?!\s*(?:lượt|người|lần|năm))",
     re.IGNORECASE,
 )
 _BOUND_OPERATOR = (
@@ -188,6 +191,48 @@ _SPOKEN_HUNDREDS_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _THOUSAND_WORD_PATTERN = re.compile(r"(?<=[0-9])\s*ngàn\b", re.IGNORECASE)
+# "bỏ mấy cuốn từ 400 trang trở lên" removes the long books: keep the rest.
+_DROPPED_PAGE_BOUND_PATTERN = re.compile(
+    r"\b(?:bỏ|loại|trừ|bớt)\s+(?:đi\s+)?(?:mấy|những|các|hết)?\s*"
+    r"(?:cuốn|quyển|sách|bộ)?\s*(?:nào\s+)?(?:dày\s+|mỏng\s+)?"
+    r"(?P<operator>từ|trên|dưới|hơn)\s*(?P<pages>[0-9]{2,5})\s*trang"
+    r"(?:\s*trở\s*(?:lên|xuống))?",
+    re.IGNORECASE,
+)
+
+
+def _kept_page_bound(match: re.Match[str]) -> str:
+    pages = int(match.group("pages"))
+    operator = match.group("operator").casefold()
+    if operator == "từ":
+        return f"không quá {pages - 1} trang"
+    if operator in {"trên", "hơn"}:
+        return f"không quá {pages} trang"
+    return f"từ {pages} trang trở lên"
+
+
+# "180k đổ lại", "200 nghìn trở xuống" put the upper bound after the amount.
+_ACCENTLESS_BOUND_WORDS = {
+    "re hon": "rẻ hơn",
+    "mong hon": "mỏng hơn",
+    "day hon": "dày hơn",
+    "duoi": "dưới",
+    "tren": "trên",
+    "toi da": "tối đa",
+    "khong qua": "không quá",
+    "it nhat": "ít nhất",
+    "tu": "từ",
+}
+_ACCENTLESS_BOUND_PATTERN = re.compile(
+    r"\b(?P<word>re hon|mong hon|day hon|duoi|tren|toi da|khong qua|it nhat|tu)"
+    r"\s+(?=[0-9])",
+    re.IGNORECASE,
+)
+_TRAILING_MAX_PRICE_PATTERN = re.compile(
+    r"(?P<amount>[0-9][0-9.,]*\s*(?:k|nghìn|triệu|tr|đồng|đ)\b)\s*"
+    r"(?:đổ lại|đổ xuống|trở xuống|trở lại)",
+    re.IGNORECASE,
+)
 _FIELD_BOUND_PATTERN = re.compile(
     rf"(?:(?P<field>rating|điểm(?:\s+đánh giá)?|đánh giá|số trang|page count)\s*"
     rf"(?:(?P<operator>{_BOUND_OPERATOR})\s+)?(?P<amount>[0-9]+(?:[.,][0-9]+)?)"
@@ -273,7 +318,7 @@ _FOLLOW_UP_FILLER_WORDS = frozenset(
     "cho mình shop cái thế còn nữa đi ạ à ơi hả xem mỏng giá bạn về đánh giá "
     "review hay tốt rẻ đắt nhất tầm lượt chọn 1 2 3 hai ba lên thêm bỏ giữ chỉ "
     "loại trở phải ưu tiên hạ xuống nâng đổi ý ngân sách kiếm nhẹ dễ mang theo "
-    "đọc lâu muốn rồi á".split()
+    "đọc lâu muốn rồi á sợ nổi lại chút cụ thể".split()
 )
 # A follow-up that points back at books already shown ("quyển ấy", "bộ này",
 # "trong đó", "nó") names no new topic or title.
@@ -284,7 +329,7 @@ _SHOWN_BOOK_DEICTIC_PATTERN = re.compile(
 )
 # "mình lười đọc lắm", "mình thích sách đầy đủ": a remark about the reader.
 _READER_REMARK_PATTERN = re.compile(
-    r"^(?:mình|tôi|tớ|em)\s+(?:thích|lười|ghét|sợ|ngại|chán|bận)\b",
+    r"^(?:(?:mình|tôi|tớ|em)\s+)?(?:thích|lười|ghét|sợ|ngại|chán|bận)\b",
     re.IGNORECASE,
 )
 _WHICH_BOOK_PATTERN = re.compile(
@@ -455,7 +500,13 @@ Tôn Mèo Trắng Của Hắn tập 4". Then keep what they want compared.
 - Reviews of a named book: Khách hàng đánh giá sách "A" thế nào?
 - After the main sentence, keep every other question the shopper asked in \
 plain words: nội dung nói về gì, tác giả là ai, người dịch là ai, giá bao \
-nhiêu, dày bao nhiêu trang, khách hàng đánh giá thế nào, có phàn nàn gì không.
+nhiêu, dày bao nhiêu trang, khách hàng đánh giá thế nào, có phàn nàn gì không. \
+Any question about what is inside a book (story, opening, characters, setting, \
+original title, awards, who compiled it, how many lessons or stories, what \
+period it covers) becomes "nội dung nói về gì" plus the question itself, e.g. \
+Tìm sách "Bạch Dạ Hành". Nội dung nói về gì, tên gốc là gì? Questions about \
+what buyers praised or complained about become "khách hàng đánh giá thế nào, \
+có phàn nàn gì không".
 - A follow-up about books already shown ("cuốn đó", "trong đó", "cuốn nào rẻ \
 nhất", "người mua"): keep the reference words without quotes and do not \
 repeat the old topic, e.g. "Trong mấy cuốn đó cuốn nào rẻ nhất?", "Khách hàng \
@@ -1195,8 +1246,14 @@ def _spoken_amounts(message: str) -> str:
             return match.group()
         return f"{int(count or 1) * 100 + (50 if half else 0)}k"
 
+    message = _ACCENTLESS_BOUND_PATTERN.sub(
+        lambda match: _ACCENTLESS_BOUND_WORDS[match.group("word").casefold()] + " ",
+        message,
+    )
     message = _THOUSAND_WORD_PATTERN.sub(" nghìn", message)
-    return _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
+    message = _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
+    message = _DROPPED_PAGE_BOUND_PATTERN.sub(_kept_page_bound, message)
+    return _TRAILING_MAX_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
 
 
 def _parse_request_context(message: str) -> _ParsedRequestContext:
@@ -1497,8 +1554,11 @@ def _deterministic_request(
         "phạm vi",
         "hướng tới",
         "trọng tâm",
+        *_CONTENT_QUESTION_WORDS,
+    ) or _contains(_fold_accents(intent_text), *_FOLDED_CONTENT_QUESTION_WORDS)
+    has_market = _contains(lowered, "thị trường", "thống kê") or bool(
+        re.search(r"\bmarket\b", lowered)
     )
-    has_market = _contains(lowered, "thị trường", "market", "thống kê")
     has_inventory = _contains(lowered, "tồn kho", "inventory", "còn hàng")
     has_price = (
         _contains(
@@ -2871,6 +2931,45 @@ def _extract_entity_queries(message: str) -> tuple[str, ...]:
             results.append(p)
     return tuple(results)
 
+
+# Everyday questions about what is inside a book ("mở đầu bằng vụ án gì",
+# "tên gốc là gì", "từng đoạt giải gì"); answered from the knowledge base.
+_CONTENT_QUESTION_WORDS = (
+    "nhân vật",
+    "tên gốc",
+    "nguyên tác",
+    "mở đầu",
+    "bối cảnh",
+    "cốt truyện",
+    "chuyện gì",
+    "chuyến đi gì",
+    "đoạt giải",
+    "giải thưởng",
+    "sưu tầm",
+    "biên soạn",
+    "chủ biên",
+    "thời kỳ nào",
+    "nghiên cứu về",
+    "về cái gì",
+    "mô hình mấy bước",
+    "gồm mấy bài",
+    "bao nhiêu truyện",
+    "ra đời năm",
+    "xuất bản năm",
+    "viết năm",
+)
+
+def _fold_accents(text: str) -> str:
+    decomposed = unicodedata.normalize("NFD", text.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in decomposed if unicodedata.category(c) != "Mn").lower()
+
+
+_FOLDED_CONTENT_QUESTION_WORDS = tuple(
+    dict.fromkeys(
+        _fold_accents(word)
+        for word in (*_CONTENT_QUESTION_WORDS, "nội dung", "nói về", "kể về", "viết về")
+    )
+)
 
 # Everyday ways shoppers ask what buyers said or whether a rating can be
 # trusted ("có ai chê gì ko", "sao ảo", "giao thiếu cuốn"), next to the words

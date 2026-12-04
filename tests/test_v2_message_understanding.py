@@ -379,3 +379,88 @@ def test_plain_information_words_are_not_read_as_a_trust_question() -> None:
         "Thông tin được ghi trên bìa Nhà Giả Kim là gì, giá bao nhiêu?", _context()
     )
     assert "trust" not in {str(item.kind) for item in request.obligations}
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Husky và sư tôn mèo trắng nhân vật chính là ai z? tên gốc tiếng Trung là gì",
+        "Bộ Kho tàng truyện cổ tích VN là ai sưu tầm biên soạn vậy",
+        "bach da hanh mo dau bang vu an gi vay shop, ten goc tieng nhat la gi",
+        "luyen nho 3300 chu han tap 1 gom may bai, ai chu bien",
+        "Cuốn còn lại đó nghiên cứu cụ thể về cái gì?",
+    ],
+)
+def test_everyday_content_questions_require_knowledge(message: str) -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(message, _context())
+    explicit = {str(item.kind) for item in request.obligations if item.explicit}
+    assert "knowledge" in explicit
+
+
+def test_marketing_is_not_a_market_question() -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(
+        "mảng marketing với bán hàng có cuốn nào giá dưới 175 nghìn ko", _context()
+    )
+    assert "market" not in {str(item.kind) for item in request.obligations}
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("Sách du ký nào chưa tới 260 nghìn", {"max": 260000}),
+        ("Truyện tranh nào 180k đổ lại", {"max": 180000}),
+        ("Sách nấu ăn 200 nghìn trở xuống", {"max": 200000}),
+        ("bỏ mấy cuốn từ 400 trang trở lên đi", {"minp": None, "maxp": 399}),
+        ("bỏ những cuốn dưới 200 trang", {"minp": 200, "maxp": None}),
+    ],
+)
+def test_trailing_price_and_dropped_page_bounds(
+    message: str, expected: dict[str, Any]
+) -> None:
+    from app.v2.planning import _parse_request_context
+
+    parsed = _parse_request_context(message)
+    actual = {
+        "max": parsed.max_price_vnd,
+        "minp": parsed.min_page_count,
+        "maxp": parsed.max_page_count,
+    }
+    assert {key: actual[key] for key in expected} == expected
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "sợ đọc ko nổi, bỏ mấy cuốn từ 400 trang trở lên đi",
+        "chỉ giữ lại quyển nào điểm 4.8 trở lên",
+    ],
+)
+def test_condition_only_follow_ups_keep_the_remembered_topic(message: str) -> None:
+    from app.v2.planning import _follow_up_names_new_topic
+
+    assert _follow_up_names_new_topic(message) is False
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("sách phong thủy rẻ hơn 140k", {"min": None, "max": 140000}),
+        ("sach phong thuy re hon 140k, va mong hon 500 trang", {"max": 140000, "maxp": 500}),
+        ("sach nau an duoi 120k", {"max": 120000}),
+        ("Sách làm đẹp dưới 100k mà được trên 100 lượt đánh giá", {"min": None, "max": 100000}),
+    ],
+)
+def test_accentless_and_review_count_bounds(message: str, expected: dict[str, Any]) -> None:
+    from app.v2.planning import _parse_request_context
+
+    parsed = _parse_request_context(message)
+    actual = {
+        "min": parsed.min_price_vnd,
+        "max": parsed.max_price_vnd,
+        "maxp": parsed.max_page_count,
+    }
+    assert {key: actual[key] for key in expected} == expected
