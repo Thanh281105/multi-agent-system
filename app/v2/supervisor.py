@@ -1342,9 +1342,19 @@ def _obligation_satisfied(
             for product_id in obligation.product_ids
         )
     if obligation.kind == EvidenceObligationKind.COMPARISON:
-        return len(candidates) >= 2 and any(
-            result.operation.capability in {"product.compare", "product.rank"}
-            and _output_count(result, "products") >= 2
+        if len(candidates) >= 2:
+            return any(
+                result.operation.capability in {"product.compare", "product.rank"}
+                and _output_count(result, "products") >= 2
+                for result in usable
+            )
+        # A suggestion whose filters leave a single book has nothing to compare
+        # it with: the complete search result is the answer, not a failure.
+        return len(candidates) == 1 and any(
+            result.operation.capability in {"product.catalog.search", "product.rank"}
+            and not result.operation.parameters.get("entity_queries")
+            and _output_count(result, "products") == 1
+            and int(result.operation.parameters.get("candidate_limit") or 0) > 1
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.PRICE:

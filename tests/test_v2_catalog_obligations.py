@@ -220,3 +220,39 @@ def test_empty_catalog_assessment_preserves_missing_obligation():
     )
     assert assessment.missing_obligation_ids == ("obl_catalog",)
     assert assessment.fulfilled_obligation_ids == ()
+
+
+def _search_read(capability, product_ids, **parameters):
+    operation = type(
+        "Operation",
+        (),
+        {"capability": capability, "parameters": {"candidate_limit": 3, **parameters}},
+    )()
+    return type(
+        "Read",
+        (),
+        {
+            "status": TaskStatus.SUCCESS,
+            "operation": operation,
+            "output": {"products": [{"product_id": pid} for pid in product_ids]},
+        },
+    )()
+
+
+def test_suggestion_with_a_single_matching_book_needs_no_second_candidate():
+    from app.v2.supervisor import _obligation_satisfied
+
+    obligation = EvidenceObligation(
+        obligation_id="obl_compare",
+        kind=EvidenceObligationKind.COMPARISON,
+        description="candidate comparison",
+        explicit=False,
+    )
+    single = _search_read("product.rank", (67,))
+    assert _obligation_satisfied(obligation, (single,), (67,))
+    # A named comparison that found only one of its books stays incomplete.
+    named = _search_read("product.rank", (67,), entity_queries=["A", "B"])
+    assert not _obligation_satisfied(obligation, (named,), (67,))
+    # So does a search that was only asked for one book.
+    capped = _search_read("product.rank", (67,), candidate_limit=1)
+    assert not _obligation_satisfied(obligation, (capped,), (67,))
