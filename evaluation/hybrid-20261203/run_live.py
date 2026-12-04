@@ -8,6 +8,7 @@ Hai bộ câu hỏi:
 - ``heldout3``: bộ held-out thứ ba, soạn mù sau rules-v3 và bản sửa câu hỏi nối tiếp.
 - ``heldout4``: bộ held-out thứ tư, soạn mù sau bản sửa hiểu câu hỏi tự nhiên (ad99bdd).
 - ``heldout4-after-fix``: cùng bộ thứ tư, chạy lại sau các sửa lỗi chọn từ lỗi của chính bộ này (không sạch).
+- ``heldout3-after-fix``: bộ thứ ba chạy lại sau a0106f2 (sửa chọn từ lỗi bộ thứ tư; bộ thứ ba đã được đọc cho ad99bdd).
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -73,6 +74,12 @@ SPLITS = {
     "heldout4-after-fix": (
         HERE / "heldout4-cases.json",
         "872ccad23b35f0b9fa6d738027a85920661b38a94a870f74df355ef7d599a8fd",
+    ),
+    # Third set again after a0106f2, whose fixes came from heldout4 failures
+    # only (heldout3 had been read for ad99bdd, so it is not clean either).
+    "heldout3-after-fix": (
+        HERE / "heldout3-cases.json",
+        "a115aa78dc18f64e73192fec08141a10fa275db21c832c85b35072e01bd83256",
     ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
