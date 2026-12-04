@@ -9,6 +9,7 @@ Hai bộ câu hỏi:
 - ``heldout4``: bộ held-out thứ tư, soạn mù sau bản sửa hiểu câu hỏi tự nhiên (ad99bdd).
 - ``heldout4-after-fix``: cùng bộ thứ tư, chạy lại sau các sửa lỗi chọn từ lỗi của chính bộ này (không sạch).
 - ``heldout3-after-fix``: bộ thứ ba chạy lại sau a0106f2 (sửa chọn từ lỗi bộ thứ tư; bộ thứ ba đã được đọc cho ad99bdd).
+- ``heldout5``: bộ held-out thứ năm, soạn mù sau a0106f2 và 1e183e7, hỏi trên kho books-v4.
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -33,6 +34,12 @@ MODEL = "gpt-5.4-mini-2026-03-17"
 # books-v3 corpus (104/200 titles) published on 2026-12-03.
 CORPUS_ID = "cor_d435648f35741ce8c3d092761e2b1f5b9ecacd79176f9d6bfdcc9b144d51"
 INDEX_ID = "idx_4ce18306bae7890df121acf35b104abcd5d67208bf3d51997e90dd9ddbbf"
+# books-v4 corpus (170/200 titles) published on 2026-12-04.
+CORPUS_V4 = (
+    "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
+    "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
+)
+SPLIT_CORPUS = {"heldout5": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -81,6 +88,12 @@ SPLITS = {
         HERE / "heldout3-cases.json",
         "a115aa78dc18f64e73192fec08141a10fa275db21c832c85b35072e01bd83256",
     ),
+    # Fifth held-out set, written blind after a0106f2 and 1e183e7, with
+    # knowledge facts from the books-v4 corpus; never used to tune the system.
+    "heldout5": (
+        HERE / "heldout5-cases.json",
+        "5780d1b6c1433bf062f8d381f52a2db1c50aed2e0c669615c4912b5960ce8bd9",
+    ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
         "4a1f623b92d20687688c3af7ba9d82c32a4c1087709d218b0bb540451a341013",
@@ -89,6 +102,7 @@ SPLITS = {
 
 
 def runtime_env(split: str) -> dict[str, str]:
+    corpus_id, index_id = SPLIT_CORPUS.get(split, (CORPUS_ID, INDEX_ID))
     return {
         "MODEL_RUNTIME_MODE": "required",
         "OPENAI_MODEL": MODEL,
@@ -99,8 +113,8 @@ def runtime_env(split: str) -> dict[str, str]:
         "EMBEDDING_BACKEND": "openai",
         "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
         "OPENAI_EMBEDDING_DIMENSIONS": "1536",
-        "V2_CORPUS_VERSION_ID": CORPUS_ID,
-        "V2_INDEX_MANIFEST_ID": INDEX_ID,
+        "V2_CORPUS_VERSION_ID": corpus_id,
+        "V2_INDEX_MANIFEST_ID": index_id,
         "V2_BUDGET_ACCOUNT_ID": f"hybrid-{split}-account-20261203",
         "OPENAI_CIRCUIT_FAILURE_THRESHOLD": "20",
         "OPENAI_MAX_CONCURRENCY": "1",
