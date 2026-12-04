@@ -221,6 +221,12 @@ Other measurements:
   written answer. On that replay task completion went from 0.10 (10 turns)
   to 0.15 (20 turns); these questions were used to find the fix, and the
   sample is too small to show a real gain. Cause (1) is not fixed.
+  1e183e7 then made aspect terms match whole words only ("rẻ" no longer
+  matches inside "trẻ", "giá" inside "giáo") and added reader-fit themes
+  (age fit, abridged vs. original, outdated view). Replay of the same 10
+  questions × 4 runs: 2/40 → 4/40 completed, within noise and not unseen.
+  Many gold answers need what reviewers actually wrote; the tools return only
+  counts and themes, never review text (privacy rule), so this limit stays.
 - **The 30% token target (H2) depends on the set.** Always-SA uses 19.6%
   fewer tokens than always-MA on `heldout-after-fix` (4,108 vs. 5,112 per
   turn), 29.0% on `heldout3` and 34.3% on `heldout4`; Hybrid (= SA) meets
