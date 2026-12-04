@@ -1,6 +1,6 @@
 # Round 5 (2026-12-03/04): question understanding, router and knowledge base
 
-Branch `round5-question-understanding`. Same model (`gpt-5.4-nano`), judge,
+Branch `round5-question-understanding`. Same model (`gpt-5.4-mini`), judge (`gpt-6-luna`),
 pass criteria (H1–H3) and analysis code as round 4
 (`../hybrid-20261202/`, `docs/preregistration-hybrid-routing-20261202.md`).
 No human grader was used.
@@ -13,6 +13,9 @@ No human grader was used.
 | Question understanding | fuzzy title matching (accents, filler segments, one typo) | 6f67586, 2585451 |
 | Question understanding | follow-ups such as "trong đám đó" use the books already shown | bc02221, 11a2c57 |
 | Question understanding | shopper catalogue also matches accent-free and misspelt titles | b54105e |
+| Question understanding | a suggestion whose filters leave one book is answered; a topic named like a title resolves when one book matches; spoken prices ("dưới 1 trăm", "trăm rưỡi"), "dày hơn N trang", filler-only follow-ups | fc94d80, 05dee60, 161f7ca |
+| Question understanding | a book with no knowledge source still gets its catalogue facts, with the gap stated, instead of a refusal | 94391c9 |
+| Question understanding | topic alternatives ("chiêm tinh, tarot") and everyday words for categories ("nuôi dạy con" → parenting) | 0163bb6 |
 | Router | rules-v2: only a comparison of ≥2 named books goes to MA | cca185c |
 | Knowledge retrieval | with >64 sources, search every source instead of failing | a55a7c7 |
 | Evaluation | benchmark tenant fixed to `default` | 9c24217 |
@@ -42,6 +45,8 @@ of turns).
 | `test-rerun` | round-4 test set, 92 conversations | no: seen in round 4 | sa, ma, hybrid | $8.07 |
 | `heldout` | new set `heldout-cases.json`, 82 conversations, 98 graded turns | yes, except 4 cases seen in a smoke run (ho_033, ho_043, ho_053, ho_065) | sa, ma, hybrid, hybrid without retrieval | $7.31 |
 | `heldout-after-fix` | same new set | **no**: the two pipeline bugs below were found by reading `heldout` failures | same 4 | $8.55 |
+| `heldout2` | second new set `heldout2-cases.json`, 48 conversations, 59 graded turns, written blind after fc94d80–161f7ca | yes | sa, ma, hybrid | $3.85 |
+| `heldout2-after-fix` | same second set | **no**: 94391c9 and 0163bb6 were chosen by reading `heldout2` failures | sa, hybrid | $2.85 |
 
 Each variant ran every conversation 5 times. Raw observations, judge journals
 and calibration files are in `results/<run>/raw/`.
@@ -68,6 +73,8 @@ Task completion (share of graded turns, 490 per variant on the held-out set,
 | `test-rerun` | 0.297 | 0.301 | 0.299 | – |
 | `heldout` | 0.198 | 0.202 | 0.196 | 0.157 |
 | `heldout-after-fix` | 0.269 | 0.255 | 0.257 | 0.186 |
+| `heldout2` | 0.339 | 0.325 | 0.319 | – |
+| `heldout2-after-fix` | 0.451 | – | 0.468 | – |
 
 Pass criteria (fixed in round 4, unchanged):
 
@@ -76,6 +83,7 @@ Pass criteria (fixed in round 4, unchanged):
 | `test-rerun` | −0.19 [−3.30; 2.83] → not met | 20.9% fewer, faster → not met | descriptive only (6 needs-MA turns) |
 | `heldout` | −0.61 [−3.76; 2.38] → not met | 17.5% fewer, faster → not met | descriptive only (2 needs-MA turns) |
 | `heldout-after-fix` | +0.20 [−2.71; 3.02] → met | 17.9% fewer, faster → not met | descriptive only (4 needs-MA turns) |
+| `heldout2` | −0.68 [−4.44; 3.27] → not met | 22.4% fewer, faster → not met | descriptive only (1 needs-MA turn) |
 
 Other measurements:
 
@@ -88,12 +96,42 @@ Other measurements:
 - **Question understanding.** After the two fixes, Hybrid answered 284 of 505
   turns instead of 214, and asked back on 113 instead of 164. "Single lookup"
   questions went from 0.17 to 0.53 task completion.
+- **Second held-out set.** On `heldout2` (295 graded turns per variant on
+  59 turns) the three fixes fc94d80–161f7ca were already in; task completion
+  was 0.32–0.34 for all three variants. Reading its failures showed two more
+  general causes: (1) a question that also asked about a book's content
+  was refused whenever that book had no knowledge source (96 of 200 books),
+  even though author, price and pages were found; (2) topics such as
+  "chiêm tinh, tarot" or "nuôi dạy con" did not match the catalogue's
+  category names. After fixing both (`heldout2-after-fix`, not clean):
+  Hybrid 0.319 → 0.468 (+14.9 pp [6.7; 24.5], cluster bootstrap over
+  conversations, `compare_heldout2.py`), SA 0.339 → 0.451 (+11.2 pp
+  [3.0; 20.4]); asking back fell from 72 to 39 turns of 295. By category
+  (Hybrid): multi-constraint 0.40 → 0.89, constrained suggestion 0.43 → 0.71,
+  single lookup 0.34 → 0.54, comparison 0.12 → 0.36; multi-turn memory
+  (0.22 → 0.29), review/trust (0.28) and multi-expert (0.30 → 0.23) are still
+  weak. Tokens per turn rose about 17% because more turns are now answered.
+  The judge was not recalibrated on this rerun.
 - **The 30% token target (H2) cannot be reached on this task.** Even always-SA
   uses only 19.6% fewer tokens than always-MA on `heldout-after-fix` (4,108 vs.
   5,112 per turn), so no router can save 30%.
 - **MA is not better than SA.** MA − SA: +0.41 pp [−1.88; 2.60] on `heldout`,
   −1.43 pp [−4.30; 1.70] on `heldout-after-fix`. A perfect router (oracle)
   would gain at most 0.8–2.5 pp over always-SA.
+- **Why no router can score well on H3 here.** A turn is labelled "needs MA"
+  when MA passes at least 2 more of its 5 runs than SA. These labels do not
+  repeat: on the same 82 conversations, `heldout` labels ho_040#1 and
+  ho_065#3, `heldout-after-fix` labels ho_005#1, ho_055#1, ho_076#1 and
+  ho_082#2 (no overlap), and ho_065#3 flips to "SA +2". MA wins and SA wins
+  fall in the same question types (e.g. multi_expert: MA +2 on test_059 and
+  test_066, SA +4 on test_058). A rule cannot predict a label that is mostly
+  run-to-run noise, so the measured TP = 0 says more about the label than the
+  router.
+- **Escalation was checked offline and rejected.** "SA first, MA only when SA
+  abstains or asks back" (simulated by pairing SA and MA runs of the same turn)
+  would add 1.4–1.7 pp over always-SA but escalate 43–59% of turns and use
+  more tokens than always-MA (5,192 vs. 5,093 per turn after the fixes). The
+  efficient choice the data support is SA by default, as rules-v2 does.
 - **Judge calibration now passes.** Disagreement with the gpt-5.4-nano
   reference: 6.7% (`heldout`), 11.7% (`heldout-after-fix`), 23.3%
   (`test-rerun`); with gpt-5.4-mini: 10.0%, 20.0%, 16.7%; with the
@@ -105,10 +143,14 @@ Other measurements:
 - The new held-out set and its answer keys were written by an AI assistant
   from the catalogue and the knowledge base (`authoring-notes.md`); no person
   checked them.
-- Only `heldout` is a held-out measurement, and it still contains 4 cases
-  seen in the smoke run. `test-rerun` and `heldout-after-fix` were seen
-  during development.
+- Clean held-out measurements: `heldout` (with 4 cases seen in a smoke run)
+  and `heldout2`. `test-rerun`, `heldout-after-fix` and `heldout2-after-fix`
+  were seen during development, so their gains are optimistic.
+- `heldout2` was written by a separate AI assistant that did not read the
+  pipeline code, tests or earlier results (`heldout2-authoring-notes.md`).
+- Judge calibration on `heldout2`: disagreement 20.0% with gpt-5.4-nano,
+  11.7% with gpt-5.4-mini, 24.0% with the number rule (threshold 25%).
 - H3 cannot be tested: 2–6 turns per set need MA, too few for the planned
   analysis.
-- Total API spend for round 5: about $27 of the $40 allowed (runs, judging,
+- Total API spend for round 5: about $35 of the $40 allowed (runs, judging,
   calibration and retrieval checks).

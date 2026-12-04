@@ -1,0 +1,8 @@
+heldout2 sa_rag tc=0.339 n=295 {'answered': 167, 'abstained': 51, 'needs_clarification': 77} tok=3826
+heldout2 hybrid_rag tc=0.319 n=295 {'answered': 168, 'abstained': 55, 'needs_clarification': 72} tok=4013
+heldout2-after-fix sa_rag tc=0.451 n=295 {'answered': 218, 'abstained': 37, 'needs_clarification': 40} tok=4459
+heldout2-after-fix hybrid_rag tc=0.468 n=295 {'answered': 218, 'needs_clarification': 39, 'abstained': 38} tok=4725
+sa_rag after-before +11.19 pp [+2.95; +20.36]
+hybrid_rag after-before +14.92 pp [+6.67; +24.52]
+heldout2 {'comparison': 0.12, 'constrained_suggestion': 0.43, 'insufficient_conflict': 0.7, 'multi_constraint': 0.4, 'multi_expert': 0.3, 'multi_turn_memory': 0.22, 'review_trust': 0.28, 'single_lookup': 0.34}
+heldout2-after-fix {'comparison': 0.36, 'constrained_suggestion': 0.71, 'insufficient_conflict': 0.7, 'multi_constraint': 0.89, 'multi_expert': 0.23, 'multi_turn_memory': 0.29, 'review_trust': 0.28, 'single_lookup': 0.54}
