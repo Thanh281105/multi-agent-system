@@ -124,6 +124,17 @@ def fuzzy_title_score(query: str, product: Product) -> float:
     return best
 
 
+def category_words_match(query: str, category: str | None) -> bool:
+    """Whether every meaningful query word is a word of the category, in any
+    order ("tô màu cho người lớn" for "Sách Tô Màu Dành Cho Người Lớn")."""
+
+    words = [word for word in fold_text(query).split() if word not in _FUZZY_STOPWORDS]
+    if not words or not category:
+        return False
+    held = set(fold_text(category).split())
+    return all(word in held for word in words)
+
+
 class EcommerceRepository:
     """Database access object with no knowledge of an LLM provider."""
 
@@ -270,6 +281,14 @@ class EcommerceRepository:
                 author=author,
                 publisher=publisher,
             )
+        if not products and query and not (title_only or author or publisher):
+            # A topic whose words are out of the category's order.
+            statement = _build_statement(None).limit(None)
+            products = [
+                product
+                for product in self.session.scalars(statement).unique().all()
+                if category_words_match(query, product.category)
+            ][:limit]
 
         return [_product_summary(product) for product in products]
 

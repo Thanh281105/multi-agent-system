@@ -63,3 +63,33 @@ def test_one_typo_in_a_long_word_still_matches_but_not_a_volume() -> None:
     assert fuzzy_title_score("Truyện Cổ Grimm 1", grim1) > 0  # type: ignore[arg-type]
     assert fuzzy_title_score("Truyện Cổ Grimm 2", grim1) == 0  # type: ignore[arg-type]
     assert fuzzy_title_score("Truyện Cổ Gr 1", grim1) == 0  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("query", "category"),
+    [
+        ("tô màu cho người lớn", "Sách Tô Màu Dành Cho Người Lớn"),
+        ("shop ơi truyện kinh dị", "Truyện kinh dị"),
+        ("sach nau an", "Sách Nấu ăn"),
+    ],
+)
+def test_topic_words_match_the_category_in_any_order(query: str, category: str) -> None:
+    from app.repositories.ecommerce import category_words_match
+
+    assert category_words_match(query, category)
+
+
+@pytest.mark.parametrize(
+    ("query", "category"),
+    [
+        ("tô màu cho bé", "Sách Tô Màu Dành Cho Người Lớn"),
+        ("shop ơi", "Truyện kinh dị"),
+        ("truyện kinh dị", None),
+    ],
+)
+def test_a_topic_word_missing_from_the_category_does_not_match(
+    query: str, category: str | None
+) -> None:
+    from app.repositories.ecommerce import category_words_match
+
+    assert not category_words_match(query, category)
