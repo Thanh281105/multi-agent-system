@@ -209,6 +209,8 @@ Second held-out set & 33.90 & 32.54 & 31.86 & --\\
 Second set after two more fixes & 45.08 & -- & 46.78 & --\\
 Third held-out set (4 runs) & = Hybrid & 32.38 & 30.33 & --\\
 Fourth held-out set (4 runs) & 29.92 & 29.92 & 27.87 & --\\
+Third set after the last fix (not clean) & = Hybrid & -- & 42.62 & --\\
+Fourth set after the last fix (not clean) & = Hybrid & -- & 39.34 & --\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -224,6 +226,8 @@ Fourth held-out set (4 runs) & 29.92 & 29.92 & 27.87 & --\\
 \textbf{Round 5 against the older code.} To check that the round as a whole helped, the code before this round (with only the user fix above added, so that its retrieval works) was run on the third held-out set, which neither version was tuned on. Task completion rose from 20.9\% to 30.3\%, a gain of 9.4 \pp{} (1.9 to 18.2), at the same cost; asking back fell from 92 to 60 of 244 turns, and questions with several conditions rose from 14\% to 57\%.
 
 \textbf{A fourth held-out set checked the last question-understanding fix.} Reading the third set's failures showed that everyday questions about a book's content (``nhân vật chính là ai'', ``tên gốc'', ``ai chủ biên''), accent-free or spoken price bounds (``re hon 140k'', ``180k đổ lại'') and follow-ups that only change a condition were misread; these were fixed. A fourth set was then written in the same blind way (48 conversations, 61 graded turns, four runs). SA and MA both scored 29.9\% and the Hybrid 27.9\%. Because the Hybrid now sends every turn to SA, the 2 \pp{} gap between Hybrid and SA is the difference between two runs of the same setup. Single lookups reached 57\%, but the sets differ, so this alone does not prove that the fix helped; overall task completion on unseen questions stays near 28--30\%.
+
+	extbf{A last fix, measured on the third and fourth sets again (not clean).} Reading the fourth set's failures showed two causes. On a first turn the system treated the shopper's whole sentence as a remembered topic, so it searched the catalogue with the raw sentence and found nothing. It also refused a suggestion when the knowledge base covered only some of the books it found. Both were fixed, together with slang amounts (``2 xị'', ``1 củ'') and titles named twice. The Hybrid then rose on the fourth set from 27.9\% to 39.3\%, a gain of 11.5 \pp{} (3.7 to 20.8). On the third set it rose from 30.3\% to 42.6\%, a gain of 12.3 \pp{} (5.4 to 20.3), which is 10.3 \pp{} above MA (3.0 to 18.2) and 21.7 \pp{} above the code before the round. Asking back fell from 43 to 24 and from 60 to 37 of 244 turns. Constrained suggestions gained most (29\% to 64\% and 54\% to 96\%), while review questions stayed at 0--10\%. Neither result is clean: the fourth set's failures chose this fix, and the third set had been read for the previous one. The third set is the less biased of the two for this fix, and it shows the same gain. No unused knowledge sources remain for a fifth unseen set.
 
 \subsection{Results against the Pass Criteria}
 
@@ -260,7 +264,7 @@ The simplified router sent about 9\% of turns to the team, against 45\% in round
 
 \textbf{The judge now passes its check.} Disagreement with the two reference models was 6.7--23.3\% and with the number-matching rule 20.5--24.0\%, all below the 25\% threshold fixed in round 4 (round 4 itself failed it with 30\%). The judge has still not been compared with human graders.
 
-\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 42 US dollars; the cap was raised from 40 to 70 dollars during the round.
+\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 45 US dollars; the cap was raised from 40 to 70 dollars during the round.
 
 \section{Discussion}
 
