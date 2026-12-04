@@ -1,0 +1,7 @@
+heldout4 hybrid_rag tc=0.279 turns=244 {'answered': 158, 'needs_clarification': 43, 'abstained': 41, 'failed': 2} tokens/turn=5031
+heldout4 sa_rag tc=0.299 turns=244 {'answered': 160, 'needs_clarification': 43, 'abstained': 39, 'failed': 2} tokens/turn=4964
+heldout4-after-fix hybrid_rag tc=0.393 turns=244 {'answered': 193, 'needs_clarification': 24, 'abstained': 26, 'failed': 1} tokens/turn=5712
+after-fix - Hybrid before +11.48 pp [+3.68; +20.75]
+after-fix - SA before +9.43 pp [+1.17; +19.07]
+before {'comparison': 0.35, 'constrained_suggestion': 0.29, 'insufficient_conflict': 0.5, 'multi_constraint': 0.43, 'multi_expert': 0.0, 'multi_turn_memory': 0.19, 'review_trust': 0.1, 'single_lookup': 0.57}
+after {'comparison': 0.4, 'constrained_suggestion': 0.64, 'insufficient_conflict': 0.56, 'multi_constraint': 0.79, 'multi_expert': 0.21, 'multi_turn_memory': 0.21, 'review_trust': 0.1, 'single_lookup': 0.54}

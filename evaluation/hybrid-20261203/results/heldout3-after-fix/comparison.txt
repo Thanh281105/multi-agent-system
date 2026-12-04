@@ -1,0 +1,9 @@
+heldout3 hybrid_rag tc=0.303 turns=244 {'answered': 140, 'needs_clarification': 60, 'abstained': 37, 'failed': 7} tokens/turn=3741
+heldout3 ma_rag tc=0.324 turns=244 {'answered': 140, 'needs_clarification': 62, 'abstained': 33, 'failed': 9} tokens/turn=5268
+v4-vs-round5-heldout3 hybrid_rag tc=0.209 turns=244 {'answered': 122, 'abstained': 23, 'needs_clarification': 92, 'failed': 7} tokens/turn=3450
+heldout3-after-fix hybrid_rag tc=0.426 turns=244 {'answered': 167, 'needs_clarification': 37, 'abstained': 37, 'failed': 3} tokens/turn=4747
+after-fix - Hybrid before +12.30 pp [+5.43; +20.34]
+after-fix - MA before +10.25 pp [+3.03; +18.22]
+after-fix - v4 Hybrid before +21.72 pp [+13.08; +31.47]
+before {'comparison': 0.15, 'constrained_suggestion': 0.54, 'insufficient_conflict': 0.44, 'multi_constraint': 0.57, 'multi_expert': 0.12, 'multi_turn_memory': 0.3, 'review_trust': 0.05, 'single_lookup': 0.18}
+after {'comparison': 0.1, 'constrained_suggestion': 0.96, 'insufficient_conflict': 0.56, 'multi_constraint': 0.57, 'multi_expert': 0.5, 'multi_turn_memory': 0.38, 'review_trust': 0.0, 'single_lookup': 0.29}
