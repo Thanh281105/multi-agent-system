@@ -1534,7 +1534,7 @@ def _deterministic_request(
         _FIELD_BOUND_PATTERN.sub(" ", intent_text),
     )
     write_requested = any(word in lowered for word in _WRITE_WORDS)
-    has_compare = _contains(lowered, "so sánh", "compare", "khác nhau")
+    has_compare = _contains(lowered, "so sánh", "compare", "khác nhau", "khác gì")
     has_recommendation = _contains(
         lowered,
         "gợi ý",
@@ -1543,6 +1543,9 @@ def _deterministic_request(
         "nên đọc",
     )
     has_review = _contains(review_text, *_REVIEW_WORDS)
+    has_catalog_field = _contains(intent_text, *_CATALOG_FIELD_WORDS) or _contains(
+        _fold_accents(intent_text), *_FOLDED_CATALOG_FIELD_WORDS
+    )
     has_trust = _contains(lowered, *_TRUST_WORDS)
     has_knowledge = _contains(
         intent_text,
@@ -1573,6 +1576,7 @@ def _deterministic_request(
         "hướng tới",
         "trọng tâm",
         *_CONTENT_QUESTION_WORDS,
+        *_SCOPE_QUESTION_WORDS,
     ) or _contains(_fold_accents(intent_text), *_FOLDED_CONTENT_QUESTION_WORDS)
     has_market = _contains(lowered, "thị trường", "thống kê") or bool(
         re.search(r"\bmarket\b", lowered)
@@ -1625,7 +1629,12 @@ def _deterministic_request(
         template_id = "merchant_read"
         capabilities_list.extend(("merchant.catalog.read", "merchant.inventory.read"))
     elif has_knowledge and (
-        has_compare or has_recommendation or has_review or has_trust or has_price
+        has_compare
+        or has_recommendation
+        or has_review
+        or has_trust
+        or has_price
+        or has_catalog_field
     ):
         intent = "catalog_knowledge"
         template_id = f"{mode.value}_catalog_knowledge"
@@ -1653,6 +1662,7 @@ def _deterministic_request(
             or has_review
             or has_trust
             or has_price
+            or has_catalog_field
         )
         is_multi_constraint = has_price and (
             min_rating is not None
@@ -3024,11 +3034,62 @@ def _fold_accents(text: str) -> str:
     return "".join(c for c in decomposed if unicodedata.category(c) != "Mn").lower()
 
 
+# What a book covers or whom it is for, and how two books differ ("khác gì
+# nhau", "tập trung vào gì", "cho độ tuổi nào", "luật số mấy").
+_SCOPE_QUESTION_WORDS = (
+    "khác gì",
+    "khác nhau",
+    "tập trung vào",
+    "dành cho ai",
+    "độ tuổi",
+    "lứa tuổi",
+    "cho tuổi",
+    "thể loại",
+    "nước nào",
+    "luật số",
+    "số mấy",
+    "hiệu lực",
+    "quy định",
+    "phương pháp gì",
+)
 _FOLDED_CONTENT_QUESTION_WORDS = tuple(
     dict.fromkeys(
         _fold_accents(word)
-        for word in (*_CONTENT_QUESTION_WORDS, "nội dung", "nói về", "kể về", "viết về")
+        for word in (
+            *_CONTENT_QUESTION_WORDS,
+            *_SCOPE_QUESTION_WORDS,
+            "nội dung",
+            "nói về",
+            "kể về",
+            "viết về",
+        )
     )
+)
+# Fields the catalogue holds ("dày ko", "mấy trang", "tặng kèm gì"); a content
+# question that also asks one of these needs the catalogue as well.
+_CATALOG_FIELD_WORDS = (
+    "dày",
+    "mỏng",
+    "bao nhiêu trang",
+    "mấy trang",
+    "số trang",
+    "nhà xuất bản",
+    "nxb",
+    "mấy sao",
+    "tặng kèm",
+    "quà tặng",
+    "bookmark",
+    "bìa cứng",
+    "bìa mềm",
+)
+# Accent-free forms only where folding cannot collide ("day" would also be
+# "dạy").
+_FOLDED_CATALOG_FIELD_WORDS = (
+    "bao nhieu trang",
+    "may trang",
+    "so trang",
+    "nha xuat ban",
+    "tang kem",
 )
 
 # Everyday ways shoppers ask what buyers said or whether a rating can be
@@ -3045,6 +3106,18 @@ _REVIEW_WORDS = (
     "người mua kêu",
     "mọi người nói",
     "feedback",
+    # Opinions only buyers can give ("dịch có hay ko", "có dễ hiểu ko").
+    "có hay",
+    "dịch có",
+    "dịch hay",
+    "dễ hiểu",
+    "có hiểu",
+    "hiểu nổi",
+    "bổ ích",
+    "đáng mua",
+    "người mua thấy",
+    "người đọc thấy",
+    "đóng gói",
 )
 _TRUST_WORDS = (
     "complaint",

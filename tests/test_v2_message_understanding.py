@@ -399,6 +399,64 @@ def test_everyday_content_questions_require_knowledge(message: str) -> None:
     assert "knowledge" in explicit
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Nhà Giả Kim kể về chuyện gì, cuốn này dày ko shop",
+        "Đắc Nhân Tâm của ai viết vậy, mỏng hay dày, bao nhiêu trang",
+        "Tuổi thơ dữ dội thể loại gì, mấy sao, có tặng kèm gì ko",
+    ],
+)
+def test_content_question_with_catalog_fields_also_reads_the_catalog(
+    message: str,
+) -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(message, _context())
+    assert "knowledge.retrieve" in request.capabilities
+    assert "product.catalog.search" in request.capabilities
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Đắc Nhân Tâm của ai viết, người mới đọc có dễ hiểu ko",
+        "Muôn kiếp nhân sinh nói về gì, bản này dịch có hay ko",
+        "Sapiens viết về gì, người mua thấy có bổ ích không",
+    ],
+)
+def test_content_question_with_an_opinion_also_reads_reviews(message: str) -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(message, _context())
+    explicit = {str(item.kind) for item in request.obligations if item.explicit}
+    assert {"knowledge", "review"} <= explicit
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Nhà Giả Kim với Hành Trình Về Phương Đông khác gì nhau, cuốn nào rẻ hơn",
+        "Sách Python cơ bản và Python nâng cao mỗi cuốn tập trung vào gì",
+        "Hai cuốn cẩm nang này cuốn nào dành cho độ tuổi nhỏ hơn",
+        "luat dat dai ben shop la luat so may, co hieu luc tu khi nao",
+    ],
+)
+def test_difference_and_scope_questions_require_knowledge(message: str) -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(message, _context())
+    explicit = {str(item.kind) for item in request.obligations if item.explicit}
+    assert "knowledge" in explicit
+
+
+def test_price_only_question_does_not_require_knowledge() -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request("Nhà Giả Kim giá bao nhiêu vậy shop", _context())
+    assert "knowledge.retrieve" not in request.capabilities
+
+
 def test_marketing_is_not_a_market_question() -> None:
     from app.v2.planning import _deterministic_request
 
