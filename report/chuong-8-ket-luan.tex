@@ -26,7 +26,7 @@ From the five experimental rounds, the team draws four conclusions. Their scope 
 
     \item \textbf{On this task the team of specialists rarely beats a single agent, so the router should send little to it.} In Round 4 the router sent 45\% of turns to the team without a gain in accuracy. Round 5 sent only comparisons of named books (about 9\%), which kept accuracy and saved more. MA was never significantly better than SA, and an ideal router could have gained at most 0.8--3.8 \pp{} over SA. The 30\% saving target set in advance cannot be met here, because even always-SA saves only about 20\%.
 
-    \item \textbf{Question understanding matters most; it has improved but is still weak.} For the same question type, the completion rate fell from 94\% to about 6\% when switching from templated to natural questions. Round 5 made title matching tolerate missing accents, filler words and typing mistakes; on the new set this raised single-lookup completion from 17\% to 53\%, but overall task completion is still only 20--30\%.
+    \item \textbf{Question understanding matters most; it has improved but is still weak.} For the same question type, the completion rate fell from 94\% to about 6\% when switching from templated to natural questions. Round 5 made title matching tolerate missing accents, filler words and typing mistakes; on the new set this raised single-lookup completion from 17\% to 53\%. On a second unseen set the setups scored 32--34\%, and two more fixes found there (answering the catalogue part when a book has no knowledge source, and matching everyday topic words) raised the Hybrid to 47\% on a rerun of that set. Multi-turn, review and multi-specialist questions remain weak.
 \end{enumerate}
 
 The practical lesson for building agentic chatbots is that the value comes first from understanding the question and finding the right item, from grounding answers in retrieved, cited sources and from strict program control, and only then from how the agents are organised. Retrieval can only help once the earlier stages work. A team of agents should be called when a request truly needs it, not for every request; this is the design the chatbot follows, and the router can be tuned further once a task shows clear differences between the two paths.
@@ -44,20 +44,20 @@ The team gathers here the limitations mentioned throughout the report.
 
 \textbf{Evaluation limitations.}
 \begin{itemize}
-    \item Small scale: 60 conversations around 13 titles in rounds 2 and 3, 92 in round 4 and 82 new ones in round 5. The experiments lack the power to detect small differences.
-    \item The judge is a language model and has not been cross-checked against human graders. It failed its check against a second model in round 4 (30\% disagreement against a 25\% threshold) and passed it in every run of round 5 (6.7--23.8\%).
+    \item Small scale: 60 conversations around 13 titles in rounds 2 and 3, 92 in round 4 and 82 + 48 new ones in round 5. The experiments lack the power to detect small differences.
+    \item The judge is a language model and has not been cross-checked against human graders. It failed its check against a second model in round 4 (30\% disagreement against a 25\% threshold) and passed it in every run of round 5 (6.7--24.0\%).
     \item The Round 2 held-out set was viewed many times during development.
     \item The Round 3, 4 and 5 questions and answer keys were written by an AI assistant; Round 3 hit a floor effect in four of the six conversation types.
-    \item In round 5 only the first run on the new set is a held-out measurement (four of its 82 conversations were seen in a trial run); the rerun after two fixes and the rerun of the round 4 test set were seen during development.
+    \item In round 5 only the first runs on the two new sets are held-out measurements (four of the first set's 82 conversations were seen in a trial run); the reruns after fixes and the rerun of the round 4 test set were seen during development. Both new sets were written by AI assistants and not checked by a person.
     \item Too few turns need the team of specialists (2--6 per set) to judge the router's choices statistically.
     \item Only one language model and one domain were tested.
 \end{itemize}
 
 \textbf{System limitations.}
 \begin{itemize}
-    \item The task completion rate was below 50\% in Round 2, about 20\% in Round 3, 23--26\% in Round 4 and 20--30\% in Round 5.
+    \item The task completion rate was below 50\% in Round 2, about 20\% in Round 3, 23--26\% in Round 4 and 20--34\% on unseen sets in Round 5 (47\% on a rerun after fixes).
     \item The two conversation types ``Comparison, recommendation'' and ``Sales, management'' are almost not handled at all.
-    \item Question understanding and finding suitable books are more robust than before but still often end in asking back (22--32\% of Hybrid turns in round 5).
+    \item Question understanding and finding suitable books are more robust than before but still often end in asking back (22--32\% of Hybrid turns in the first runs of round 5, 13\% on the last rerun).
     \item The automated verification step has errors and does not guarantee that all false information is removed.
     \item All purchasing actions exist only in a simulated environment.
     \item No testing with real users yet, and no measurement under many concurrent users.
