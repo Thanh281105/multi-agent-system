@@ -271,7 +271,24 @@ _FOLLOW_UP_FILLER_WORDS = frozenset(
     "này kia trong vừa rồi mua kêu ca được dc đc mấy sao dày bao nhiêu trang "
     "nhiều ít hơn quá nới ra cũng nhưng người chấm điểm đông chưa mà thì là với "
     "cho mình shop cái thế còn nữa đi ạ à ơi hả xem mỏng giá bạn về đánh giá "
-    "review hay tốt rẻ đắt nhất tầm lượt chọn 1 2 3 hai ba".split()
+    "review hay tốt rẻ đắt nhất tầm lượt chọn 1 2 3 hai ba lên thêm bỏ giữ chỉ "
+    "loại trở phải ưu tiên hạ xuống nâng đổi ý ngân sách kiếm nhẹ dễ mang theo "
+    "đọc lâu muốn rồi á".split()
+)
+# A follow-up that points back at books already shown ("quyển ấy", "bộ này",
+# "trong đó", "nó") names no new topic or title.
+_SHOWN_BOOK_DEICTIC_PATTERN = re.compile(
+    r"\b(?:cuốn|quyển|bộ|sách|cái)\s+(?:này|đó|ấy|kia|còn lại|vừa)\b|"
+    r"\btrong\s+(?:đó|đám đó|số đó)\b|(?<!\w)nó(?!\w)",
+    re.IGNORECASE,
+)
+# "mình lười đọc lắm", "mình thích sách đầy đủ": a remark about the reader.
+_READER_REMARK_PATTERN = re.compile(
+    r"^(?:mình|tôi|tớ|em)\s+(?:thích|lười|ghét|sợ|ngại|chán|bận)\b",
+    re.IGNORECASE,
+)
+_WHICH_BOOK_PATTERN = re.compile(
+    r"\b(?:cuốn|quyển)\s+nào\b|\s*\b(?:cuốn|quyển)\s*$", re.IGNORECASE
 )
 _FILLER_EDGE_PATTERN = re.compile(
     r"^(?:(?:nào|về|cuốn nào|quyển nào)\s+)+|"
@@ -609,9 +626,8 @@ class BoundedV2Planner:
                     # A follow-up that names no new topic keeps the remembered
                     # one; a restatement must not turn filler into a keyword.
                     remembered = _remembered_catalog_query(context)
-                    if (
-                        remembered is not None
-                        and _extract_catalog_query(message.strip()) is None
+                    if remembered is not None and not _follow_up_names_new_topic(
+                        message.strip()
                     ):
                         restated = replace(restated, catalog_query=remembered)
                     request = restated
@@ -1422,6 +1438,12 @@ def _deterministic_request(
             and min_page_count > max_page_count
         )
     )
+    if (
+        catalog_query is not None
+        and historical.get("catalog_query")
+        and not _follow_up_names_new_topic(cleaned)
+    ):
+        catalog_query = None
     if catalog_query is None:
         historical_query = historical.get("catalog_query")
         if isinstance(historical_query, str) and historical_query:
@@ -2772,6 +2794,30 @@ def _extract_catalog_query(message: str) -> str | None:
         # "Lấy cuốn nào thôi", "ai chê gì nó ko": what is left names no topic.
         return None
     return cleaned[:300] or None
+
+
+def _follow_up_names_new_topic(message: str) -> bool:
+    """Whether a follow-up, once a topic is remembered, names a new one.
+
+    Pointing back at shown books ("quyển ấy", "trong đó", "nó"), asking
+    "cuốn nào", a remark about the reader ("mình lười đọc lắm") or bare
+    filter words keep the remembered topic.
+    """
+
+    candidate = _extract_catalog_query(message)
+    if candidate is None or _SHOWN_BOOK_DEICTIC_PATTERN.search(candidate):
+        return False
+    for clause in candidate.split(","):
+        clause = _WHICH_BOOK_PATTERN.sub(" ", clause.strip())
+        clause = _FILLER_EDGE_PATTERN.sub("", " ".join(clause.split())).strip(
+            " ,.;:?!-"
+        )
+        words = re.findall(r"\w+", clause.casefold())
+        if not words or _READER_REMARK_PATTERN.match(clause):
+            continue
+        if not all(word in _FOLLOW_UP_FILLER_WORDS for word in words):
+            return True
+    return False
 
 
 def _is_memory_acknowledgment(message: str) -> bool:

@@ -328,3 +328,25 @@ def test_follow_up_filler_names_no_new_topic(message: str) -> None:
     from app.v2.planning import _extract_catalog_query
 
     assert _extract_catalog_query(message) is None
+
+
+@pytest.mark.parametrize(
+    ("message", "names_new_topic"),
+    [
+        ("mình lười đọc lắm, cuốn nào dưới 200 trang thôi", False),
+        ("Mình thích sách đầy đủ, bỏ mấy cuốn mỏng đi, chỉ giữ cuốn từ 300 trang trở lên", False),
+        ("Nội dung quyển ấy chuyên sâu hay chỉ sơ sơ?", False),
+        ("Bộ này được mấy sao, chất lượng in ấn có bị kêu ca không?", False),
+        ("Nới lên tối đa 170k thì có thêm cuốn nào ko", False),
+        ("lấy cuốn rẻ hơn, nó dày nhiêu trang", False),
+        ("Ưu tiên cuốn không quá dày, dưới 400 trang á", False),
+        ("Còn Sói Đầu Đàn Và Cún Nhỏ tập 2?", True),
+        ("Quảng Cáo Không Nói Láo dày bao nhiêu trang?", True),
+    ],
+)
+def test_follow_up_keeps_the_remembered_topic_unless_it_names_a_new_one(
+    message, names_new_topic
+):
+    from app.v2.planning import _follow_up_names_new_topic
+
+    assert _follow_up_names_new_topic(message) is names_new_topic
