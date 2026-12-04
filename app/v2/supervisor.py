@@ -570,7 +570,10 @@ class V2ReadSupervisor:
                 fallback_reasons=fallback_reasons,
                 knowledge_retrievals=assessment.knowledge_retrievals_used,
             )
-        if assessment.missing_obligation_ids:
+        knowledge_unavailable = _only_knowledge_unavailable(
+            planned, assessment, all_results
+        )
+        if assessment.missing_obligation_ids and not knowledge_unavailable:
             outcome = (
                 DialogueOutcome.NEEDS_CLARIFICATION
                 if _needs_entity_clarification(planned, assessment)
@@ -657,9 +660,13 @@ class V2ReadSupervisor:
         )
         if grounded.draft_repairs > 0 and not repair_authorized:
             raise ValueError("grounding exceeded the allowed draft repair count")
+        answer = grounded.answer
+        if knowledge_unavailable and grounded.outcome == DialogueOutcome.ANSWERED:
+            answer = f"{answer}\n\n{_KNOWLEDGE_UNAVAILABLE_NOTE}"
+            warnings = (*warnings, "knowledge_unavailable")
         result = TurnResult(
             outcome=grounded.outcome,
-            answer=grounded.answer,
+            answer=answer,
             claims=grounded.claims,
             citations=grounded.citations,
             evidence=grounded.evidence,
@@ -1520,6 +1527,43 @@ def _execution_records(
             )
         )
     return tuple(records)
+
+
+_KNOWLEDGE_UNAVAILABLE_NOTE = (
+    "Hiện mình chưa có nguồn đã xác minh về nội dung hoặc bối cảnh của cuốn này, "
+    "nên chỉ trả lời được phần thông tin trong catalog."
+)
+
+
+def _only_knowledge_unavailable(
+    planned: PlannedTurn,
+    assessment: EvidenceAssessment,
+    results: tuple[ExpertResult, ...],
+) -> bool:
+    """True when the books were found and only background knowledge is missing
+    because no source covers them (not because a read failed): the catalog part
+    can still be answered, with the gap stated."""
+
+    missing = set(assessment.missing_obligation_ids)
+    if not missing or not assessment.candidate_product_ids or assessment.errors:
+        return False
+    if any(
+        obligation.kind != EvidenceObligationKind.KNOWLEDGE
+        for obligation in planned.obligations
+        if obligation.obligation_id in missing
+    ):
+        return False
+    knowledge = [
+        result
+        for result in results
+        if result.operation.capability == "knowledge.retrieve"
+    ]
+    return bool(knowledge) and all(
+        result.status == TaskStatus.SUCCESS
+        and result.output is not None
+        and result.output.get("answerable") is False
+        for result in knowledge
+    )
 
 
 def _needs_entity_clarification(

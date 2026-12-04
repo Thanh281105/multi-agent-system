@@ -256,3 +256,52 @@ def test_suggestion_with_a_single_matching_book_needs_no_second_candidate():
     # So does a search that was only asked for one book.
     capped = _search_read("product.rank", (67,), candidate_limit=1)
     assert not _obligation_satisfied(obligation, (capped,), (67,))
+
+
+def test_book_without_a_knowledge_source_still_answers_the_catalog_part():
+    from app.v2.supervisor import _only_knowledge_unavailable
+
+    catalog = EvidenceObligation(
+        obligation_id="obl_catalog",
+        kind=EvidenceObligationKind.CATALOG,
+        description="catalog candidates",
+        explicit=True,
+    )
+    knowledge = EvidenceObligation(
+        obligation_id="obl_knowledge",
+        kind=EvidenceObligationKind.KNOWLEDGE,
+        description="book background",
+        explicit=True,
+    )
+    planned = type("Planned", (), {"obligations": (catalog, knowledge)})()
+
+    def assessment(missing, candidates=(91,)):
+        return type(
+            "Assessment",
+            (),
+            {
+                "missing_obligation_ids": missing,
+                "candidate_product_ids": candidates,
+                "errors": (),
+            },
+        )()
+
+    def knowledge_read(status=TaskStatus.SUCCESS, answerable=False):
+        operation = type("Operation", (), {"capability": "knowledge.retrieve"})()
+        output = None if status == TaskStatus.FAILED else {"answerable": answerable}
+        return type(
+            "Read", (), {"status": status, "operation": operation, "output": output}
+        )()
+
+    no_source = knowledge_read()
+    assert _only_knowledge_unavailable(planned, assessment(("obl_knowledge",)), (no_source,))
+    # A failed read, a missing book or another missing obligation still stops.
+    failed = knowledge_read(TaskStatus.FAILED)
+    assert not _only_knowledge_unavailable(planned, assessment(("obl_knowledge",)), (failed,))
+    assert not _only_knowledge_unavailable(
+        planned, assessment(("obl_knowledge",), candidates=()), (no_source,)
+    )
+    assert not _only_knowledge_unavailable(
+        planned, assessment(("obl_knowledge", "obl_catalog")), (no_source,)
+    )
+    assert not _only_knowledge_unavailable(planned, assessment(()), (no_source,))
