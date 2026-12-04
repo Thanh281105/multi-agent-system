@@ -122,7 +122,7 @@ The total cost of round 4 was about 6.9 US dollars (6.77 for running the system 
 \section{Contribution of Document Retrieval}
 \label{sec:kq-rag}
 
-Retrieval was measured by turning it on and off while keeping everything else the same: twice during the development rounds, and once more on the final Hybrid chatbot with the round 4 test set. Table~\ref{tab:kq-rag} summarises the results.
+Retrieval was measured by turning it on and off while keeping everything else the same: twice during the development rounds. Table~\ref{tab:kq-rag} summarises the results. A third run on the round 4 test set turned out not to measure retrieval at all (Section~\ref{sec:kq-rag-d4}); round 5 measured it again (Section~\ref{sec:ket-qua-dot-5}).
 
 \begin{table}[!htbp]
 \caption{Effect of turning retrieval off on task completion (\pp)}
@@ -134,7 +134,6 @@ Retrieval was measured by turning it on and off while keeping everything else th
 \midrule
 Round 2 (60 templated conversations) & Chatbot with retrieval & $-36.11$ & from $-51.23$ to $-21.60$\\
 Round 3 (60 natural conversations) & Chatbot with retrieval & $-16.24$ & from $-23.18$ to $-9.62$\\
-Round 4 (92 conversations, extra run) & Hybrid with retrieval & $+0.38$ & from $-2.24$ to $+3.04$\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -148,32 +147,7 @@ Without retrieval, the chatbot not only lacks information but also responds in t
 \subsection{Round 4: Hybrid with and without Retrieval}
 \label{sec:kq-rag-d4}
 
-After the main run, the team added one more setup, \textbf{Hybrid without retrieval}: the same Hybrid chatbot, router, memory, question set, model and judge as in round 4, with only document retrieval switched off. This run was not part of the criteria fixed in advance, so its comparisons are descriptive. It ran the 92 test conversations five times (580 turns, 525 graded); one turn failed for a technical reason and counts as a fail. Table~\ref{tab:kq-rag-d4} compares it with the Hybrid of the main run.
-
-\begin{table}[!htbp]
-\caption{Round 4: Hybrid with and without retrieval (525 graded turns each)}
-\label{tab:kq-rag-d4}
-\cobang
-\begin{tabularx}{\linewidth}{YR{1.9cm}R{1.8cm}R{1.6cm}R{1.7cm}R{1.6cm}}
-\toprule
-\textbf{Setup} & \textbf{Task completion (\%)} & \textbf{Claim support (\%)} & \textbf{Tokens per turn} & \textbf{Median latency (s)} & \textbf{US\$ per 100 turns}\\
-\midrule
-Hybrid with retrieval & 24.57 & 57.12 & 3,496 & 3.66 & 0.39\\
-Hybrid without retrieval & 24.95 & 56.30 & 3,605 & 3.92 & 0.40\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\textbf{On the round 4 test set, turning retrieval off made no measurable difference.} Task completion differs by 0.38 \pp{}, with a confidence interval from $-2.24$ to $+3.04$ that contains zero; cost and latency are also nearly the same. This does \emph{not} reproduce the large effect of rounds 2 and 3, and the team sees two reasons in the data:
-
-\begin{itemize}
-    \item \textbf{Few turns need the knowledge base.} Only 19 of the 105 graded turns need a fact from the knowledge base; the others are answered from the catalogue and reviews, which stay available when retrieval is off. On those 86 turns both setups reached exactly 29.07\%.
-    \item \textbf{On the 19 turns that do need it, the chatbot failed earlier.} Even with retrieval, the Hybrid completed only 4.2\% of them (6.3\% without retrieval). In most of these turns the chatbot could not identify the book from the naturally phrased question, so it refused or asked back before any retrieved passage could help. This is the same question-understanding weakness described in Section~\ref{sec:kq-tu-nhien}.
-\end{itemize}
-
-The round 4 result therefore says that retrieval cannot help when the chatbot fails to find the book first; it does not show that retrieval is useless. The rounds 2 and 3 effects were measured on question sets where many answers depended on the knowledge base.
-
-\textbf{Correction found in round 5.} While preparing round 5, the team found a further, more direct reason. The round 4 benchmark program ran under a different user account than the one allowed to read the knowledge base, so every retrieval in round 4 returned nothing, in the ``with retrieval'' setups as well. Measured directly on 208 questions about the books in the knowledge base, the correct account found the right source every time, the benchmark's account never. The round 4 comparison above therefore compares two setups that both lacked retrieval; it is not a measurement of retrieval. With the bug fixed, retrieval has a clear effect again (Section~\ref{sec:ket-qua-dot-5}).
+After the main run, the team added one more setup, \textbf{Hybrid without retrieval}: the same Hybrid chatbot, question set, model and judge as in round 4, with only document retrieval switched off (92 conversations, five times, 580 turns). While preparing round 5, the team found that this comparison is not valid. The round 4 benchmark program ran under a different user account than the one allowed to read the knowledge base, so every retrieval in round 4 returned nothing, in the ``with retrieval'' setups as well. Measured directly on 208 questions about the books in the knowledge base, the correct account found the right source every time, the benchmark's account never. The extra run therefore compared two setups that both lacked retrieval, and its numbers are not reported as a result. With the bug fixed, retrieval has a clear effect again (Section~\ref{sec:ket-qua-dot-5}).
 
 \section{Weakness: Naturally Phrased Questions}
 \label{sec:kq-tu-nhien}
@@ -201,7 +175,7 @@ Table~\ref{tab:d5-tong} gives task completion for the three runs, with round 4 f
 \toprule
 \textbf{Run} & \textbf{SA} & \textbf{MA} & \textbf{Hybrid} & \textbf{Hybrid without retrieval}\\
 \midrule
-Round 4 (for reference) & 22.86 & 25.90 & 24.57 & 24.95\\
+Round 4 (for reference) & 22.86 & 25.90 & 24.57 & --\\
 Round 4 test set again & 29.71 & 30.10 & 29.90 & --\\
 New held-out set & 19.80 & 20.20 & 19.59 & 15.71\\
 New set after two fixes & 26.94 & 25.51 & 25.71 & 18.57\\
@@ -301,4 +275,4 @@ The evaluation process itself also taught the team three lessons:
 
 \section{Chapter Summary}
 
-In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%), with cost and latency between MA and SA: 13\% fewer tokens than MA and about 0.6 seconds faster. The router sent 45\% of turns to the team of specialists; the criteria set in advance for the saving and for routing quality were not met. Document retrieval had the clearest effect in the development rounds (turning it off lowered task completion by 36.11 \pp{} in round 2), but in an extra run on the round 4 test set the Hybrid without retrieval scored the same as with it (24.95\% vs.\ 24.57\%), because few questions needed the knowledge base and the chatbot often failed to find the book first. The biggest weakness is naturally phrased questions, rooted in the question-understanding stage shared by every path. Round 5 found that retrieval had in fact returned nothing in round 4 because of an account bug. After that bug was fixed, question understanding was improved, the router was simplified and the knowledge base was extended to 104 titles. The Hybrid then stayed within 0.6 \pp{} of MA with 18--21\% fewer tokens, retrieval added 3.9--7.1 \pp{}, and the judge passed its check. The cost criterion is out of reach on this task, because even always-SA saves only about 20\%. The next chapter presents the team's review of the system and the data.
+In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%), with cost and latency between MA and SA: 13\% fewer tokens than MA and about 0.6 seconds faster. The router sent 45\% of turns to the team of specialists; the criteria set in advance for the saving and for routing quality were not met. Document retrieval had the clearest effect in the development rounds (turning it off lowered task completion by 36.11 \pp{} in round 2), while an extra run on the round 4 test set turned out not to measure retrieval. The biggest weakness is naturally phrased questions, rooted in the question-understanding stage shared by every path. Round 5 found that retrieval had in fact returned nothing in round 4 because of an account bug. After that bug was fixed, question understanding was improved, the router was simplified and the knowledge base was extended to 104 titles. The Hybrid then stayed within 0.6 \pp{} of MA with 18--21\% fewer tokens, retrieval added 3.9--7.1 \pp{}, and the judge passed its check. The cost criterion is out of reach on this task, because even always-SA saves only about 20\%. The next chapter presents the team's review of the system and the data.
