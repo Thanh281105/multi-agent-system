@@ -350,3 +350,32 @@ def test_follow_up_keeps_the_remembered_topic_unless_it_names_a_new_one(
     from app.v2.planning import _follow_up_names_new_topic
 
     assert _follow_up_names_new_topic(message) is names_new_topic
+
+
+@pytest.mark.parametrize(
+    ("message", "kind"),
+    [
+        ("Mang Thai Sinh Nở Và Nuôi Con Khỏe Mạnh 5 sao, có ai chê gì ko hay toàn khen?", "review"),
+        ("Mật Mã Thần Số Học người mua nói sao về nó?", "review"),
+        ("Con Đường Đi Đến Thành Công 4.8 sao, tin được ko hay toàn sao ảo?", "trust"),
+        ("Bé Tô màu combo 11 cuốn mua về có sợ bị giao thiếu cuốn ko shop?", "trust"),
+        ("Combo luyện thi vào 10 có lỗi in ấn gì ko mấy bạn?", "trust"),
+    ],
+)
+def test_everyday_review_and_trust_questions_require_that_evidence(
+    message: str, kind: str
+) -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(message, _context())
+    explicit = {str(item.kind) for item in request.obligations if item.explicit}
+    assert kind in explicit
+
+
+def test_plain_information_words_are_not_read_as_a_trust_question() -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(
+        "Thông tin được ghi trên bìa Nhà Giả Kim là gì, giá bao nhiêu?", _context()
+    )
+    assert "trust" not in {str(item.kind) for item in request.obligations}

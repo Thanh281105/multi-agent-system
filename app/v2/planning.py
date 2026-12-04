@@ -1467,8 +1467,8 @@ def _deterministic_request(
         "recommend",
         "nên đọc",
     )
-    has_review = _contains(review_text, "review", "đánh giá", "nhận xét")
-    has_trust = _contains(lowered, "complaint", "phàn nàn", "khiếu nại")
+    has_review = _contains(review_text, *_REVIEW_WORDS)
+    has_trust = _contains(lowered, *_TRUST_WORDS)
     has_knowledge = _contains(
         intent_text,
         "chủ đề",
@@ -2870,6 +2870,42 @@ def _extract_entity_queries(message: str) -> tuple[str, ...]:
         if p:
             results.append(p)
     return tuple(results)
+
+
+# Everyday ways shoppers ask what buyers said or whether a rating can be
+# trusted ("có ai chê gì ko", "sao ảo", "giao thiếu cuốn"), next to the words
+# the catalogue itself uses.
+_REVIEW_WORDS = (
+    "review",
+    "đánh giá",
+    "nhận xét",
+    "chê",
+    "khen",
+    "kêu ca",
+    "người mua nói",
+    "người mua kêu",
+    "mọi người nói",
+    "feedback",
+)
+_TRUST_WORDS = (
+    "complaint",
+    "phàn nàn",
+    "khiếu nại",
+    "sao ảo",
+    "review ảo",
+    "đánh giá ảo",
+    "đáng tin",
+    "tin được ko",
+    "tin được không",
+    "giao thiếu",
+    "thiếu cuốn",
+    "thiếu tập",
+    "nhầm tập",
+    "lỗi in",
+    "in ấn",
+    "hàng giả",
+    "hàng nhái",
+)
 
 
 def _contains(message: str, *needles: str) -> bool:
