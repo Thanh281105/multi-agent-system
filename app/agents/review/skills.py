@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
+from functools import cache
 from typing import Any
 
 POSITIVE_TERMS = (
@@ -46,6 +48,10 @@ NEGATIVE_TERMS = (
     "không được cuốn hút",
     "không tốt",
     "không ổn",
+    "không phù hợp",
+    "k phù hợp",
+    "không còn phù hợp",
+    "quá lâu",
 )
 ASPECT_TERMS: dict[str, tuple[str, ...]] = {
     "nội dung": (
@@ -100,9 +106,44 @@ ASPECT_TERMS: dict[str, tuple[str, ...]] = {
         "sai tập",
         "nhầm tập",
         "thiếu bookcare",
+        "thiếu trang",
+        "đóng thiếu",
+        "mất trang",
+    ),
+    "lứa tuổi phù hợp": (
+        "trẻ con",
+        "con trẻ",
+        "trẻ em",
+        "con nít",
+        "thiếu nhi",
+        "các bé",
+        "đứa trẻ",
+        "người lớn",
+        "lứa tuổi",
+    ),
+    "phóng tác/nguyên tác": ("phóng tác", "nguyên tác", "bản gốc", "dịch sát"),
+    "quan điểm/độ cập nhật": (
+        "quan điểm",
+        "thời đại cũ",
+        "lỗi thời",
+        "không còn phù hợp",
+        "ngày nay",
+        "định kiến",
+        "gán mác",
     ),
     "giá": ("giá", "tầm tiền", "đắt", "rẻ", "đồng tiền"),
 }
+
+
+@cache
+def _term_pattern(term: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<!\w){re.escape(term)}(?!\w)")
+
+
+def mentions_term(content: str, term: str) -> bool:
+    """Whole-word match, so "rẻ" does not match "trẻ" and "giá" not "giáo"."""
+
+    return _term_pattern(term).search(content) is not None
 
 
 def _validated_reviews(reviews: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -168,7 +209,7 @@ def extract_review_aspects(reviews: list[dict[str, Any]]) -> dict[str, Any]:
     for review in validated:
         content = str(review["content"]).casefold()
         for aspect, terms in ASPECT_TERMS.items():
-            if any(term in content for term in terms):
+            if any(mentions_term(content, term) for term in terms):
                 mentions[aspect] += 1
                 if _has_local_negative_context(content, terms):
                     negative_mentions[aspect] += 1
@@ -198,12 +239,10 @@ def _has_local_negative_context(
     """Keep aspect polarity local so mixed book feedback is not flattened."""
 
     for aspect_term in aspect_terms:
-        start = content.find(aspect_term)
-        while start >= 0:
-            window_start = max(0, start - 28)
-            window_end = min(len(content), start + len(aspect_term) + 28)
+        for match in _term_pattern(aspect_term).finditer(content):
+            window_start = max(0, match.start() - 28)
+            window_end = min(len(content), match.end() + 28)
             window = content[window_start:window_end]
             if any(term in window for term in NEGATIVE_TERMS):
                 return True
-            start = content.find(aspect_term, start + len(aspect_term))
     return False

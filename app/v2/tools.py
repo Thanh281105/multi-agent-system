@@ -733,7 +733,7 @@ class V2ReadTools:
                     aspect_text = "; ".join(
                         f"{item['name']}: {item['mentions']} lượt đề cập, "
                         f"{item['negative_mentions']} tín hiệu tiêu cực"
-                        for item in aspects[:4]
+                        for item in aspects[:8]
                     )
                     entries.append(("review_aspects", aspect_text, None))
                 evidence_id = builder.add(
