@@ -160,9 +160,34 @@ _MIN_PRICE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 _BOUND_OPERATOR = (
-    r"ít nhất|tối thiểu|không dưới|trên|từ|>=|≥|at least|minimum|min|"
-    r"không vượt quá|không quá|tối đa|dưới|<=|≤|under|maximum|max"
+    r"ít nhất|tối thiểu|không dưới|dày hơn|nhiều hơn|trên|từ|>=|≥|at least|"
+    r"minimum|min|không vượt quá|không quá|tối đa|mỏng hơn|ít hơn|chưa tới|"
+    r"chưa đến|dưới|<=|≤|under|maximum|max|hơn"
 )
+_UPPER_BOUND_OPERATORS = frozenset(
+    {
+        "không vượt quá",
+        "không quá",
+        "tối đa",
+        "mỏng hơn",
+        "ít hơn",
+        "chưa tới",
+        "chưa đến",
+        "dưới",
+        "<=",
+        "≤",
+        "under",
+        "maximum",
+        "max",
+    }
+)
+# Spoken prices: "dưới 1 trăm" is 100.000 đồng, "trăm rưỡi" is 150.000 đồng.
+_SPOKEN_HUNDREDS_PATTERN = re.compile(
+    r"(?:(?P<count>[0-9]{1,2})\s*)?trăm(?:\s+(?P<half>rưỡi|rưởi))?"
+    r"(?:\s*(?:nghìn|ngàn|k)\b)?(?!\s*(?:trang|sao|lượt|đánh giá|nhận xét|người))",
+    re.IGNORECASE,
+)
+_THOUSAND_WORD_PATTERN = re.compile(r"(?<=[0-9])\s*ngàn\b", re.IGNORECASE)
 _FIELD_BOUND_PATTERN = re.compile(
     rf"(?:(?P<field>rating|điểm(?:\s+đánh giá)?|đánh giá|số trang|page count)\s*"
     rf"(?:(?P<operator>{_BOUND_OPERATOR})\s+)?(?P<amount>[0-9]+(?:[.,][0-9]+)?)"
@@ -238,6 +263,19 @@ _QUERY_TRAILING_CLAUSE_PATTERN = re.compile(
     r"(?:cho biết|xem|kiểm tra|so sánh|compare|review|đánh giá|nhận xét|"
     r"phàn nàn|khiếu nại|chủ đề|nội dung|giá|price|"
     r"chỉ\s+(?:lấy|cần|chọn|muốn))\b.*$",
+    re.IGNORECASE,
+)
+# Words of a follow-up that never name a topic or a title on their own.
+_FOLLOW_UP_FILLER_WORDS = frozenset(
+    "lấy cuốn quyển nào thôi nhé nha ok ừ vậy z ko không có ai chê gì nó đó ấy "
+    "này kia trong vừa rồi mua kêu ca được dc đc mấy sao dày bao nhiêu trang "
+    "nhiều ít hơn quá nới ra cũng nhưng người chấm điểm đông chưa mà thì là với "
+    "cho mình shop cái thế còn nữa đi ạ à ơi hả xem mỏng giá bạn về đánh giá "
+    "review hay tốt rẻ đắt nhất tầm lượt chọn 1 2 3 hai ba".split()
+)
+_FILLER_EDGE_PATTERN = re.compile(
+    r"^(?:(?:nào|về|cuốn nào|quyển nào)\s+)+|"
+    r"(?:[\s,]+(?:mà|nhưng|ko|không|nhé|nha|vậy|z|ạ|shop|thôi|đi))+$",
     re.IGNORECASE,
 )
 _GENERIC_QUERY_TERMS = frozenset(
@@ -1134,8 +1172,19 @@ class BoundedV2Planner:
         )
 
 
+def _spoken_amounts(message: str) -> str:
+    def hundreds(match: re.Match[str]) -> str:
+        count, half = match.group("count"), match.group("half")
+        if count is None and half is None:
+            return match.group()
+        return f"{int(count or 1) * 100 + (50 if half else 0)}k"
+
+    message = _THOUSAND_WORD_PATTERN.sub(" nghìn", message)
+    return _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
+
+
 def _parse_request_context(message: str) -> _ParsedRequestContext:
-    cleaned = " ".join(message.split()).strip()
+    cleaned = _spoken_amounts(" ".join(message.split()).strip())
     if not cleaned:
         raise PlanningError("message_empty")
     lowered = cleaned.casefold()
@@ -1153,17 +1202,7 @@ def _parse_request_context(message: str) -> _ParsedRequestContext:
         ):
             price_error = "catalog_constraint_invalid"
             continue
-        is_max = operator in {
-            "không vượt quá",
-            "không quá",
-            "tối đa",
-            "dưới",
-            "<=",
-            "≤",
-            "under",
-            "maximum",
-            "max",
-        }
+        is_max = operator in _UPPER_BOUND_OPERATORS
         key = ("max_" if is_max else "min_") + ("page_count" if is_page else "rating")
         parsed_value = int(value) if is_page else float(value)
         if key in bounds:
@@ -2725,7 +2764,12 @@ def _extract_catalog_query(message: str) -> str | None:
         r"^(?:(?:sách|cuốn|quyển)\s+)?(?:này|đó|kia|trên)\b", cleaned, re.IGNORECASE
     ):
         return None
+    cleaned = _FILLER_EDGE_PATTERN.sub("", cleaned).strip(" ,.;:?!-")
     if cleaned.casefold() in _GENERIC_QUERY_TERMS:
+        return None
+    words = re.findall(r"\w+", cleaned.casefold())
+    if words and all(word in _FOLLOW_UP_FILLER_WORDS for word in words):
+        # "Lấy cuốn nào thôi", "ai chê gì nó ko": what is left names no topic.
         return None
     return cleaned[:300] or None
 

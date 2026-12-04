@@ -272,3 +272,59 @@ def test_follow_ups_about_shown_books_name_no_new_topic(
     from app.v2.planning import _extract_catalog_query
 
     assert (_extract_catalog_query(message) is not None) is names_topic
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        (
+            "Có sách nào về làm giàu được 5 sao, dày hơn 400 trang mà dưới 1 trăm ko?",
+            {"q": "làm giàu", "max": 100_000, "minp": 400, "maxp": None},
+        ),
+        (
+            "Tìm truyện trinh thám dày hơn 600 trang mà dưới trăm rưỡi",
+            {"q": "truyện trinh thám", "max": 150_000, "minp": 600, "maxp": None},
+        ),
+        (
+            "sách mỏng hơn 200 trang dưới 2 trăm",
+            {"q": None, "max": 200_000, "minp": None, "maxp": 200},
+        ),
+        (
+            "Tìm sách Nhà Giả Kim dưới 80 ngàn",
+            {"q": "Nhà Giả Kim", "max": 80_000, "minp": None, "maxp": None},
+        ),
+        (
+            "Có hàng trăm người mua sách này chưa",
+            {"max": None, "minp": None, "maxp": None},
+        ),
+    ],
+)
+def test_spoken_prices_and_page_comparisons_are_read_as_bounds(
+    message: str, expected: dict[str, Any]
+) -> None:
+    from app.v2.planning import _parse_request_context
+
+    parsed = _parse_request_context(message)
+    actual = {
+        "q": parsed.catalog_query,
+        "max": parsed.max_price_vnd,
+        "minp": parsed.min_page_count,
+        "maxp": parsed.max_page_count,
+    }
+    assert {key: actual[key] for key in expected} == expected
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Lấy cuốn nào dưới 150k thôi",
+        "Ok cuốn đó, mà ai mua rồi có kêu ca gì ko?",
+        "Trong 2 cuốn, cuốn nào có đông người chấm điểm hơn?",
+        "Có ai chê gì nó ko?",
+        "Ít quá, nới ra từ 4.5 sao cũng dc nhưng giá dưới 1 trăm nhé",
+    ],
+)
+def test_follow_up_filler_names_no_new_topic(message: str) -> None:
+    from app.v2.planning import _extract_catalog_query
+
+    assert _extract_catalog_query(message) is None
