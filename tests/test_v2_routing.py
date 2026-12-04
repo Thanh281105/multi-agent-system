@@ -17,6 +17,7 @@ from app.v2.routing import (
     FixedRouter,
     RuleRouterV1,
     RuleRouterV2,
+    RuleRouterV3,
     Topology,
     build_router,
     router_source_sha256,
@@ -222,7 +223,7 @@ def test_fixed_router_and_build_router_modes() -> None:
     forced = FixedRouter(Topology.SINGLE).route(case, None, turn_id="t1")
     assert (forced.topology, forced.rule_id) == (Topology.SINGLE, "forced")
     assert forced.reason_vi
-    assert isinstance(build_router("hybrid"), RuleRouterV2)
+    assert isinstance(build_router("hybrid"), RuleRouterV3)
     assert build_router("single").route(case, None, turn_id="t1").topology == "single"
     assert (
         build_router("multi").route(planned(), None, turn_id="t1").topology == "multi"
@@ -234,3 +235,24 @@ def test_fixed_router_and_build_router_modes() -> None:
 def test_router_source_hash_is_stable_hex() -> None:
     digest = router_source_sha256()
     assert len(digest) == 64 and digest == router_source_sha256()
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        planned(services=["product"], entity_queries=("A", "B")),
+        planned(services=["product", "review", "trust"]),
+        planned(services=["review"], obligations=["review"]),
+    ],
+)
+def test_rule_router_v3_keeps_every_turn_on_the_single_agent(case: PlannedTurn) -> None:
+    decision = RuleRouterV3().route(case, ConversationState(), turn_id="t1")
+    assert decision.topology == "single"
+    assert (decision.rule_id, decision.router_version) == (
+        "single_measured",
+        "rules-v3.0",
+    )
+    assert decision.reason_vi
+    assert decision.features["entity_count"] == len(case.entity_queries)
+    greeting = planned(intent="conversation.greeting")
+    assert RuleRouterV3().route(greeting, None, turn_id="t1").rule_id == "no_execution"

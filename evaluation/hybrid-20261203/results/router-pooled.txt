@@ -1,0 +1,20 @@
+ALL                          turns= 377 SA=0.257 MA=0.254 MA-SA=-0.4pp [-1.8;+1.1] MA/SA tokens=1.32
+cat:comparison               turns=  36 SA=0.256 MA=0.239 MA-SA=-1.7pp [-7.2;+3.3] MA/SA tokens=1.45
+cat:constrained_suggestion   turns=  38 SA=0.300 MA=0.284 MA-SA=-1.6pp [-5.8;+2.6] MA/SA tokens=1.78
+cat:insufficient_conflict    turns=  34 SA=0.547 MA=0.547 MA-SA=+0.0pp [-5.3;+4.7] MA/SA tokens=1.10
+cat:multi_constraint         turns=  38 SA=0.279 MA=0.300 MA-SA=+2.1pp [-1.6;+5.8] MA/SA tokens=1.36
+cat:multi_expert             turns=  43 SA=0.223 MA=0.205 MA-SA=-1.9pp [-8.8;+4.7] MA/SA tokens=0.94
+cat:multi_turn_memory        turns= 109 SA=0.171 MA=0.176 MA-SA=+0.6pp [-1.4;+2.8] MA/SA tokens=1.71
+cat:review_trust             turns=  36 SA=0.100 MA=0.078 MA-SA=-2.2pp [-6.7;+2.8] MA/SA tokens=1.01
+cat:single_lookup            turns=  43 SA=0.358 MA=0.358 MA-SA=+0.0pp [-4.2;+4.2] MA/SA tokens=1.14
+rule:named_comparison        turns=  34 SA=0.247 MA=0.229 MA-SA=-1.8pp [-7.6;+3.5] MA/SA tokens=1.45
+rule:single_first            turns= 338 SA=0.246 MA=0.242 MA-SA=-0.4pp [-1.9;+1.2] MA/SA tokens=1.31
+rule:no_execution            turns=  17 SA=0.541 MA=0.624 MA-SA=+8.2pp [+0.0;+16.5] MA/SA tokens=1.30
+run:test-rerun               turns= 116 SA=0.269 MA=0.272 MA-SA=+0.3pp [-2.8;+3.2] MA/SA tokens=1.36
+  named_cmp test-rerun       turns=  10 SA=0.160 MA=0.160 MA-SA=+0.0pp [-6.0;+6.0] MA/SA tokens=1.29
+run:heldout                  turns= 101 SA=0.192 MA=0.196 MA-SA=+0.4pp [-1.9;+2.6] MA/SA tokens=1.33
+  named_cmp heldout          turns=  10 SA=0.200 MA=0.260 MA-SA=+6.0pp [+0.0;+14.0] MA/SA tokens=1.60
+run:heldout-after-fix        turns= 101 SA=0.261 MA=0.248 MA-SA=-1.4pp [-4.1;+1.4] MA/SA tokens=1.25
+  named_cmp heldout-after-fix turns=  10 SA=0.300 MA=0.240 MA-SA=-6.0pp [-20.0;+4.0] MA/SA tokens=1.47
+run:heldout2                 turns=  59 SA=0.339 MA=0.325 MA-SA=-1.4pp [-5.2;+2.4] MA/SA tokens=1.35
+  named_cmp heldout2         turns=   4 SA=0.450 MA=0.300 MA-SA=-15.0pp [-30.0;+0.0] MA/SA tokens=1.45

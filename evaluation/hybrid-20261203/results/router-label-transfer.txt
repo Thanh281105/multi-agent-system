@@ -1,0 +1,29 @@
+{'round4-test': 116, 'test-rerun': 116, 'heldout': 101, 'heldout-after-fix': 101}
+
+train labels on round4-test, evaluate on test-rerun (116 turns)
+  always SA                                  tc=0.269 tokens=3816 MA turns=0
+  always MA                                  tc=0.272 tokens=5205 MA turns=116
+  label from other run (MA>=SA+2 of 5)       tc=0.266 tokens=3877 MA turns=9
+  label from other run (MA mean > SA mean)   tc=0.272 tokens=4052 MA turns=17
+  oracle in same run (upper bound)           tc=0.309 tokens=4116 MA turns=16
+
+train labels on test-rerun, evaluate on round4-test (116 turns)
+  always SA                                  tc=0.207 tokens=2941 MA turns=0
+  always MA                                  tc=0.234 tokens=4327 MA turns=116
+  label from other run (MA>=SA+2 of 5)       tc=0.209 tokens=3009 MA turns=6
+  label from other run (MA mean > SA mean)   tc=0.214 tokens=3170 MA turns=16
+  oracle in same run (upper bound)           tc=0.255 tokens=3205 MA turns=17
+
+train labels on heldout, evaluate on heldout-after-fix (101 turns)
+  always SA                                  tc=0.261 tokens=4099 MA turns=0
+  always MA                                  tc=0.248 tokens=5142 MA turns=101
+  label from other run (MA>=SA+2 of 5)       tc=0.257 tokens=4176 MA turns=2
+  label from other run (MA mean > SA mean)   tc=0.263 tokens=4298 MA turns=12
+  oracle in same run (upper bound)           tc=0.291 tokens=4210 MA turns=11
+
+train labels on heldout-after-fix, evaluate on heldout (101 turns)
+  always SA                                  tc=0.192 tokens=3255 MA turns=0
+  always MA                                  tc=0.196 tokens=4328 MA turns=101
+  label from other run (MA>=SA+2 of 5)       tc=0.194 tokens=3261 MA turns=4
+  label from other run (MA mean > SA mean)   tc=0.194 tokens=3369 MA turns=11
+  oracle in same run (upper bound)           tc=0.220 tokens=3540 MA turns=12

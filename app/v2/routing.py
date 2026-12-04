@@ -22,6 +22,7 @@ from app.v2.runtime_contracts import EvidenceObligationKind
 
 RULES_V1 = "rules-v1.1"
 RULES_V2 = "rules-v2.0"
+RULES_V3 = "rules-v3.0"
 EXPERT_SERVICES: frozenset[str] = frozenset(
     {ServiceId.PRODUCT, ServiceId.REVIEW, ServiceId.TRUST, ServiceId.MARKET}
 )
@@ -36,6 +37,7 @@ __all__ = [
     "RoutingDecision",
     "RuleRouterV1",
     "RuleRouterV2",
+    "RuleRouterV3",
     "Topology",
     "TurnRouter",
     "build_router",
@@ -62,6 +64,7 @@ _REASONS = {
     "default_single": "câu hỏi đơn giản",
     "named_comparison": "cần đối chiếu nhiều cuốn sách được nêu tên",
     "single_first": "một tác tử đủ cho loại câu này",
+    "single_measured": "đo trên dữ liệu thật, nhóm tác tử không trả lời tốt hơn",
 }
 
 
@@ -182,6 +185,48 @@ class RuleRouterV2:
         )
 
 
+class RuleRouterV3:
+    """Single agent for every turn; the features are still recorded.
+
+    Built from four paired runs of round 5 (377 turns, both paths on every
+    turn): the multi-agent path was not better on any question type, and on
+    the named comparisons rules-v2 sent to it it scored 1.8 pp lower with 45%
+    more tokens. Labels taken from another run of the same questions gained
+    at most 0.7 pp over always-single, so no per-turn rule can do better on
+    this task; the multi-agent path stays available for heavier requests.
+    """
+
+    router_version = RULES_V3
+
+    def route(
+        self,
+        planned: PlannedTurn,
+        state: ConversationState | None,
+        *,
+        turn_id: str,
+    ) -> RoutingDecision:
+        del state, turn_id
+        experts = _experts(planned)
+        no_execution = (
+            planned.clarification_code is not None
+            or planned.intent.startswith(_NO_EXECUTION_INTENT_PREFIXES)
+        )
+        features: dict[str, int | str | bool] = {
+            "experts": ",".join(experts),
+            "expert_count": len(experts),
+            "entity_count": len(planned.entity_queries),
+            "no_execution": no_execution,
+        }
+        rule_id = "no_execution" if no_execution else "single_measured"
+        return RoutingDecision(
+            topology=Topology.SINGLE,
+            rule_id=rule_id,
+            reason_vi=_REASONS[rule_id],
+            router_version=self.router_version,
+            features=features,
+        )
+
+
 class FixedRouter:
     rule_id = "forced"
     router_version = "fixed"
@@ -208,7 +253,7 @@ class FixedRouter:
 
 def build_router(mode: Literal["hybrid", "single", "multi"]) -> TurnRouter:
     if mode == "hybrid":
-        return RuleRouterV2()
+        return RuleRouterV3()
     if mode in {"single", "multi"}:
         return FixedRouter(Topology(mode))
     raise ValueError(f"unknown routing mode: {mode!r}")

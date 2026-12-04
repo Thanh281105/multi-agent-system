@@ -43,7 +43,7 @@ from app.v2.execution import (
     ModelRuntimeExpertReasoner,
 )
 from app.v2.planning import BoundedV2Planner
-from app.v2.routing import FixedRouter, RuleRouterV2, Topology
+from app.v2.routing import FixedRouter, RuleRouterV3, Topology
 from app.v2.runtime import V2ServiceGraph
 from app.v2.supervisor import GroundedAnswerProducer as SupervisorAnswerProducer
 from app.v2.supervisor import V2ReadSupervisor
@@ -145,12 +145,12 @@ class HybridVariantRuntime:
     router_version: str
 
 
-def _router_for(variant_id: HybridVariantId) -> FixedRouter | RuleRouterV2:
+def _router_for(variant_id: HybridVariantId) -> FixedRouter | RuleRouterV3:
     if variant_id == "sa_rag":
         return FixedRouter(Topology.SINGLE)
     if variant_id == "ma_rag":
         return FixedRouter(Topology.MULTI)
-    return RuleRouterV2()
+    return RuleRouterV3()
 
 
 class HybridVariantComposer:
