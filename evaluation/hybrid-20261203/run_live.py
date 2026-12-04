@@ -48,6 +48,12 @@ SPLITS = {
         HERE / "heldout2-cases.json",
         "359778fd64aa99fce6079db4a2e51daa7c083f190551772bd721a5b2d80a509b",
     ),
+    # Same set, rerun after two fixes chosen by reading heldout2 failures
+    # (94391c9, 0163bb6). Not a clean held-out result.
+    "heldout2-after-fix": (
+        HERE / "heldout2-cases.json",
+        "359778fd64aa99fce6079db4a2e51daa7c083f190551772bd721a5b2d80a509b",
+    ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
         "4a1f623b92d20687688c3af7ba9d82c32a4c1087709d218b0bb540451a341013",
