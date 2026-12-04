@@ -39,7 +39,7 @@ CORPUS_V4 = (
     "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
     "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
 )
-SPLIT_CORPUS = {"heldout5": CORPUS_V4}
+SPLIT_CORPUS = {"heldout5": CORPUS_V4, "heldout6": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -93,6 +93,12 @@ SPLITS = {
     "heldout5": (
         HERE / "heldout5-cases.json",
         "5780d1b6c1433bf062f8d381f52a2db1c50aed2e0c669615c4912b5960ce8bd9",
+    ),
+    # Sixth held-out set, written blind after 71efa1a and 20595a1, with
+    # knowledge facts from the books-v4 corpus; never used to tune the system.
+    "heldout6": (
+        HERE / "heldout6-cases.json",
+        "23d7e1cfa0eedcc4d15fa8973c51e9993ad8ea0dc849d52d25c08538fb21724e",
     ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
