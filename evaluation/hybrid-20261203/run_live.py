@@ -4,6 +4,7 @@ Hai bộ câu hỏi:
 - ``heldout``: bộ mới soạn ngày 2026-12-03, chưa từng dùng để chỉnh hệ thống.
 - ``heldout-after-fix``: cùng bộ held-out, chạy lại sau khi sửa hai lỗi tìm
   thấy nhờ đọc lần chạy held-out đầu tiên (không còn là held-out sạch).
+- ``heldout2``: bộ held-out thứ hai, soạn mù sau ba bản sửa hiểu câu hỏi.
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -40,6 +41,12 @@ SPLITS = {
     "heldout-after-fix": (
         HERE / "heldout-cases.json",
         "3c4f0e34b7c0e89b69b77ccffbf275e53ebcdbc875a3fd7d7e1a852359696ca8",
+    ),
+    # Second held-out set, written blind after the understanding fixes
+    # (fc94d80, 05dee60, 161f7ca); never used to tune the system.
+    "heldout2": (
+        HERE / "heldout2-cases.json",
+        "359778fd64aa99fce6079db4a2e51daa7c083f190551772bd721a5b2d80a509b",
     ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
