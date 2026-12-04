@@ -1559,9 +1559,7 @@ def _only_knowledge_unavailable(
         if result.operation.capability == "knowledge.retrieve"
     ]
     return bool(knowledge) and all(
-        result.status == TaskStatus.SUCCESS
-        and result.output is not None
-        and result.output.get("answerable") is False
+        result.status == TaskStatus.SUCCESS and result.output is not None
         for result in knowledge
     )
 

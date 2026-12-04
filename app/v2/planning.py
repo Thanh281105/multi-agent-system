@@ -212,6 +212,21 @@ def _kept_page_bound(match: re.Match[str]) -> str:
 
 
 # "180k đổ lại", "200 nghìn trở xuống" put the upper bound after the amount.
+_SLANG_AMOUNT_PATTERN = re.compile(
+    r"(?P<count>[0-9]+(?:[.,][0-9]+)?)\s*(?P<unit>xị|cành|củ)(?!\w)", re.IGNORECASE
+)
+
+
+def _slang_amount(match: re.Match[str]) -> str:
+    count = float(match.group("count").replace(",", "."))
+    unit = match.group("unit").casefold()
+    if unit == "xị":
+        return f"{int(count * 100)}k"
+    if unit == "củ":
+        return f"{int(count * 1000)}k"
+    return f"{match.group('count')}k"
+
+
 _ACCENTLESS_BOUND_WORDS = {
     "re hon": "rẻ hơn",
     "mong hon": "mỏng hơn",
@@ -664,7 +679,9 @@ class BoundedV2Planner:
                 )
             elif understood.restated_request.strip():
                 restated_text = _with_dropped_questions(
-                    understood.restated_request.strip(), message, context
+                    _drop_repeated_titles(understood.restated_request.strip()),
+                    message,
+                    context,
                 )
                 restated = _reconcile_restated(
                     _deterministic_request(restated_text, context),
@@ -676,7 +693,7 @@ class BoundedV2Planner:
                 if restated.proposal is None:
                     # A follow-up that names no new topic keeps the remembered
                     # one; a restatement must not turn filler into a keyword.
-                    remembered = _remembered_catalog_query(context)
+                    remembered = _remembered_catalog_query(context, message)
                     if remembered is not None and not _follow_up_names_new_topic(
                         message.strip()
                     ):
@@ -1246,6 +1263,7 @@ def _spoken_amounts(message: str) -> str:
             return match.group()
         return f"{int(count or 1) * 100 + (50 if half else 0)}k"
 
+    message = _SLANG_AMOUNT_PATTERN.sub(_slang_amount, message)
     message = _ACCENTLESS_BOUND_PATTERN.sub(
         lambda match: _ACCENTLESS_BOUND_WORDS[match.group("word").casefold()] + " ",
         message,
@@ -2128,6 +2146,27 @@ def _with_dropped_questions(
     return " ".join((restated.rstrip(), *additions))[:1_000]
 
 
+_RESTATED_TITLE_PATTERN = re.compile(
+    r"(?:(?:Tìm|So sánh)\s+sách\s+|(?:với|và)\s+sách\s+)?\"(?P<title>[^\"]{1,200})\"",
+    re.IGNORECASE,
+)
+
+
+def _drop_repeated_titles(restated: str) -> str:
+    """A restatement that names the same title twice names one book."""
+    seen: set[str] = set()
+
+    def keep_first(match: re.Match[str]) -> str:
+        title = match.group("title").strip().casefold()
+        if title in seen:
+            return ""
+        seen.add(title)
+        return match.group()
+
+    text = _RESTATED_TITLE_PATTERN.sub(keep_first, restated)
+    return re.sub(r"([?.!])\s*\.", r"", re.sub(r"\s{2,}", " ", text)).strip()
+
+
 def _reconcile_restated(
     restated: _DeterministicRequest,
     own: _DeterministicRequest,
@@ -2154,7 +2193,11 @@ def _reconcile_restated(
                 updates[key] = getattr(own, key)
         for key in ("min_price_vnd", "max_price_vnd"):
             mine = getattr(own, key)
-            if mine is not None and getattr(restated, key) is not None:
+            if (
+                mine is not None
+                and mine >= _MIN_PLAUSIBLE_PRICE_VND
+                and getattr(restated, key) is not None
+            ):
                 updates[key] = mine
     for key in ("min_price_vnd", "max_price_vnd"):
         value = updates.get(key, getattr(restated, key))
@@ -2165,11 +2208,14 @@ def _reconcile_restated(
     if restated.entity_queries and own.min_rating is None and restated.min_rating:
         updates["min_rating"] = None
     # In a suggestion the quoted keyword is a topic, never a title to resolve.
+    unique_entities = tuple(
+        {query.casefold(): query for query in reversed(restated.entity_queries)}.values()
+    )[::-1]
     entities = tuple(
         query
-        for query in restated.entity_queries
+        for query in unique_entities
         if _REFERENCE_ENTITY_PATTERN.fullmatch(query.strip(" ?.!,")) is None
-        and not (suggestion and len(restated.entity_queries) == 1)
+        and not (suggestion and len(unique_entities) == 1)
     )
     if entities != restated.entity_queries:
         updates["entity_queries"] = entities
@@ -2237,9 +2283,23 @@ def _understanding_input(message: str, context: PlanningContext) -> str:
     return "\n".join(lines)
 
 
-def _remembered_catalog_query(context: PlanningContext) -> str | None:
+def _remembered_catalog_query(
+    context: PlanningContext, message: str | None = None
+) -> str | None:
+    """The topic an earlier turn left in memory.
+
+    Active constraints also overlay this message's own parse; that value is
+    not a remembered topic (on a first turn it is the raw sentence).
+    """
+    own = (
+        {item.key: item.value for item in context_constraints_from_message(message)}
+        if message is not None
+        else {}
+    )
     for constraint in context.model_context.active_constraints:
         if constraint.key == "catalog_query" and isinstance(constraint.value, str):
+            if own.get("catalog_query") == constraint.value:
+                return None
             return constraint.value[:300] or None
     return None
 

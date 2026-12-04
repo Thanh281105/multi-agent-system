@@ -464,3 +464,83 @@ def test_accentless_and_review_count_bounds(message: str, expected: dict[str, An
         "maxp": parsed.max_page_count,
     }
     assert {key: actual[key] for key in expected} == expected
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("có sách tư duy kỹ năng sống nào dưới 1 xị hông", 100_000),
+        ("truyện cười tầm dưới 80 cành thôi", 80_000),
+        ("sách dưới 2 củ", 2_000_000),
+    ],
+)
+def test_slang_amounts_are_prices(message: str, expected: int) -> None:
+    from app.v2.planning import _parse_request_context
+
+    assert _parse_request_context(message).max_price_vnd == expected
+
+
+@pytest.mark.asyncio
+async def test_first_turn_uses_the_restated_topic_not_the_raw_sentence() -> None:
+    from app.v2.history import ContextConstraint, ModelContext
+    from app.v2.planning import context_constraints_from_message
+
+    message = (
+        "Mình mới tập ăn healthy, kiếm giùm cuốn chăm sóc sức khỏe nào chưa tới "
+        "trăm rưỡi. Sách đó hướng dẫn những gì?"
+    )
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "chăm sóc sức khỏe" dưới 150.000 đồng. '
+            "Nội dung nói về gì?",
+        }
+    )
+    # The context of a first turn also carries this message's own raw parse.
+    context = _context().model_copy(
+        update={
+            "model_context": ModelContext(
+                active_constraints=tuple(
+                    ContextConstraint(key=item.key, value=item.value)
+                    for item in context_constraints_from_message(message)
+                )
+            )
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(message, context)
+    assert planned.catalog_query == "chăm sóc sức khỏe"
+    assert planned.max_price_vnd == 150_000
+
+
+@pytest.mark.asyncio
+async def test_implausible_own_price_does_not_override_the_restatement() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "truyện cười" dưới 80.000 đồng',
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "truyện cười cho con, tầm dưới 80 chục thôi", _context()
+        )
+    assert planned.max_price_vnd == 80_000
+
+
+@pytest.mark.asyncio
+async def test_a_title_named_twice_is_one_entity() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'So sánh sách "Nỗi Lo Âu Về Địa Vị" với sách '
+            '"Thần Thoại Sisyphus". Tìm sách "Nỗi Lo Âu Về Địa Vị". Nội dung nói về gì?',
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "Nỗi Lo Âu Về Địa Vị với Thần Thoại Sisyphus cuốn nào nhiều người chấm hơn?",
+            _context(),
+        )
+    assert planned.clarification_code is None
+    assert len(planned.entity_queries) == 2

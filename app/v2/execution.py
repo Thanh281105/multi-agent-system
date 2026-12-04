@@ -1462,7 +1462,13 @@ class DurableReadTurnExecutor:
             model_context = V2HistoryService(session).build_model_context(
                 authorization,
                 request.conversation_id,
-                current_constraints=context_constraints_from_message(request.message),
+                # The raw sentence of this turn is not a remembered topic; the
+                # planner reads the topic from the message itself.
+                current_constraints=tuple(
+                    item
+                    for item in context_constraints_from_message(request.message)
+                    if item.key != "catalog_query"
+                ),
                 current_referenced_product_ids=context.resolved_product_ids,
                 constraint_parser=context_constraints_from_message,
                 state_constraints=remembered,
