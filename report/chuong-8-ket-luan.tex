@@ -7,7 +7,7 @@ Measured against the objectives stated in Chapter~\ref{ch:gioi-thieu}, the proje
 
 \textbf{Product.} The team built Evidence Atlas, an agentic chatbot for book purchase advice in Vietnamese that works end to end: from the web interface, through the server, to the database. The chatbot plans its steps, calls tools, finds and compares books, summarises buyer reviews, answers questions about works with citations, remembers the shopper's conditions across turns, and prepares action proposals that await user confirmation. For each turn it chooses between a single agent and a team of four specialist agents.
 
-\textbf{Data.} The team built an eight-step pipeline that turns a public dataset into usable data, with checks at every step, masking of private information, and identical output on every run. The team also built a knowledge base of self-written notes drawn from authoritative sources, first for 20 titles and, in round 5, for 104 of the 200 titles.
+\textbf{Data.} The team built an eight-step pipeline that turns a public dataset into usable data, with checks at every step, masking of private information, and identical output on every run. The team also built a knowledge base of self-written notes drawn from authoritative sources, first for 20 titles, then for 104 titles in round 5 and finally for 170 of the 200 titles.
 
 \textbf{Design.} The system clearly separates the work of the program from the work of the language model. Permissions, budgets, figures and citations are controlled by the program. Every claim must pass two checks before reaching the user. In the 720 runs of Round 2, the system never performed an action beyond its permissions.
 
@@ -38,7 +38,7 @@ The team gathers here the limitations mentioned throughout the report.
 \textbf{Data limitations.}
 \begin{itemize}
     \item The data are a past snapshot, with no seller or time information.
-    \item The knowledge base covers 104 of the 200 titles (20 in rounds 1--4); 79 titles still have no source, and the new notes, written with the help of AI assistants, have not been reviewed by a person.
+    \item The knowledge base covers 170 of the 200 titles (20 in rounds 1--4, 104 in the round-5 runs); 13 titles still have no source, the extension to 170 was checked for retrieval but not in full chatbot runs, and the new notes, written with the help of AI assistants, have not been reviewed by a person.
     \item The evaluation set covers only 200 titles; the system has not been tested on the full dataset.
 \end{itemize}
 
