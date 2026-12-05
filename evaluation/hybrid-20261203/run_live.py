@@ -39,7 +39,7 @@ CORPUS_V4 = (
     "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
     "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
 )
-SPLIT_CORPUS = {"heldout5": CORPUS_V4, "heldout6": CORPUS_V4}
+SPLIT_CORPUS = {"heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -97,6 +97,16 @@ SPLITS = {
     # Sixth held-out set, written blind after 71efa1a and 20595a1, with
     # knowledge facts from the books-v4 corpus; never used to tune the system.
     "heldout6": (
+        HERE / "heldout6-cases.json",
+        "23d7e1cfa0eedcc4d15fa8973c51e9993ad8ea0dc849d52d25c08538fb21724e",
+    ),
+    # Seventh held-out set, written blind after the catalog fallback fix.
+    "heldout7": (
+        HERE / "heldout7-cases.json",
+        "0e4a08e8330a158befeff9d9a7919695ae016ef8fa54904ad58dd894c6b77187",
+    ),
+    # heldout6 rerun after the fix it was used to diagnose (not blind).
+    "heldout6-fix": (
         HERE / "heldout6-cases.json",
         "23d7e1cfa0eedcc4d15fa8973c51e9993ad8ea0dc849d52d25c08538fb21724e",
     ),
