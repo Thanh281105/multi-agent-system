@@ -817,3 +817,28 @@ def test_topic_alternatives_and_everyday_category_words_match_the_catalogue():
     assert not _mentions_topic("nuôi dạy con", novel)
     assert not _mentions_topic("tập thơ", novel)
     assert not _mentions_topic("chiêm tinh, tarot", parenting)
+
+
+def test_relaxed_topic_rows_find_a_paraphrased_title_or_a_padded_category():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _relaxed_topic_rows
+
+    def row(name, category):
+        product = SimpleNamespace(
+            name=name, category=category, publisher="", description=name, authors=[]
+        )
+        return (product, SimpleNamespace(demo_price_vnd=100_000))
+
+    enemy = row(
+        "Kẻ Thù Không Đội Trời Chung Của Tôi Cuối Cùng Cũng Phá Sản – Tập 1 + 2",
+        "Truyện ngôn tình",
+    )
+    ghost = row("Qủy Ấn - Bộ 2 tập", "Truyện kinh dị")
+    novel = row("Bạch Dạ Hành", "Truyện trinh thám")
+    rows = [enemy, ghost, novel]
+    assert _relaxed_topic_rows("Kẻ thù không đội trời chung tập 1+2", rows) == [enemy]
+    assert _relaxed_topic_rows("truyện ma kinh dị", rows) == [ghost]
+    # A single category word is not enough, and unrelated words find nothing.
+    assert _relaxed_topic_rows("truyện cười", rows) == []
+    assert _relaxed_topic_rows("sách nấu ăn", rows) == []

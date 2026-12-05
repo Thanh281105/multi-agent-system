@@ -37,6 +37,7 @@ from app.models.product import Product
 from app.models.v2 import V2Offer
 from app.repositories.book_domain import book_product_filter, is_book_product
 from app.repositories.ecommerce import (
+    _FUZZY_STOPWORDS,
     EcommerceRepository,
     fold_text,
     fuzzy_title_score,
@@ -422,6 +423,16 @@ class V2ReadTools:
                     )
                 selected.extend(matches)
         else:
+            if not filtered and request.query:
+                # The phrase is not written as is in any book: a paraphrased
+                # title, or a category named with extra words.
+                loose = [
+                    (product, offer)
+                    for product, offer in rows
+                    if _matches_sandbox_catalog(product, offer, request, topic=False)
+                ]
+                loose.sort(key=_sandbox_catalog_sort_key)
+                filtered = _relaxed_topic_rows(request.query, loose)
             selected = filtered[: request.candidate_limit]
         return (
             [product for product, _ in selected],
@@ -1000,6 +1011,25 @@ def _single_topic_row(
     return topical if len(topical) == 1 else []
 
 
+def _relaxed_topic_rows(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """Books for a phrase no book contains as written: the best title match
+    ("Kẻ thù không đội trời chung tập 1+2"), else books whose whole category,
+    of two or more words, is named inside it ("truyện ma kinh dị")."""
+
+    titled = _fuzzy_title_rows(query, rows)
+    if titled:
+        return titled
+    words = set(fold_text(query).split()) - _FUZZY_STOPWORDS
+
+    def named(category: str) -> bool:
+        held = [w for w in fold_text(category).split() if w not in _FUZZY_STOPWORDS]
+        return len(held) >= 2 and all(word in words for word in held)
+
+    return [row for row in rows if named(row[0].category)]
+
+
 # Everyday shopper words for a topic that the catalogue files under a
 # differently worded category (folded text on both sides).
 _KIDS_CATEGORIES = (
@@ -1070,11 +1100,14 @@ def _matches_sandbox_catalog(
     product: Product,
     offer: V2Offer,
     request: CatalogSearchInput,
+    *,
+    topic: bool = True,
 ) -> bool:
     if product.id in request.exclude_product_ids:
         return False
     if (
-        request.query
+        topic
+        and request.query
         and not request.entity_queries
         and not _mentions_topic(request.query, product)
     ):
