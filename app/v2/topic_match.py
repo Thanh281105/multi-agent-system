@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Awaitable, Callable
+from typing import Literal
 
 from pydantic import Field
 
@@ -25,17 +26,25 @@ CatalogTopicJudge = Callable[
 MAX_SHORTLIST = 15
 
 
+class BookFit(V2Contract):
+    product_id: int
+    fit: Literal["about", "helpful", "unrelated"]
+
+
 class TopicMatches(V2Contract):
-    product_ids: tuple[int, ...] = Field(default=(), max_length=MAX_SHORTLIST)
+    books: tuple[BookFit, ...] = Field(default=(), max_length=MAX_SHORTLIST)
 
 
-_INSTRUCTIONS = """\
-You help a Vietnamese book shop find books for a shopper's topic. You get the \
-topic and a short list of books (id, title, category). Return the ids of the \
-books that are about the topic or would clearly help a reader who asks for it, \
-best first. A book that only shares a word with the topic does not fit. \
-Return an empty list when no book fits. Use only ids from the list.\
-"""
+# Rating every book is steadier than asking for a list: a list of borderline
+# books came back full one time and empty the next.
+_INSTRUCTIONS = (
+    "You help a Vietnamese book shop find books for a shopper's topic. You get "
+    "the topic and a short list of books (id, title, category). Rate every "
+    'book: "about" when the book is about the topic, "helpful" when it would '
+    'clearly help a reader who asks for the topic, "unrelated" otherwise. A '
+    'book that only shares a word with the topic is "unrelated". Use only ids '
+    "from the list."
+)
 
 
 def model_topic_judge(
@@ -59,14 +68,21 @@ def model_topic_judge(
             instructions=_INSTRUCTIONS,
             input_text=json.dumps(payload, ensure_ascii=False),
             schema=TopicMatches,
-            max_output_tokens=300,
+            max_output_tokens=600,
             reasoning_effort=reasoning_effort,
         )
         allowed = {book_id for book_id, _title, _category in books}
+        fits = {
+            item.product_id: item.fit
+            for item in result.value.books
+            if item.product_id in allowed
+        }
+        # Books about the topic first, then helpful ones, in shortlist order.
         return tuple(
-            dict.fromkeys(
-                book_id for book_id in result.value.product_ids if book_id in allowed
-            )
+            book_id
+            for wanted in ("about", "helpful")
+            for book_id, _title, _category in books
+            if fits.get(book_id) == wanted
         )
 
     return judge

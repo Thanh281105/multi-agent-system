@@ -956,3 +956,26 @@ def test_a_query_that_names_the_found_book_is_a_pick_not_a_topic(
     assert names((1, 2), "thử nghiệm")
     assert not names((1, 5), "Văn học")
     assert not names((3,), "")
+
+
+@pytest.mark.asyncio
+async def test_topic_judge_puts_books_about_the_topic_before_helpful_ones() -> None:
+    from app.v2.topic_match import BookFit, TopicMatches, model_topic_judge
+
+    runtime = Mock()
+    runtime.generate_structured = AsyncMock(
+        return_value=SimpleNamespace(
+            value=TopicMatches(
+                books=(
+                    BookFit(product_id=1, fit="helpful"),
+                    BookFit(product_id=2, fit="unrelated"),
+                    BookFit(product_id=3, fit="about"),
+                    BookFit(product_id=99, fit="about"),
+                )
+            )
+        )
+    )
+    judge = model_topic_judge(runtime, model="test-model")
+    books = ((1, "Một", "A"), (2, "Hai", "B"), (3, "Ba", "C"))
+    # Book 99 is not in the shortlist and is ignored.
+    assert await judge("stress", books) == (3, 1)
