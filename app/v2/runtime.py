@@ -57,6 +57,7 @@ from app.v2.supervisor import (
 )
 from app.v2.supervisor import V2ReadSupervisor
 from app.v2.tools import CatalogSnapshot, V2ReadTools, load_catalog_snapshot
+from app.v2.topic_match import model_topic_judge
 from app.v2.turn_service import V2TurnService
 
 SessionFactory: TypeAlias = Callable[[], Session]
@@ -421,6 +422,22 @@ class V2RuntimeFactory:
             knowledge_service=knowledge_service,
             knowledge_snapshot=knowledge_snapshot,
             action_service=action_service,
+            # Hashing vectors only repeat the keyword search; a model's vectors
+            # find books by meaning.
+            catalog_embedder=(
+                embedding_runtime
+                if getattr(embedding_runtime, "method", "").startswith("openai_")
+                else None
+            ),
+            catalog_topic_judge=(
+                model_topic_judge(
+                    self._model_runtime,
+                    model=self._config.openai_planning_model,
+                    reasoning_effort=self._config.openai_reasoning_effort,
+                )
+                if knowledge_planner is not None and self._model_runtime is not None
+                else None
+            ),
         )
         planner = BoundedV2Planner(
             model_runtime=self._model_runtime,

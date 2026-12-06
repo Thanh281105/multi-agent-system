@@ -10,8 +10,10 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import math
 import re
-from collections.abc import Callable, Mapping
+import threading
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -43,6 +45,8 @@ from app.repositories.ecommerce import (
     fuzzy_title_score,
     product_comparison_fact,
 )
+from app.shared import EmbeddingRuntime, EmbeddingRuntimeError, ModelRuntimeError
+from app.shared.budget import BudgetError
 from app.v2.actions import ActionServiceError, V2ActionService
 from app.v2.authorization import (
     DEMO_STORE_ID,
@@ -88,6 +92,7 @@ from app.v2.runtime_contracts import (
     StructuredFact,
     ToolEvidence,
 )
+from app.v2.topic_match import MAX_SHORTLIST, CatalogTopicJudge
 
 SessionFactory: TypeAlias = Callable[[], Session]
 FactEntry: TypeAlias = tuple[str, str | int | Decimal | bool, str | None]
@@ -155,6 +160,8 @@ class V2ReadTools:
         knowledge_snapshot: PublishedKnowledgeSnapshot | None = None,
         action_service: V2ActionService | None = None,
         registry: V2CapabilityRegistry | None = None,
+        catalog_embedder: EmbeddingRuntime | None = None,
+        catalog_topic_judge: CatalogTopicJudge | None = None,
     ) -> None:
         if (knowledge_service is None) != (knowledge_snapshot is None):
             raise ValueError(
@@ -166,6 +173,12 @@ class V2ReadTools:
         self.knowledge_snapshot = knowledge_snapshot
         self.action_service = action_service
         self.registry = registry or build_default_v2_registry()
+        # Finds books by meaning when no book has the topic's words.
+        self.catalog_embedder = catalog_embedder
+        self.catalog_topic_judge = catalog_topic_judge
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._book_vectors: dict[int, tuple[float, ...]] = {}
+        self._book_vectors_lock = threading.Lock()
 
     def data_version_ids(self, capability: str) -> tuple[str, ...]:
         if capability == "knowledge.retrieve":
@@ -209,6 +222,7 @@ class V2ReadTools:
             if isinstance(request, KnowledgeRetrieveInput):
                 output, evidence = await self._knowledge(request, access)
             else:
+                self._loop = asyncio.get_running_loop()
                 output, evidence = await asyncio.to_thread(
                     self._read, operation.capability, request, access
                 )
@@ -433,11 +447,61 @@ class V2ReadTools:
                 ]
                 loose.sort(key=_sandbox_catalog_sort_key)
                 filtered = _relaxed_topic_rows(request.query, loose)
+                if not filtered:
+                    # "stress" when the books say "căng thẳng", "áp lực".
+                    filtered = self._similar_topic_rows(request.query, loose)
             selected = filtered[: request.candidate_limit]
         return (
             [product for product, _ in selected],
             {product.id: offer.demo_price_vnd for product, offer in selected},
         )
+
+    def _similar_topic_rows(
+        self, query: str, rows: list[tuple[Product, V2Offer]]
+    ) -> list[tuple[Product, V2Offer]]:
+        """Books about the topic by meaning: embeddings shortlist the closest
+        books and a model keeps those that fit. None when either is missing,
+        a provider fails, or no shortlisted book fits."""
+
+        embedder = self.catalog_embedder
+        judge = self.catalog_topic_judge
+        loop = self._loop
+        if embedder is None or judge is None or loop is None or not rows:
+            return []
+        try:
+            with self._book_vectors_lock:
+                known = self._book_vectors
+                missing = [product for product, _ in rows if product.id not in known]
+                for start in range(0, len(missing), _BOOK_EMBEDDING_BATCH):
+                    batch = missing[start : start + _BOOK_EMBEDDING_BATCH]
+                    vectors = embedder.embed_many(
+                        [_book_profile(product) for product in batch]
+                    )
+                    for product, vector in zip(batch, vectors, strict=True):
+                        self._book_vectors[product.id] = tuple(vector)
+            query_vector = embedder.embed(query)
+        except (EmbeddingRuntimeError, BudgetError, ValueError):
+            return []
+        shortlist = [
+            row
+            for _negative, _index, row in sorted(
+                (
+                    (-_cosine(query_vector, self._book_vectors[row[0].id]), index, row)
+                    for index, row in enumerate(rows)
+                ),
+                key=lambda item: (item[0], item[1]),
+            )[:MAX_SHORTLIST]
+        ]
+        books = tuple((row[0].id, row[0].name, row[0].category) for row in shortlist)
+        # The model client belongs to the running event loop, not this thread.
+        future = asyncio.run_coroutine_threadsafe(judge(query, books), loop)
+        try:
+            chosen = future.result(timeout=_TOPIC_JUDGE_TIMEOUT_SECONDS)
+        except (ModelRuntimeError, BudgetError, TimeoutError):
+            future.cancel()
+            return []
+        by_id = {row[0].id: row for row in shortlist}
+        return [by_id[book_id] for book_id in chosen if book_id in by_id]
 
     def _sandbox_action_evidence(
         self,
@@ -1037,6 +1101,26 @@ def _relaxed_topic_rows(
         return len(held) >= 2 and all(word in words for word in held)
 
     return [row for row in rows if named(row[0].category)]
+
+
+_BOOK_EMBEDDING_BATCH = 256
+_TOPIC_JUDGE_TIMEOUT_SECONDS = 30.0
+
+
+def _book_profile(product: Product) -> str:
+    """What a book is about, in the words of its catalogue entry."""
+
+    description = " ".join(product.description.split())[:800]
+    return f"{product.name}. Thể loại: {product.category}. {description}".strip()
+
+
+def _cosine(left: Sequence[float], right: Sequence[float]) -> float:
+    norm = math.sqrt(sum(value * value for value in left)) * math.sqrt(
+        sum(value * value for value in right)
+    )
+    if norm == 0:
+        return 0.0
+    return sum(a * b for a, b in zip(left, right, strict=True)) / norm
 
 
 # Everyday shopper words for a topic that the catalogue files under a

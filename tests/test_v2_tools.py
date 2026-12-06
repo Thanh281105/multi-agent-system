@@ -863,3 +863,96 @@ def test_relaxed_topic_rows_keep_every_book_of_an_author_named_loosely():
     assert _relaxed_topic_rows("Donald Trump", [long, short, other]) == [short, long]
     # A title written in full still picks that book alone.
     assert _relaxed_topic_rows("cuốn Nghĩ Lớn của Donald Trump", [long, short]) == [short]
+
+
+@pytest.mark.asyncio
+async def test_shopper_sandbox_topic_no_title_names_is_found_by_meaning(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_meaning_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in range(1, 9)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+
+    class Embedder:
+        method = "openai_test"
+        calls = 0
+
+        def embed_many(self, texts: list[str]) -> list[list[float]]:
+            Embedder.calls += 1
+            # Book 6 lies closest to the topic, then book 3.
+            return [
+                [1.0, 0.0]
+                if "6" in text
+                else [0.8, 0.6]
+                if "3" in text
+                else [0.0, 1.0]
+                for text in texts
+            ]
+
+        def embed(self, text: str) -> list[float]:
+            return [1.0, 0.0]
+
+    shortlisted: list[tuple[int, ...]] = []
+
+    async def judge(topic: str, books: tuple[tuple[int, str, str], ...]):
+        shortlisted.append(tuple(book_id for book_id, _title, _category in books))
+        return (3, 6, 999) if topic == "giảm stress" else ()
+
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+        catalog_embedder=cast(Any, Embedder()),
+        catalog_topic_judge=judge,
+    )
+
+    async def found(topic: str) -> list[int]:
+        result = await tools.execute(
+            operation_for(tools, "product.catalog.search", {"query": topic}),
+            tool_access(),
+        )
+        assert result.status == TaskStatus.SUCCESS, result.error
+        output = ProductResult.model_validate(result.output)
+        return [product.product_id for product in output.products]
+
+    # The model order wins and an id outside the shortlist is ignored.
+    assert await found("giảm stress") == [3, 6]
+    assert shortlisted[0][:2] == (6, 3)
+    assert await found("xe máy") == []
+    # Book vectors are embedded once per process.
+    assert Embedder.calls == 1
+    # A title match never asks the model.
+    assert len(await found("thử nghiệm")) == 5
+    assert len(shortlisted) == 2
+
+
+def test_a_query_that_names_the_found_book_is_a_pick_not_a_topic(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    from app.v2.supervisor import V2ReadSupervisor
+
+    supervisor = SimpleNamespace(session_factory=tool_sessions)
+
+    def names(product_ids: tuple[int, ...], query: str) -> bool:
+        return V2ReadSupervisor._titles_name(cast(Any, supervisor), product_ids, query)
+
+    assert names((3,), "sach thu nghiem 3")
+    assert names((1, 2), "thử nghiệm")
+    assert not names((1, 5), "Văn học")
+    assert not names((3,), "")
