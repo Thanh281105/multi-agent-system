@@ -768,3 +768,98 @@ async def test_choosing_among_the_shown_books_passes_the_plan_safety_check() -> 
     assert [operation.capability for operation in planned.initial_operations] == [
         "product.compare"
     ]
+
+
+@pytest.mark.asyncio
+async def test_dropping_the_shown_book_keeps_it_out_of_the_new_topic() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    context = _remembering("kỹ năng sống", (151, 95))
+    context = context.model_copy(
+        update={
+            "model_context": context.model_context.model_copy(
+                update={"excluded_product_ids": (151, 95)}
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Bỏ qua cuốn đó đi. Có sách nào về quản lý thời gian không?", context
+    )
+    searches = [
+        operation
+        for operation in planned.initial_operations
+        if operation.capability in {"product.catalog.search", "product.rank"}
+    ]
+    assert searches
+    assert all(
+        operation.parameters["exclude_product_ids"] == [151, 95]
+        for operation in searches
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_restatement_keeping_one_alternative_keeps_the_shoppers_topic() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "quản lý thời gian"',
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "Có sách nào về quản lý thời gian hoặc làm việc hiệu quả không?",
+            _context(),
+        )
+    assert planned.catalog_query == "quản lý thời gian hoặc làm việc hiệu quả"
+
+
+@pytest.mark.asyncio
+async def test_asking_for_a_book_about_a_new_subject_searches_that_subject() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Có cuốn nào về chiến tranh Việt Nam không?",
+        _remembering("lịch sử", (80, 2, 103)),
+    )
+    assert planned.catalog_query == "chiến tranh Việt Nam"
+    assert {operation.capability for operation in planned.initial_operations} == {
+        "product.catalog.search"
+    }
+
+
+@pytest.mark.asyncio
+async def test_the_first_book_means_the_first_one_just_shown() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    planner = BoundedV2Planner(runtime_mode="off")
+    first = await planner.plan(
+        "Cuốn đầu tiên ai viết, bao nhiêu trang?",
+        _remembering("lịch sử", (102, 186, 103)),
+    )
+    second = await planner.plan(
+        "Quyển thứ 2 ai viết?", _remembering("lịch sử", (102, 186, 103))
+    )
+    both = await planner.plan(
+        "2 cuốn đầu giá bao nhiêu?", _remembering("lịch sử", (102, 186, 103))
+    )
+
+    def read_ids(planned: Any) -> set[tuple[int, ...]]:
+        return {
+            tuple(operation.parameters["product_ids"])
+            for operation in planned.initial_operations
+            if "product_ids" in operation.parameters
+        }
+
+    assert read_ids(first) == {(102,)}
+    assert read_ids(second) == {(186,)}
+    assert (102,) not in read_ids(both)
+
+
+def test_the_money_the_shopper_has_for_a_choice_is_the_price_ceiling() -> None:
+    from app.v2.planning import _deterministic_request
+
+    request = _deterministic_request(
+        "Tóm lại với 300 nghìn mình nên chọn cuốn nào trong mấy cuốn vừa rồi?",
+        _remembering("IELTS", (32, 9)),
+    )
+    assert request.max_price_vnd == 300_000

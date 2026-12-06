@@ -243,11 +243,11 @@ _ACCENTLESS_BOUND_PATTERN = re.compile(
     r"\s+(?=[0-9])",
     re.IGNORECASE,
 )
-# "Mình chỉ có 200 nghìn", "ngân sách 150k": the money the shopper has is a
-# price ceiling.
+# "Mình chỉ có 200 nghìn", "ngân sách 150k", "với 300 nghìn mình nên chọn...":
+# the money the shopper has is a price ceiling.
 _BUDGET_PRICE_PATTERN = re.compile(
     r"(?:ngân\s+sách(?:\s+(?:là|có))?|budget|chỉ\s+(?:có|còn)(?:\s+(?:mỗi|đúng))?"
-    r"|(?:có|còn)\s+(?:mỗi|đúng))\s+"
+    r"|(?:có|còn)\s+(?:mỗi|đúng)|^\s*(?:tóm\s+lại\s*,?\s*)?với)\s+"
     r"(?P<amount>[0-9][0-9.,]*\s*(?:k|nghìn|triệu|tr|đồng|đ)\b)",
     re.IGNORECASE,
 )
@@ -679,6 +679,7 @@ class BoundedV2Planner:
                 intent="conversation.thanks",
                 template_id="conversation_thanks",
             )
+        context = _narrowed_to_ordinal_book(message, context)
         request = _deterministic_request(message, context)
         understood = await self._understand_message(message, request, context)
         if understood is not None:
@@ -2144,7 +2145,8 @@ _SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
     r"\s+(?:đó|này|kia|trên)\b"
     r"|\b(?:\d+|hai|ba|bốn|năm)\s+(?:cuốn|quyển)\s+(?:đầu|cuối)\b"
     r"|\b(?:cuốn|quyển)\s+(?:đầu|cuối|thứ\s+\w+)\b"
-    r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b"
+    # "Có cuốn nào về chiến tranh Việt Nam không?" names a new topic.
+    r"|^\s*(?:có\s+)?(?:cuốn|quyển)\s+nào\b(?!\s+(?:viết\s+|nói\s+)?về\b)"
     # Follow-ups about books already shown name no new topic.
     r"|\btrong\s+(?:đó|số\s+đó)\b"
     r"|\b(?:mấy|các|những)\s+(?:cuốn|quyển)\s+(?:đó|này|lúc\s+nãy|vừa\s+rồi|trên)\b"
@@ -2230,6 +2232,10 @@ def _drop_repeated_titles(restated: str) -> str:
     return re.sub(r"([?.!])\s*\.", r"", re.sub(r"\s{2,}", " ", text)).strip()
 
 
+# "hay" alone also means "good" ("truyện hay cho bé"), so only "hay là".
+_TOPIC_OR_PATTERN = re.compile(r"\s(?:hoặc|hay là)\s", re.IGNORECASE)
+
+
 def _reconcile_restated(
     restated: _DeterministicRequest,
     own: _DeterministicRequest,
@@ -2288,6 +2294,17 @@ def _reconcile_restated(
         is not None
     ):
         updates["catalog_query"] = None
+    elif (
+        # "quản lý thời gian hoặc làm việc hiệu quả": the model kept one of the
+        # shopper's alternatives; the shopper's own topic keeps them all.
+        own.catalog_query is not None
+        and restated.catalog_query is not None
+        and not restated.entity_queries
+        and _TOPIC_OR_PATTERN.search(own.catalog_query) is not None
+        and restated.catalog_query.casefold() in own.catalog_query.casefold()
+        and restated.catalog_query.casefold() != own.catalog_query.casefold()
+    ):
+        updates["catalog_query"] = own.catalog_query
     if not updates:
         return restated
     merged = replace(restated, **updates)  # type: ignore[arg-type]
@@ -2367,9 +2384,42 @@ def _remembered_catalog_query(
     return None
 
 
+# "Cuốn đầu tiên ai viết?", "quyển thứ 2 bao nhiêu trang?": one book by its
+# place in the last suggestions (not "2 cuốn đầu", which means two books).
+_ORDINAL_BOOK_PATTERN = re.compile(
+    r"(?<!\d\s)(?<!hai\s)(?<!ba\s)(?<!bốn\s)(?<!năm\s)"
+    r"\b(?:cuốn|quyển)\s+(?:(?P<first>đầu\s+tiên|đầu|thứ\s+nhất|số\s+1)"
+    r"|(?:thứ|số)\s+(?P<nth>[2-5]|hai|ba|bốn|tư|năm))\b",
+    re.IGNORECASE,
+)
+_ORDINAL_WORDS = {"2": 1, "hai": 1, "3": 2, "ba": 2, "4": 3, "bốn": 3, "tư": 3}
+_ORDINAL_WORDS |= {"5": 4, "năm": 4}
+
+
+def _narrowed_to_ordinal_book(
+    message: str, context: PlanningContext
+) -> PlanningContext:
+    match = _ORDINAL_BOOK_PATTERN.search(message)
+    shown = context.model_context.referenced_product_ids
+    if match is None or context.resolved_product_ids or not shown:
+        return context
+    index = 0 if match.group("first") else _ORDINAL_WORDS[match.group("nth").lower()]
+    if index >= len(shown):
+        return context
+    model_context = context.model_context.model_copy(
+        update={"referenced_product_ids": (shown[index],)}
+    )
+    return context.model_copy(update={"model_context": model_context})
+
+
 def _excluded_product_ids(message: str, context: PlanningContext) -> tuple[int, ...]:
     excluded = context.model_context.excluded_product_ids
-    if not excluded or _ANOTHER_BOOK_PATTERN.search(message) is None:
+    if not excluded or (
+        _ANOTHER_BOOK_PATTERN.search(message) is None
+        # "Bỏ qua cuốn đó đi. Có sách ... không?": the dropped book must not
+        # come back in the next suggestions.
+        and _DROPPED_SHOWN_BOOK_PATTERN.match(message) is None
+    ):
         return ()
     return tuple(excluded)
 
@@ -3160,6 +3210,8 @@ _FOLDED_CONTENT_QUESTION_WORDS = tuple(
             "kể về",
             "viết về",
         )
+        # "viết năm" without accents reads as "Việt Nam", a common topic.
+        if word != "viết năm"
     )
 )
 # Fields the catalogue holds ("dày ko", "mấy trang", "tặng kèm gì"); a content
