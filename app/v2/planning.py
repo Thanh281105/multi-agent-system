@@ -337,6 +337,14 @@ _FOLLOW_UP_FILLER_WORDS = frozenset(
 )
 # A follow-up that points back at books already shown ("quyển ấy", "bộ này",
 # "trong đó", "nó") names no new topic or title.
+# "Bỏ qua cuốn đó đi.", "Thôi khỏi cuốn này,": the shopper drops the book
+# just shown; whatever follows may name a new topic.
+_DROPPED_SHOWN_BOOK_PATTERN = re.compile(
+    r"^\s*(?:thôi\s+)?(?:bỏ\s+qua|bỏ|khỏi|không\s+cần|ko\s+cần|k\s+cần)\s+"
+    r"(?:cuốn|quyển|sách|bộ)\s+(?:này|đó|ấy|kia)"
+    r"(?:\s+(?:đi|nhé|nha|nữa|luôn))*\s*[.,;!]*\s*",
+    re.IGNORECASE,
+)
 _SHOWN_BOOK_DEICTIC_PATTERN = re.compile(
     r"\b(?:cuốn|quyển|bộ|sách|cái)\s+(?:này|đó|ấy|kia|còn lại|vừa)\b|"
     r"\btrong\s+(?:đó|đám đó|số đó)\b|(?<!\w)nó(?!\w)",
@@ -1607,6 +1615,12 @@ def _deterministic_request(
     context_product_ids = (
         ()
         if parsed_context.entity_queries
+        or (
+            # Books remembered from last turn are read again only when the
+            # message points back at them; otherwise it asks for new books.
+            not context.resolved_product_ids
+            and not _points_at_shown_books(cleaned)
+        )
         else _context_product_ids(
             context,
             candidate_limit=candidate_limit,
@@ -2785,6 +2799,8 @@ def _price_decimal(raw: str, *, fractional_suffix: bool) -> Decimal:
 
 
 def _extract_catalog_query(message: str) -> str | None:
+    # "Bỏ qua cuốn đó đi. Có sách nào về ..." drops the shown book first.
+    message = _DROPPED_SHOWN_BOOK_PATTERN.sub("", message, count=1)
     quoted = _QUOTED_QUERY_PATTERN.search(message)
     if quoted is not None:
         return quoted.group("query").strip()[:300]
@@ -2924,6 +2940,30 @@ def _extract_catalog_query(message: str) -> str | None:
         # "Lấy cuốn nào thôi", "ai chê gì nó ko": what is left names no topic.
         return None
     return cleaned[:300] or None
+
+
+_SHOWN_BOOKS_RECALL_PATTERN = re.compile(
+    r"\bvừa\s+(?:nhắc|nêu|nói|gợi\s+ý|kể|liệt\s+kê)\b|\blúc\s+nãy\b|\bở\s+trên\b"
+    # "So sánh chúng", "So sánh 2 cuốn": a comparison with no topic of its own.
+    r"|\bchúng\b|^\s*so\s+sánh\b",
+    re.IGNORECASE,
+)
+
+
+def _points_at_shown_books(message: str) -> bool:
+    """Whether the message is about the books shown last turn.
+
+    Only then are those books read again; any other request searches anew,
+    so evidence is never demanded for books that are no longer the answer.
+    """
+    return any(
+        pattern.search(message) is not None
+        for pattern in (
+            _SHOWN_BOOK_DEICTIC_PATTERN,
+            _SHOWN_BOOKS_REFERENCE_PATTERN,
+            _SHOWN_BOOKS_RECALL_PATTERN,
+        )
+    )
 
 
 def _follow_up_names_new_topic(message: str) -> bool:
@@ -3161,6 +3201,11 @@ def _request_product_ids(
     context: PlanningContext,
 ) -> tuple[ProductId, ...]:
     if request.entity_queries:
+        return ()
+    if request.obligations and not any(
+        obligation.product_ids for obligation in request.obligations
+    ):
+        # The request asks for new books (see _points_at_shown_books).
         return ()
     if request.proposal is None or request.obligations:
         return _context_product_ids(

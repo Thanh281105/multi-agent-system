@@ -602,3 +602,113 @@ async def test_a_title_named_twice_is_one_entity() -> None:
         )
     assert planned.clarification_code is None
     assert len(planned.entity_queries) == 2
+
+
+def _remembering(topic: str, shown: tuple[int, ...]) -> Any:
+    from app.v2.history import ContextConstraint, ModelContext
+
+    return _context().model_copy(
+        update={
+            "model_context": ModelContext(
+                referenced_product_ids=shown,
+                active_constraints=(
+                    ContextConstraint(key="catalog_query", value=topic),
+                ),
+            )
+        }
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_new_topic_reads_reviews_of_the_new_books_not_the_shown_ones() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "thiếu nhi" cho trẻ 10 tuổi',
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "À con mình 10 tuổi, có truyện thiếu nhi nào hay cho bé không?",
+            _remembering("Thao Túng Tâm Lý", (62, 110)),
+        )
+    assert planned.catalog_query == "thiếu nhi"
+    started = {operation.capability for operation in planned.initial_operations}
+    assert not started & {"review.compare", "trust.compare", "review.retrieve"}
+    assert all(not obligation.product_ids for obligation in planned.obligations)
+
+
+@pytest.mark.asyncio
+async def test_a_follow_up_about_the_shown_books_still_reads_them() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": "Người mua đánh giá cuốn đó thế nào?",
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "Người mua đánh giá cuốn đó thế nào?",
+            _remembering("Thao Túng Tâm Lý", (62,)),
+        )
+    reads = [
+        operation
+        for operation in planned.initial_operations
+        if operation.capability.startswith("review.")
+    ]
+    assert reads and reads[0].parameters["product_ids"] == [62]
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Bỏ qua cuốn đó đi. Có sách nào về quản lý thời gian không?",
+        "Thôi khỏi cuốn này, tìm sách quản lý thời gian",
+        "không cần cuốn đó nữa, có sách quản lý thời gian không",
+    ],
+)
+def test_dropping_the_shown_book_and_asking_for_another_topic_names_it(
+    message: str,
+) -> None:
+    from app.v2.planning import _extract_catalog_query, _follow_up_names_new_topic
+
+    assert _follow_up_names_new_topic(message) is True
+    assert "quản lý thời gian" in (_extract_catalog_query(message) or "")
+
+
+@pytest.mark.asyncio
+async def test_new_conditions_on_the_same_topic_ask_for_new_books() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "thiếu nhi" có điểm đánh giá từ 4.5',
+        }
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            "Không cần giới hạn giá nữa. Gợi ý cho mình vài truyện thiếu nhi được "
+            "đánh giá cao nhé.",
+            _remembering("thiếu nhi", (61, 137)),
+        )
+    assert all(not obligation.product_ids for obligation in planned.obligations)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "nên mua cuốn nào trong mấy cuốn bạn vừa nhắc?",
+        "Người mua đánh giá cuốn đó thế nào?",
+        "Có ai chê gì nó ko?",
+        "Trong mấy cuốn đó cuốn nào rẻ nhất?",
+    ],
+)
+def test_pointing_back_at_shown_books_is_recognised(message: str) -> None:
+    from app.v2.planning import _points_at_shown_books
+
+    assert _points_at_shown_books(message)
+
+
+def test_a_fresh_request_does_not_point_at_shown_books() -> None:
+    from app.v2.planning import _points_at_shown_books
+
+    assert not _points_at_shown_books("Gợi ý vài truyện thiếu nhi được đánh giá cao nhé")
