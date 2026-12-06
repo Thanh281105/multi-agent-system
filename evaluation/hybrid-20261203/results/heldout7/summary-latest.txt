@@ -1,0 +1,16 @@
+submitted: tc=0.255 [0.170; 0.349] scored turns=196 tokens/turn=5017
+  outcomes {'needs_clarification': 45, 'answered': 120, 'abstained': 23, 'failed': 8}
+  failed {'turn_execution_failed': 3, 'answer_required_model_context_too_large': 1, 'requirement_subject_outside_request': 4}
+latest: tc=0.342 [0.236; 0.455] scored turns=196 tokens/turn=5619
+  outcomes {'answered': 145, 'needs_clarification': 25, 'abstained': 21, 'failed': 5}
+  failed {'requirement_subject_outside_request': 4, 'turn_execution_failed': 1}
+latest - submitted = +8.7 pp [-2.6; +20.6]
+by category (submitted -> latest):
+  comparison: 0.25 -> 0.30
+  constrained_suggestion: 0.35 -> 0.50
+  insufficient_conflict: 0.56 -> 0.25
+  multi_constraint: 0.35 -> 0.40
+  multi_expert: 0.25 -> 0.21
+  multi_turn_memory: 0.21 -> 0.23
+  review_trust: 0.20 -> 0.25
+  single_lookup: 0.00 -> 0.80
