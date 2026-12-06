@@ -243,6 +243,14 @@ _ACCENTLESS_BOUND_PATTERN = re.compile(
     r"\s+(?=[0-9])",
     re.IGNORECASE,
 )
+# "Mình chỉ có 200 nghìn", "ngân sách 150k": the money the shopper has is a
+# price ceiling.
+_BUDGET_PRICE_PATTERN = re.compile(
+    r"(?:ngân\s+sách(?:\s+(?:là|có))?|budget|chỉ\s+(?:có|còn)(?:\s+(?:mỗi|đúng))?"
+    r"|(?:có|còn)\s+(?:mỗi|đúng))\s+"
+    r"(?P<amount>[0-9][0-9.,]*\s*(?:k|nghìn|triệu|tr|đồng|đ)\b)",
+    re.IGNORECASE,
+)
 _TRAILING_MAX_PRICE_PATTERN = re.compile(
     r"(?P<amount>[0-9][0-9.,]*\s*(?:k|nghìn|triệu|tr|đồng|đ)\b)\s*"
     r"(?:đổ lại|đổ xuống|trở xuống|trở lại)",
@@ -845,7 +853,9 @@ class BoundedV2Planner:
             obligation
             for obligation in request.obligations
             if any(
-                _capability_satisfies(capability, obligation.kind)
+                _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
                 for capability in capabilities
             )
         )
@@ -900,7 +910,9 @@ class BoundedV2Planner:
             obligation_ids = tuple(
                 obligation.obligation_id
                 for obligation in planned.obligations
-                if _capability_satisfies(capability, obligation.kind)
+                if _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
             )
             operation = self._compile_operation(
                 capability=capability,
@@ -984,7 +996,9 @@ class BoundedV2Planner:
                 obligation.obligation_id
                 for obligation in planned.obligations
                 if obligation.obligation_id in missing
-                and _capability_satisfies(capability, obligation.kind)
+                and _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
             )
             depends_on = (
                 (candidate_step,)
@@ -1190,7 +1204,9 @@ class BoundedV2Planner:
             obligation_ids = tuple(
                 obligation.obligation_id
                 for obligation in request.obligations
-                if _capability_satisfies(capability, obligation.kind)
+                if _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
             )
             operation = self._compile_operation(
                 capability=capability,
@@ -1279,6 +1295,7 @@ def _spoken_amounts(message: str) -> str:
     message = _THOUSAND_WORD_PATTERN.sub(" nghìn", message)
     message = _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
     message = _DROPPED_PAGE_BOUND_PATTERN.sub(_kept_page_bound, message)
+    message = _BUDGET_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
     return _TRAILING_MAX_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
 
 
@@ -1549,6 +1566,9 @@ def _deterministic_request(
         "đề xuất",
         "recommend",
         "nên đọc",
+        "nên mua",
+        "nên chọn",
+        "nên lấy",
     )
     has_review = _contains(review_text, *_REVIEW_WORDS)
     has_catalog_field = _contains(intent_text, *_CATALOG_FIELD_WORDS) or _contains(
@@ -1629,6 +1649,18 @@ def _deterministic_request(
     candidate_scope = (
         len(context_product_ids) if context_product_ids else candidate_limit
     )
+    choice_among_shown = len(context_product_ids) >= 2 and bool(
+        _CHOICE_AMONG_PATTERN.search(lowered)
+    )
+    if choice_among_shown:
+        # "Nên mua cuốn nào trong mấy cuốn đó?": a choice among the shown
+        # books is a comparison of them, not a new search; the rest of the
+        # sentence is not a topic.
+        has_compare = True
+        remembered_topic = historical.get("catalog_query")
+        catalog_query = (
+            remembered_topic[:300] if isinstance(remembered_topic, str) else None
+        )
     comparison_required = has_compare or (has_recommendation and candidate_scope >= 2)
     if has_compare and candidate_scope < 2:
         clarification = clarification or "comparison_requires_two_candidates"
@@ -1722,6 +1754,13 @@ def _deterministic_request(
             )
         if has_knowledge:
             capabilities_list.append("knowledge.retrieve")
+    if choice_among_shown:
+        # The shown books are already known: compare them, do not search again.
+        capabilities_list = [
+            capability
+            for capability in capabilities_list
+            if capability not in {"product.catalog.search", "product.rank"}
+        ]
     capabilities = (
         () if clarification is not None else tuple(dict.fromkeys(capabilities_list))
     )
@@ -2484,7 +2523,7 @@ def _validate_model_choice(
         raise ValueError("model cannot change the required candidate count")
     for obligation in request.obligations:
         if not any(
-            _capability_satisfies(capability, obligation.kind)
+            _capability_satisfies(capability, obligation.kind, obligation.product_ids)
             for capability in choice.capabilities
         ):
             raise ValueError("model plan omits a required evidence obligation")
@@ -2554,7 +2593,9 @@ def _authorized_plan_options(
         capabilities = list(template_capabilities)
         for obligation in request.obligations:
             if any(
-                _capability_satisfies(capability, obligation.kind)
+                _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
                 for capability in capabilities
             ):
                 continue
@@ -2563,7 +2604,9 @@ def _authorized_plan_options(
                     capability
                     for capability in request.capabilities
                     if capability in _P4_IMPLEMENTED_READ_CAPABILITIES
-                    and _capability_satisfies(capability, obligation.kind)
+                    and _capability_satisfies(
+                        capability, obligation.kind, obligation.product_ids
+                    )
                 ),
                 None,
             )
@@ -2593,7 +2636,9 @@ def _authorized_plan_options(
             continue
         if any(
             not any(
-                _capability_satisfies(capability, obligation.kind)
+                _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
                 for capability in normalized
             )
             for obligation in request.obligations
@@ -2620,7 +2665,9 @@ def _authorized_plan_options(
                 break
         if valid_req and all(
             any(
-                _capability_satisfies(capability, obligation.kind)
+                _capability_satisfies(
+                    capability, obligation.kind, obligation.product_ids
+                )
                 for capability in requested_seq
             )
             for obligation in request.obligations
@@ -2697,7 +2744,15 @@ def _data_versions(
 def _capability_satisfies(
     capability: str,
     obligation_kind: EvidenceObligationKind,
+    product_ids: tuple[int, ...] = (),
 ) -> bool:
+    if (
+        product_ids
+        and obligation_kind == EvidenceObligationKind.CATALOG
+        and capability == "product.compare"
+    ):
+        # Books already shown are read again by comparing them, not by a search.
+        return True
     mapping: dict[EvidenceObligationKind, set[str]] = {
         EvidenceObligationKind.CATALOG: {
             "product.catalog.search",
@@ -2941,6 +2996,8 @@ def _extract_catalog_query(message: str) -> str | None:
         return None
     return cleaned[:300] or None
 
+
+_CHOICE_AMONG_PATTERN = re.compile(r"\b(?:cuốn|quyển|bộ)\s+nào\b", re.IGNORECASE)
 
 _SHOWN_BOOKS_RECALL_PATTERN = re.compile(
     r"\bvừa\s+(?:nhắc|nêu|nói|gợi\s+ý|kể|liệt\s+kê)\b|\blúc\s+nãy\b|\bở\s+trên\b"

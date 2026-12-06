@@ -289,6 +289,19 @@ def record_suggestions(
     )
 
 
+def restore_topic(
+    state: ConversationState, topic: ConstraintValue | None
+) -> ConversationState:
+    """Put back the topic remembered before a turn that only picked a book."""
+
+    constraints = dict(state.hard_constraints)
+    if topic is None:
+        constraints.pop("catalog_query", None)
+    else:
+        constraints["catalog_query"] = topic
+    return state.model_copy(update={"hard_constraints": constraints})
+
+
 def excluded_product_ids(state: ConversationState, turn_id: str) -> tuple[int, ...]:
     """Books earlier turns suggested; a retried turn keeps its own."""
 

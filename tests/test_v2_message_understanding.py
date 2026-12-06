@@ -712,3 +712,59 @@ def test_a_fresh_request_does_not_point_at_shown_books() -> None:
     from app.v2.planning import _points_at_shown_books
 
     assert not _points_at_shown_books("Gợi ý vài truyện thiếu nhi được đánh giá cao nhé")
+
+
+@pytest.mark.asyncio
+async def test_choosing_among_the_shown_books_on_a_budget_compares_them() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Tóm lại nếu mình chỉ có 200 nghìn thì nên mua cuốn nào trong mấy cuốn "
+        "bạn vừa nhắc?",
+        _remembering("Thao Túng Tâm Lý", (62, 110, 137)),
+    )
+    assert planned.intent == "recommendation"
+    assert planned.max_price_vnd == 200_000
+    assert planned.catalog_query == "Thao Túng Tâm Lý"
+    compared = [
+        operation
+        for operation in planned.initial_operations
+        if operation.capability == "product.compare"
+    ]
+    assert compared and compared[0].parameters["product_ids"] == [62, 110, 137]
+    # The shown books are compared, not searched for again under the topic.
+    assert {operation.capability for operation in planned.initial_operations} == {
+        "product.compare"
+    }
+
+
+@pytest.mark.parametrize(
+    ("message", "budget"),
+    [
+        ("mình chỉ có 200 nghìn thôi", "dưới 200 nghìn"),
+        ("ngân sách 150k, gợi ý sách thiếu nhi", "dưới 150k"),
+        ("còn mỗi 90k thì mua gì", "dưới 90k"),
+    ],
+)
+def test_a_spoken_budget_reads_as_a_price_cap(message: str, budget: str) -> None:
+    from app.v2.planning import _spoken_amounts
+
+    assert budget in _spoken_amounts(message)
+
+
+@pytest.mark.asyncio
+async def test_choosing_among_the_shown_books_passes_the_plan_safety_check() -> None:
+    message = (
+        "Tóm lại nếu mình chỉ có 200 nghìn thì nên mua cuốn nào trong mấy cuốn "
+        "bạn vừa nhắc?"
+    )
+    runtime = _UnderstandingRuntime(
+        {"kind": "book_request", "restated_request": message}
+    )
+    with provider_budget_scope(_budget_context()):
+        planned = await _planner(runtime).plan(
+            message, _remembering("thiếu nhi", (62, 110, 137))
+        )
+    assert [operation.capability for operation in planned.initial_operations] == [
+        "product.compare"
+    ]

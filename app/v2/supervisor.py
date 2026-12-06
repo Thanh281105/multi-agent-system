@@ -10,11 +10,14 @@ from decimal import Decimal
 from time import monotonic
 from typing import Protocol
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.contracts import AuthorizationContext, TaskStatus
 from app.knowledge.v2_contracts import ResolvedKnowledgeEvidence
 from app.models.budget import ProviderBudgetScope
+from app.models.product import Product
+from app.repositories.ecommerce import fold_text
 from app.shared.budget import (
     DEFAULT_MAX_GENERATION_CALLS,
     DEFAULT_MAX_PROVIDER_ATTEMPTS,
@@ -59,6 +62,7 @@ from app.v2.conversation_state import (
     reconcile_constraints,
     record_suggestions,
     removal_keys_from_message,
+    restore_topic,
 )
 from app.v2.execution import (
     DurableExecutionError,
@@ -266,14 +270,36 @@ class V2ReadSupervisor:
         )
         suggested = computation.candidate_product_ids
         if suggested:
+            # "Cuốn Thao Túng Tâm Lý giá bao nhiêu?" picks a book; it is not a
+            # topic to search again, so the earlier topic stays remembered.
+            picked = (
+                planned.intent != "recommendation"
+                and isinstance(current.get("catalog_query"), str)
+                and await asyncio.to_thread(
+                    self._titles_name, suggested, str(current["catalog_query"])
+                )
+            )
+            earlier_topic = next(
+                (
+                    item.value
+                    for item in context.model_context.active_constraints
+                    if item.key == "catalog_query"
+                ),
+                None,
+            )
+
+            def finish_turn(state: ConversationState) -> ConversationState:
+                state = record_suggestions(
+                    state,
+                    suggested,
+                    selected=suggested if picked else (),
+                    turn_id=turn_id,
+                )
+                return restore_topic(state, earlier_topic) if picked else state
+
             try:
                 memory = await asyncio.to_thread(
-                    self._update_memory,
-                    conversation_id,
-                    context,
-                    lambda state: record_suggestions(
-                        state, suggested, selected=(), turn_id=turn_id
-                    ),
+                    self._update_memory, conversation_id, context, finish_turn
                 )
             except DurableExecutionError:
                 # The answer is already grounded; losing the suggestion list
@@ -290,6 +316,18 @@ class V2ReadSupervisor:
                 update={"memory": snapshot, "routing": decision}
             ),
         )
+
+    def _titles_name(self, product_ids: tuple[int, ...], query: str) -> bool:
+        """Whether every found book has the whole query in its title."""
+
+        folded = fold_text(query)
+        if not folded:
+            return False
+        with self.session_factory() as session:
+            titles = session.scalars(
+                select(Product.name).where(Product.id.in_(product_ids))
+            ).all()
+        return bool(titles) and all(folded in fold_text(title) for title in titles)
 
     def _update_memory(
         self,
@@ -1323,11 +1361,17 @@ def _obligation_satisfied(
 ) -> bool:
     usable = tuple(result for result in results if result.status != TaskStatus.FAILED)
     if obligation.kind == EvidenceObligationKind.CATALOG:
+        # Books already shown are read again by comparing them, not by a search.
+        catalog_capabilities = {
+            "product.catalog.search",
+            "product.rank",
+            "merchant.catalog.read",
+            *(("product.compare",) if obligation.product_ids else ()),
+        }
         catalog_results = tuple(
             result
             for result in usable
-            if result.operation.capability
-            in {"product.catalog.search", "product.rank", "merchant.catalog.read"}
+            if result.operation.capability in catalog_capabilities
         )
         if not candidates or not catalog_results:
             return False

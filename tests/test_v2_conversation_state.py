@@ -226,3 +226,17 @@ def test_state_constraints_feed_model_context() -> None:
     )
     pairs = {(item.key, item.value) for item in state_constraints(s)}
     assert pairs == {("max_price_vnd", 200_000), ("min_rating", 4.5)}
+
+
+def test_restoring_the_topic_keeps_the_other_conditions() -> None:
+    from app.v2.conversation_state import restore_topic
+
+    state = ConversationState(
+        hard_constraints={"max_price_vnd": 200_000, "catalog_query": "Thao Túng Tâm Lý"}
+    )
+    back = restore_topic(state, "tâm lý")
+    assert back.hard_constraints == {
+        "max_price_vnd": 200_000,
+        "catalog_query": "tâm lý",
+    }
+    assert restore_topic(state, None).hard_constraints == {"max_price_vnd": 200_000}
