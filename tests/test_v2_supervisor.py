@@ -2503,3 +2503,94 @@ def test_expert_payload_preflight_accounts_for_bound_id_enums() -> None:
         )
         <= _EXPERT_MODEL_INPUT_BOUND
     )
+
+
+def test_compared_shown_books_over_the_budget_are_left_out() -> None:
+    from types import SimpleNamespace
+
+    from app.v2.supervisor import _shown_books_outside_price
+
+    def planned(low: int | None, high: int | None, kind: str = "comparison"):
+        return SimpleNamespace(
+            min_price_vnd=low,
+            max_price_vnd=high,
+            obligations=(
+                SimpleNamespace(
+                    kind=EvidenceObligationKind(kind), product_ids=(1, 2, 3)
+                ),
+            ),
+        )
+
+    evidence = SimpleNamespace(
+        facts=tuple(
+            SimpleNamespace(
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=price,
+            )
+            for product_id, price in ((1, 103_000), (2, 261_300), (3, 40_800))
+        )
+    )
+    assert _shown_books_outside_price(planned(None, 200_000), evidence) == {"product_2"}
+    assert _shown_books_outside_price(planned(None, None), evidence) == set()
+    # Reading reviews of shown books is not a choice under a budget.
+    assert _shown_books_outside_price(planned(None, 200_000, "review"), evidence) == (
+        set()
+    )
+    # When no shown book fits, all stay so the answer can say so.
+    assert _shown_books_outside_price(planned(None, 10_000), evidence) == set()
+
+
+def test_evidence_about_books_over_the_budget_is_dropped_before_the_answer() -> None:
+    from app.knowledge.grounding import GroundingEvidenceError, _prepare_evidence
+    from app.v2.supervisor import _without_subjects
+
+    facts, excerpts, references = [], [], []
+    for product_id, price in ((1, 103_000), (2, 261_300), (3, 40_800)):
+        reference = EvidenceReference(
+            evidence_id=f"evd_price_{product_id}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{product_id}",
+            span_id=f"span_price_{product_id}",
+            display_label=f"[C{product_id}]",
+            kind=EvidenceKind.CATALOG,
+            title=f"Book {product_id}",
+            observed_at=datetime.now(UTC),
+        )
+        references.append(reference)
+        excerpts.append(
+            EvidenceExcerpt(
+                evidence_id=reference.evidence_id,
+                source_id=reference.source_id,
+                source_version_id=reference.source_version_id,
+                chunk_id=reference.chunk_id,
+                span_id=reference.span_id,
+                subject_ids=(f"product_{product_id}",),
+                exact_text=f"Book {product_id} costs {price} VND.",
+            )
+        )
+        facts.append(
+            StructuredFact(
+                fact_id=f"fact_price_{product_id}",
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=price,
+                unit="VND",
+                data_version_id="catalog_v1",
+                evidence_ids=(reference.evidence_id,),
+            )
+        )
+    evidence = ToolEvidence(
+        facts=tuple(facts), excerpts=tuple(excerpts), references=tuple(references)
+    )
+    allowed = frozenset({"product_1", "product_3"})
+    with pytest.raises(GroundingEvidenceError):
+        _prepare_evidence(evidence, allowed)
+
+    kept = _without_subjects(evidence, frozenset({"product_2"}))
+
+    _prepare_evidence(kept, allowed)
+    assert {fact.subject_id for fact in kept.facts} == {"product_1", "product_3"}
+    assert len(kept.references) == 2
+    assert _without_subjects(evidence, frozenset()) is evidence

@@ -645,19 +645,32 @@ class V2ReadSupervisor:
                 knowledge_retrievals=assessment.knowledge_retrievals_used,
             )
 
-        allowed_subject_ids = frozenset(
-            f"product_{product_id}"
-            for product_id in (
-                *context.resolved_product_ids,
-                *assessment.candidate_product_ids,
+        # "Chỉ có 200 nghìn thì nên mua cuốn nào trong mấy cuốn đó?": shown
+        # books outside the price range are neither required nor offered.
+        outside_price = _shown_books_outside_price(planned, evidence)
+        allowed_subject_ids = (
+            frozenset(
+                f"product_{product_id}"
+                for product_id in (
+                    *context.resolved_product_ids,
+                    *assessment.candidate_product_ids,
+                )
             )
+            - outside_price
         )
         resolver = self._bound_resolver(context.access)
-        requirements = _grounding_requirements(planned, assessment)
-        grounding_evidence = select_grounding_evidence(
-            all_results,
-            planned.obligations,
-            merged=evidence,
+        requirements = tuple(
+            requirement
+            for requirement in _grounding_requirements(planned, assessment)
+            if requirement.subject_id not in outside_price
+        )
+        grounding_evidence = _without_subjects(
+            select_grounding_evidence(
+                all_results,
+                planned.obligations,
+                merged=evidence,
+            ),
+            outside_price,
         )
         repair_checked = False
         repair_authorized = False
@@ -1262,6 +1275,77 @@ def select_grounding_evidence(
             if reference.evidence_id in keep_evidence_ids
         ),
     )
+
+
+def _shown_books_outside_price(
+    planned: PlannedTurn,
+    evidence: ToolEvidence,
+) -> frozenset[str]:
+    """Compared shown books whose every known price is outside the range.
+
+    Empty unless the turn compares books already shown under a price range,
+    and when no shown book fits, so the answer can still say so.
+    """
+
+    low, high = planned.min_price_vnd, planned.max_price_vnd
+    if low is None and high is None:
+        return frozenset()
+    shown = {
+        f"product_{product_id}"
+        for obligation in planned.obligations
+        if obligation.kind == EvidenceObligationKind.COMPARISON
+        for product_id in obligation.product_ids
+    }
+    prices: dict[str, list[int | Decimal]] = {}
+    for fact in evidence.facts:
+        if (
+            fact.subject_id in shown
+            and fact.field in {"snapshot_price_vnd", "demo_price_vnd"}
+            and isinstance(fact.value, (int, Decimal))
+            and not isinstance(fact.value, bool)
+        ):
+            prices.setdefault(fact.subject_id, []).append(fact.value)
+    outside = frozenset(
+        subject
+        for subject, values in prices.items()
+        if all(
+            (low is not None and value < low) or (high is not None and value > high)
+            for value in values
+        )
+    )
+    return outside if outside < shown else frozenset()
+
+
+def _without_subjects(evidence: ToolEvidence, subjects: frozenset[str]) -> ToolEvidence:
+    """Drop the facts and excerpts about the given books, and their sources."""
+
+    if not subjects:
+        return evidence
+    facts = tuple(fact for fact in evidence.facts if fact.subject_id not in subjects)
+    excerpts = tuple(
+        excerpt
+        for excerpt in evidence.excerpts
+        if not set(excerpt.subject_ids) & subjects
+    )
+    used = {evidence_id for fact in facts for evidence_id in fact.evidence_ids}
+    used.update(excerpt.evidence_id for excerpt in excerpts)
+    dropped = {
+        evidence_id
+        for fact in evidence.facts
+        if fact.subject_id in subjects
+        for evidence_id in fact.evidence_ids
+    }
+    dropped.update(
+        excerpt.evidence_id
+        for excerpt in evidence.excerpts
+        if set(excerpt.subject_ids) & subjects
+    )
+    references = tuple(
+        reference
+        for reference in evidence.references
+        if reference.evidence_id in used or reference.evidence_id not in dropped
+    )
+    return ToolEvidence(facts=facts, excerpts=excerpts, references=references)
 
 
 def _grounding_requirements(
