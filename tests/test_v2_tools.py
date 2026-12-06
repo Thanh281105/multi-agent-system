@@ -842,3 +842,24 @@ def test_relaxed_topic_rows_find_a_paraphrased_title_or_a_padded_category():
     # A single category word is not enough, and unrelated words find nothing.
     assert _relaxed_topic_rows("truyện cười", rows) == []
     assert _relaxed_topic_rows("sách nấu ăn", rows) == []
+
+
+def test_relaxed_topic_rows_keep_every_book_of_an_author_named_loosely():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _relaxed_topic_rows
+
+    def row(name, authors):
+        product = SimpleNamespace(
+            name=name, category="Sách kinh tế", publisher="", description=name,
+            authors=authors,
+        )
+        return (product, SimpleNamespace(demo_price_vnd=100_000))
+
+    short = row("Nghĩ Lớn", ["Donald J.Trump"])
+    long = row("Đổi Mới Hay Là Chết - Bí Quyết Làm Giàu", ["Donald J.Trump"])
+    other = row("Nhà Giả Kim", ["Paulo Coelho"])
+    # Two books match "Donald Trump": both stay, so the shopper can choose.
+    assert _relaxed_topic_rows("Donald Trump", [long, short, other]) == [short, long]
+    # A title written in full still picks that book alone.
+    assert _relaxed_topic_rows("cuốn Nghĩ Lớn của Donald Trump", [long, short]) == [short]

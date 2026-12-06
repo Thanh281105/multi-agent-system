@@ -1014,13 +1014,22 @@ def _single_topic_row(
 def _relaxed_topic_rows(
     query: str, rows: list[tuple[Product, V2Offer]]
 ) -> list[tuple[Product, V2Offer]]:
-    """Books for a phrase no book contains as written: the best title match
-    ("Kẻ thù không đội trời chung tập 1+2"), else books whose whole category,
-    of two or more words, is named inside it ("truyện ma kinh dị")."""
+    """Books for a phrase no book contains as written: a title written in full
+    inside it, else every book whose title and authors hold all its words, best
+    first ("Kẻ thù không đội trời chung tập 1+2"; "Donald Trump" keeps both of
+    his books), else books whose whole category, of two or more words, is
+    named inside it ("truyện ma kinh dị")."""
 
-    titled = _fuzzy_title_rows(query, rows)
-    if titled:
-        return titled
+    scored = [(fuzzy_title_score(query, row[0]), row) for row in rows]
+    named_titles = [row for score, row in scored if score >= 1.0]
+    if named_titles:
+        return named_titles
+    worded = sorted(
+        ((score, index, row) for index, (score, row) in enumerate(scored) if score > 0),
+        key=lambda item: (-item[0], item[1]),
+    )
+    if worded:
+        return [row for _score, _index, row in worded]
     words = set(fold_text(query).split()) - _FUZZY_STOPWORDS
 
     def named(category: str) -> bool:
