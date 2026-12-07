@@ -349,7 +349,8 @@ _FOLLOW_UP_FILLER_WORDS = frozenset(
 # just shown; whatever follows may name a new topic.
 _DROPPED_SHOWN_BOOK_PATTERN = re.compile(
     r"^\s*(?:thôi\s+)?(?:bỏ\s+qua|bỏ|khỏi|không\s+cần|ko\s+cần|k\s+cần)\s+"
-    r"(?:cuốn|quyển|sách|bộ)\s+(?:này|đó|ấy|kia)"
+    r"(?:cuốn|quyển|sách|bộ)\s+(?:này|đó|ấy|kia|đầu(?:\s+tiên)?"
+    r"|(?:thứ|số)\s+(?:[1-5]|nhất|hai|ba|bốn|tư|năm))"
     r"(?:\s+(?:đi|nhé|nha|nữa|luôn))*\s*[.,;!]*\s*",
     re.IGNORECASE,
 )
@@ -512,7 +513,10 @@ adding back Vietnamese accents if they were left out (giet con chim nhai -> \
 the question itself out of the quotes.
 - Otherwise a topic, genre or author name in double quotes, using the \
 shortest Vietnamese keyword ("lịch sử", "kinh tế", "thiếu nhi", "Nguyễn Nhật \
-Ánh"). Only one quoted keyword, except when comparing.
+Ánh"). Only one quoted keyword, except when comparing. A gift's receiver \
+is not the topic: "em" may be a grown sibling, so take the topic from what \
+the book should help with or the receiver's age (em sắp vào đại học, giúp \
+học tốt -> "kỹ năng học tập"); "thiếu nhi" only for young children.
 - Price: "dưới X đồng", "trên X đồng" or "từ X đồng đến Y đồng", with X as a \
 full number with dots (200.000). "không quá X" and "ngân sách X" mean dưới X. \
 "tầm/khoảng/cỡ X" means from X minus 25% to X plus 25%, e.g. tầm 200k -> từ \
@@ -679,9 +683,29 @@ class BoundedV2Planner:
                 intent="conversation.thanks",
                 template_id="conversation_thanks",
             )
-        context = _narrowed_to_ordinal_book(message, context)
+        narrowed = _narrowed_to_ordinal_book(message, context)
+        # "Cuốn thứ hai giá bao nhiêu?" reads that one book; a model template
+        # that ranks the topic again would answer about other books.
+        picked_shown_book = narrowed is not context
+        context = narrowed
+        if _DROPPED_SHOWN_BOOK_PATTERN.match(message) is not None:
+            # "Bỏ cuốn thứ hai đi. Có sách nào về ...?" asks for other books;
+            # the dropped one is left out as an excluded book, not read again.
+            context = context.model_copy(
+                update={
+                    "model_context": context.model_context.model_copy(
+                        update={"referenced_product_ids": (), "focus_product_id": None}
+                    )
+                }
+            )
         request = _deterministic_request(message, context)
-        understood = await self._understand_message(message, request, context)
+        # A restatement may drop "cuốn thứ hai" or add questions from earlier
+        # turns; the shopper's own words already name the books.
+        understood = (
+            None
+            if picked_shown_book
+            else await self._understand_message(message, request, context)
+        )
         if understood is not None:
             if understood.kind == "greeting":
                 return _conversation_greeting_turn(
@@ -760,7 +784,11 @@ class BoundedV2Planner:
         effective_request = policy_request
         selected_template: str | None = None
         fallback_reason: str | None = None
-        if self.runtime_mode != "off" and policy_request.capabilities:
+        if (
+            self.runtime_mode != "off"
+            and policy_request.capabilities
+            and not picked_shown_book
+        ):
             choice, fallback_reason = await self._model_choice(policy_request, context)
             if (
                 self.runtime_mode == "required"
@@ -1755,7 +1783,19 @@ def _deterministic_request(
             )
         if has_knowledge:
             capabilities_list.append("knowledge.retrieve")
-    if choice_among_shown:
+    # "Cuốn thứ hai giá bao nhiêu?": one shown book is read by its ID; a topic
+    # search may not return it again.
+    one_shown_book = (
+        len(context_product_ids) == 1
+        and not context.resolved_product_ids
+        and any(
+            capability in {"product.catalog.search", "product.rank"}
+            for capability in capabilities_list
+        )
+    )
+    if one_shown_book:
+        capabilities_list.insert(0, "product.compare")
+    if choice_among_shown or one_shown_book:
         # The shown books are already known: compare them, do not search again.
         capabilities_list = [
             capability
@@ -2396,18 +2436,63 @@ _ORDINAL_WORDS = {"2": 1, "hai": 1, "3": 2, "ba": 2, "4": 3, "bốn": 3, "tư": 
 _ORDINAL_WORDS |= {"5": 4, "năm": 4}
 
 
+# "Người mua nhận xét cuốn đó thế nào?": one book, not "mấy cuốn đó".
+_SINGLE_SHOWN_BOOK_PATTERN = re.compile(
+    r"(?<!mấy\s)(?<!các\s)(?<!hai\s)(?<!những\s)(?<!\d\s)"
+    r"\b(?:cuốn|quyển|bộ|sách)\s+(?:đó|này|ấy|kia)\b|(?<!\w)nó(?!\w)",
+    re.IGNORECASE,
+)
+
+
+# "Tóm lại nên mua cuốn nào trong mấy cuốn bạn vừa gợi ý?": the last list.
+_LAST_LIST_PATTERN = re.compile(
+    r"\b(?:mấy|những|các)\s+(?:cuốn|quyển)\s+(?:sách\s+)?(?:bạn\s+|mình\s+)?"
+    r"(?:vừa|đó|này|ấy|kia|trên)\b|\btrong\s+số\s+đó\b",
+    re.IGNORECASE,
+)
+
+
 def _narrowed_to_ordinal_book(
     message: str, context: PlanningContext
 ) -> PlanningContext:
-    match = _ORDINAL_BOOK_PATTERN.search(message)
+    """Narrow the shown books to the one book the message points at."""
+
     shown = context.model_context.referenced_product_ids
-    if match is None or context.resolved_product_ids or not shown:
+    if (
+        context.resolved_product_ids
+        or not shown
+        # "Bỏ cuốn thứ hai đi. Có sách nào về ...?" asks for other books.
+        or _DROPPED_SHOWN_BOOK_PATTERN.match(message) is not None
+    ):
         return context
-    index = 0 if match.group("first") else _ORDINAL_WORDS[match.group("nth").lower()]
-    if index >= len(shown):
+    # "So sánh cuốn đầu tiên và cuốn thứ hai": count the list last shown.
+    ordered = context.model_context.shown_product_ids or shown
+    indexes = tuple(
+        dict.fromkeys(
+            0 if match.group("first") else _ORDINAL_WORDS[match.group("nth").lower()]
+            for match in _ORDINAL_BOOK_PATTERN.finditer(message)
+        )
+    )
+    focus = context.model_context.focus_product_id
+    if indexes:
+        if max(indexes) >= len(ordered):
+            return context
+        books = tuple(ordered[index] for index in indexes)
+    elif (
+        focus is not None
+        and _SINGLE_SHOWN_BOOK_PATTERN.search(message) is not None
+    ):
+        # The last answer was about one book; "cuốn đó" still means it.
+        books = (focus,)
+    elif (
+        len(context.model_context.shown_product_ids) >= 2
+        and _LAST_LIST_PATTERN.search(message) is not None
+    ):
+        books = context.model_context.shown_product_ids
+    else:
         return context
     model_context = context.model_context.model_copy(
-        update={"referenced_product_ids": (shown[index],)}
+        update={"referenced_product_ids": books}
     )
     return context.model_copy(update={"model_context": model_context})
 

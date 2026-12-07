@@ -863,3 +863,175 @@ def test_the_money_the_shopper_has_for_a_choice_is_the_price_ceiling() -> None:
         _remembering("IELTS", (32, 9)),
     )
     assert request.max_price_vnd == 300_000
+
+
+@pytest.mark.asyncio
+async def test_that_book_after_an_answer_about_one_book_still_means_it() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    context = _remembering("lịch sử", (186, 102, 60, 193))
+    context = context.model_copy(
+        update={
+            "model_context": context.model_context.model_copy(
+                update={"focus_product_id": 60}
+            )
+        }
+    )
+    planner = BoundedV2Planner(runtime_mode="off")
+    one = await planner.plan("Người mua nhận xét cuốn đó thế nào?", context)
+    several = await planner.plan(
+        "Trong mấy cuốn đó cuốn nào được đánh giá cao nhất?", context
+    )
+
+    def read_ids(planned: Any) -> set[tuple[int, ...]]:
+        return {
+            tuple(operation.parameters["product_ids"])
+            for operation in planned.initial_operations
+            if "product_ids" in operation.parameters
+        }
+
+    assert read_ids(one) == {(60,)}
+    assert (60,) not in read_ids(several)
+
+
+@pytest.mark.asyncio
+async def test_first_and_second_book_count_the_list_the_shopper_saw() -> None:
+    """A search run again for one book must not reorder "cuốn thứ hai"."""
+    from app.v2.planning import BoundedV2Planner
+
+    context = _remembering("kỹ năng học tập", (17, 197, 67, 14, 169))
+    context = context.model_copy(
+        update={
+            "model_context": context.model_context.model_copy(
+                update={"focus_product_id": 17, "shown_product_ids": (67, 17, 143)}
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "So sánh cuốn đầu tiên và cuốn thứ hai giúp mình.", context
+    )
+    compare = next(
+        operation
+        for operation in planned.initial_operations
+        if operation.capability == "product.compare"
+    )
+    assert tuple(compare.parameters["product_ids"]) == (67, 17)
+
+
+
+class _RankingChoiceRuntime(_UnderstandingRuntime):
+    """The plan model picks "rank the topic again" for any message."""
+
+    async def generate_structured(self, **kwargs: Any) -> StructuredModelResult[Any]:
+        from app.v2.planning import ModelPlanChoice
+
+        if kwargs["schema"] is ModelPlanChoice:
+            self.stages.append(kwargs["stage"])
+            return StructuredModelResult(
+                value=ModelPlanChoice(
+                    template_id="shopper_recommendation",
+                    capabilities=("product.rank", "review.compare", "trust.compare"),
+                ),
+                metadata=_metadata(),
+            )
+        return await super().generate_structured(**kwargs)
+
+
+@pytest.mark.asyncio
+async def test_the_second_book_is_read_even_if_the_plan_model_ranks_again() -> None:
+    runtime = _RankingChoiceRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Gợi ý sách "kỹ năng học tập". Cuốn thứ hai giá '
+            "bao nhiêu, được đánh giá mấy sao?",
+        }
+    )
+    context = _remembering("kỹ năng học tập", (175, 67, 17, 169, 14))
+    planned = await BoundedV2Planner(
+        model_runtime=runtime,  # type: ignore[arg-type]
+        runtime_mode="required",
+        message_understanding=True,
+    ).plan("Cuốn thứ hai giá bao nhiêu, được đánh giá mấy sao?", context)
+    capabilities = [operation.capability for operation in planned.initial_operations]
+    assert "product.rank" not in capabilities
+    assert any(
+        tuple(operation.parameters.get("product_ids") or ()) == (67,)
+        for operation in planned.initial_operations
+    )
+
+
+def _with_shown(context: Any, shown: tuple[int, ...]) -> Any:
+    return context.model_copy(
+        update={
+            "model_context": context.model_context.model_copy(
+                update={"shown_product_ids": shown}
+            )
+        }
+    )
+
+
+@pytest.mark.asyncio
+async def test_a_restatement_does_not_lose_the_books_counted_from_the_list() -> None:
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'So sánh sách "kỹ năng học tập" và sách "cách ghi nhớ"',
+        }
+    )
+    context = _with_shown(
+        _remembering("kỹ năng học tập hoặc cách ghi nhớ", (17, 67, 14, 169, 76)),
+        (67, 17, 169, 76, 14),
+    )
+    planned = await BoundedV2Planner(
+        model_runtime=runtime,  # type: ignore[arg-type]
+        runtime_mode="required",
+        message_understanding=True,
+    ).plan("So sánh cuốn đầu tiên và cuốn thứ hai giúp mình.", context)
+    compare = next(
+        operation
+        for operation in planned.initial_operations
+        if operation.capability == "product.compare"
+    )
+    assert tuple(compare.parameters["product_ids"]) == (67, 17)
+    assert "v2_message_understanding" not in runtime.stages
+
+
+@pytest.mark.asyncio
+async def test_dropping_the_second_book_asks_for_other_books() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    context = _with_shown(_remembering("kỹ năng học tập", (67, 17, 143)), (67, 17))
+    message = "Bỏ cuốn thứ hai đi. Có sách nào về quản lý thời gian cho sinh viên không?"
+    runtime = _UnderstandingRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Bỏ cuốn thứ hai. Gợi ý sách về "quản lý thời gian" '
+            "cho sinh viên",
+        }
+    )
+    for planner in (BoundedV2Planner(runtime_mode="off"), _planner(runtime)):
+        with provider_budget_scope(_budget_context()):
+            planned = await planner.plan(message, context)
+        assert planned.catalog_query.startswith("quản lý thời gian")
+        assert all(
+            "product_ids" not in operation.parameters
+            for operation in planned.initial_operations
+        )
+        assert all(not obligation.product_ids for obligation in planned.obligations)
+
+
+@pytest.mark.asyncio
+async def test_the_books_just_suggested_are_the_last_list_only() -> None:
+    from app.v2.planning import BoundedV2Planner
+
+    context = _with_shown(_remembering("trinh thám", (200, 71, 62, 29, 66)), (200, 71))
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Tóm lại với 250 nghìn nên mua cuốn nào trong mấy cuốn bạn vừa gợi ý?",
+        context,
+    )
+    compare = next(
+        operation
+        for operation in planned.initial_operations
+        if operation.capability == "product.compare"
+    )
+    assert tuple(compare.parameters["product_ids"]) == (200, 71)
