@@ -116,6 +116,12 @@ class ModelContext(V2Contract):
     excluded_product_ids: tuple[ProductId, ...] = Field(
         default=(), max_length=MAX_EXCLUDED_PRODUCTS
     )
+    # The one book the last answer was about, if any.
+    focus_product_id: ProductId | None = None
+    # The books the last list showed, in the order shown.
+    shown_product_ids: tuple[ProductId, ...] = Field(
+        default=(), max_length=MAX_CONTEXT_PRODUCTS
+    )
 
     @model_validator(mode="after")
     def validate_unique_context_values(self) -> ModelContext:

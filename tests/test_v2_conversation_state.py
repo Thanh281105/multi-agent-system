@@ -240,3 +240,42 @@ def test_restoring_the_topic_keeps_the_other_conditions() -> None:
         "catalog_query": "tâm lý",
     }
     assert restore_topic(state, None).hard_constraints == {"max_price_vnd": 200_000}
+
+
+def test_the_book_an_answer_was_about_lasts_until_the_next_suggestions() -> None:
+    state = record_suggestions(
+        ConversationState(), [60], selected=[], turn_id="t1", focus=60
+    )
+    assert state.focus_product_id == 60
+    kept = reconcile_constraints(
+        state,
+        {"max_price_vnd": 150_000},
+        removals=frozenset(),
+        target_price_vnd=None,
+        turn_id="t2",
+    )
+    assert kept.state.focus_product_id == 60
+    cleared = record_suggestions(kept.state, [9, 182], selected=[], turn_id="t3")
+    assert cleared.focus_product_id is None
+
+
+def test_an_answer_about_one_book_keeps_the_list_shown_before() -> None:
+    listed = [67, 17, 143]
+    shown = record_suggestions(
+        ConversationState(), listed, selected=[], turn_id="t1", shown=listed
+    )
+    assert shown.shown_product_ids == (67, 17, 143)
+    one = record_suggestions(shown, [17, 67, 14], selected=[], turn_id="t2", focus=17)
+    assert one.shown_product_ids == (67, 17, 143)
+    fresh = record_suggestions(one, [9, 182], selected=[], turn_id="t3", shown=[9, 182])
+    assert fresh.shown_product_ids == (9, 182)
+
+
+def test_books_just_compared_become_the_list_to_count() -> None:
+    listed = record_suggestions(
+        ConversationState(), [7, 67, 17], selected=[], turn_id="t1", shown=[7, 67, 17]
+    )
+    compared = record_suggestions(
+        listed, [67, 17], selected=[], turn_id="t2", shown=[67, 17]
+    )
+    assert compared.shown_product_ids == (67, 17)

@@ -80,7 +80,7 @@ from app.v2.conversation_state import (
     removal_keys_from_message,
     state_constraints,
 )
-from app.v2.history import ModelContext, V2HistoryService
+from app.v2.history import MAX_CONTEXT_PRODUCTS, ModelContext, V2HistoryService
 from app.v2.planning import (
     PlanningContext,
     PlanningError,
@@ -1446,6 +1446,8 @@ class DurableReadTurnExecutor:
         with self.session_factory() as session:
             remembered = None
             excluded: tuple[int, ...] = ()
+            focus: int | None = None
+            shown: tuple[int, ...] = ()
             if self.state_store_factory is not None:
                 loaded = self.state_store_factory(session).load(
                     authorization, request.conversation_id
@@ -1459,6 +1461,10 @@ class DurableReadTurnExecutor:
                     if item.key not in removals
                 )
                 excluded = excluded_product_ids(loaded.state, request.turn_id)
+                # A retried turn must not read the book it chose itself.
+                if loaded.state.suggestion_turn_id != request.turn_id:
+                    focus = loaded.state.focus_product_id
+                    shown = loaded.state.shown_product_ids[:MAX_CONTEXT_PRODUCTS]
             model_context = V2HistoryService(session).build_model_context(
                 authorization,
                 request.conversation_id,
@@ -1476,6 +1482,14 @@ class DurableReadTurnExecutor:
         if excluded:
             model_context = model_context.model_copy(
                 update={"excluded_product_ids": excluded}
+            )
+        if focus is not None:
+            model_context = model_context.model_copy(
+                update={"focus_product_id": focus}
+            )
+        if shown:
+            model_context = model_context.model_copy(
+                update={"shown_product_ids": shown}
             )
         return model_context
 

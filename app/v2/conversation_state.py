@@ -78,6 +78,14 @@ class ConversationState(V2Contract):
         default=(), max_length=MAX_SELECTED_PRODUCTS
     )
     pending_clarification: str | None = None
+    # The one book the last answer was about ("Cuốn đầu tiên ai viết?"), so a
+    # following "cuốn đó" means it and not every book shown before.
+    focus_product_id: int | None = None
+    # The books the last list showed, in order, so "cuốn thứ hai" counts the
+    # list the shopper saw and not a search run again for one book.
+    shown_product_ids: tuple[int, ...] = Field(
+        default=(), max_length=MAX_SUGGESTED_PRODUCTS
+    )
     # The turn that last added suggestions, and the list before it did, so a
     # retried turn does not exclude the books it suggested itself.
     suggestion_turn_id: str | None = None
@@ -243,6 +251,8 @@ def reconcile_constraints(
             suggested_product_ids=state.suggested_product_ids,
             selected_product_ids=state.selected_product_ids,
             pending_clarification=pending,
+            focus_product_id=state.focus_product_id,
+            shown_product_ids=state.shown_product_ids,
             suggestion_turn_id=state.suggestion_turn_id,
             suggested_before_turn=state.suggested_before_turn,
         )
@@ -267,6 +277,8 @@ def record_suggestions(
     *,
     selected: Sequence[int],
     turn_id: str,
+    focus: int | None = None,
+    shown: Sequence[int] | None = None,
 ) -> ConversationState:
     before = (
         state.suggested_before_turn
@@ -284,6 +296,12 @@ def record_suggestions(
                 _bounded_unique((), selected, MAX_SELECTED_PRODUCTS)
                 if selected
                 else state.selected_product_ids
+            ),
+            "focus_product_id": focus,
+            "shown_product_ids": (
+                state.shown_product_ids
+                if shown is None
+                else tuple(dict.fromkeys(shown))[:MAX_SUGGESTED_PRODUCTS]
             ),
         }
     )
