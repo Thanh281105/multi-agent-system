@@ -75,9 +75,9 @@ async def test_constrained_catalog_answer_preserves_all_numeric_fields(
     assert answer.outcome == DialogueOutcome.ANSWERED
     for candidate in candidates:
         assert candidate.title in answer.answer
-        assert str(candidate.price_vnd) in answer.answer
-    assert answer.answer.count("Điểm đánh giá trong snapshot") >= 2
-    assert answer.answer.count("Số trang") >= 2
+        assert f"{candidate.price_vnd:,}đ".replace(",", ".") in answer.answer
+    assert answer.answer.count("được chấm") >= 2
+    assert answer.answer.count(" trang") >= 2
 
 
 @pytest.fixture(

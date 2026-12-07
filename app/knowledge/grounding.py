@@ -421,10 +421,15 @@ def render_fact_claim(
         reference = references[fact.evidence_ids[0]]
         subject = reference.title.strip() or fact.subject_id or "Snapshot"
         grouped.setdefault(subject, []).append(fact)
-    rendered = [
-        f"{subject} — " + "; ".join(_render_fact_value(fact) for fact in subject_facts)
-        for subject, subject_facts in grouped.items()
-    ]
+    rendered = []
+    for subject, subject_facts in grouped.items():
+        parts = [
+            _render_fact_value(fact)
+            for fact in subject_facts
+            # The book's own name already opens the line.
+            if not (fact.field == "title" and str(fact.value).strip() == subject)
+        ]
+        rendered.append(f"{subject}: {', '.join(parts)}." if parts else f"{subject}.")
     return "\n".join(rendered)
 
 
@@ -848,21 +853,63 @@ def _require_numeric_fact(
         raise GroundingEvidenceError("fact_field_type_or_unit_mismatch")
 
 
+_NATURAL_FACT_PHRASES = {
+    "author": "tác giả {value}",
+    "category": "thể loại {value}",
+    "publisher": "nhà xuất bản {value}",
+    "title": "tên sách {value}",
+    "page_count": "{value}",
+    "snapshot_price_vnd": "giá tham khảo {value}",
+    "demo_price_vnd": "giá ở cửa hàng {value}",
+    "demo_stock": "còn {value}",
+    "snapshot_rating": "được chấm {value}",
+    "snapshot_review_count": "{value}",
+    "sampled_average_rating": "điểm trung bình {value} trong các nhận xét đã đọc",
+    "sampled_review_count": "đã đọc {value}",
+}
+
+
 def _render_fact_value(fact: StructuredFact) -> str:
-    field_label = _fact_field_label(fact.field)
-    value = _format_fact_value(fact.value)
-    display_unit = {
+    value = _natural_fact_value(fact)
+    phrase = _NATURAL_FACT_PHRASES.get(fact.field)
+    if phrase is not None:
+        return phrase.format(value=value)
+    if fact.field == "snapshot_product_count" or _MARKET_COUNT_PATTERN.fullmatch(
+        fact.field
+    ):
+        return value
+    return f"{_fact_field_label(fact.field).casefold()} {value}"
+
+
+def _natural_fact_value(fact: StructuredFact) -> str:
+    """Value with its unit, written the way a Vietnamese shopper reads it."""
+
+    if isinstance(fact.value, bool) or isinstance(fact.value, str):
+        return _format_fact_value(fact.value)
+    number = _vietnamese_number(fact.value)
+    if fact.field == "snapshot_review_count":
+        return f"{number} lượt đánh giá"
+    if fact.field == "demo_stock":
+        return f"{number} cuốn"
+    unit = {
         None: "",
-        "VND": " VND",
+        "VND": "đ",
         "item": " sản phẩm",
         "complaint": " phản ánh",
         "page": " trang",
         "product": " sản phẩm",
         "rating_5": "/5",
-        "review": " review",
+        "review": " nhận xét",
         "score": "",
     }[fact.unit]
-    return f"{field_label}: {value}{display_unit}"
+    return f"{number}{unit}"
+
+
+def _vietnamese_number(value: int | Decimal) -> str:
+    number = Decimal(value)
+    if number == number.to_integral_value():
+        return f"{int(number):,}".replace(",", ".")
+    return format(number.normalize(), "f").replace(".", ",")
 
 
 _COMPARABLE_FACT_FIELDS = frozenset(
@@ -887,48 +934,33 @@ def render_comparison_fact_claim(
     left, right = facts
     left_title = _comparison_subject_title(left, references)
     right_title = _comparison_subject_title(right, references)
-    comparison_units = {
-        "VND": " VND",
-        "page": " trang",
-        "rating_5": "/5",
-        "review": " review",
-    }
-    unit_suffix = comparison_units.get(left.unit or "")
-    if unit_suffix is None or left.unit != right.unit:
+    if left.unit not in {"VND", "page", "rating_5", "review"} or left.unit != right.unit:
         raise GroundingEvidenceError("comparison_unit_invalid")
-    label = _fact_field_label(left.field)
     left_value = Decimal(left.value)
     right_value = Decimal(right.value)
+    left_text = _natural_fact_value(left)
+    right_text = _natural_fact_value(right)
     if left_value == right_value:
-        relation = f"{left_title} và {right_title} có {label.casefold()} bằng nhau."
-    elif left.field in {"snapshot_price_vnd", "demo_price_vnd"}:
-        lower, higher = (
-            (left_title, right_title)
-            if left_value < right_value
-            else (right_title, left_title)
+        label = (
+            "giá"
+            if left.field in {"snapshot_price_vnd", "demo_price_vnd"}
+            else _fact_field_label(left.field).casefold()
         )
-        relation = f"{lower} có {label.casefold()} thấp hơn {higher}."
-    else:
-        higher, lower = (
-            (left_title, right_title)
-            if left_value > right_value
-            else (right_title, left_title)
-        )
-        relation_word = (
-            "nhiều hơn"
-            if left.field
-            in {
-                "page_count",
-                "snapshot_review_count",
-                "sampled_review_count",
-            }
-            else "cao hơn"
-        )
-        relation = f"{higher} có {label.casefold()} {relation_word} {lower}."
-    return (
-        f"{label}: {left_title} {_format_fact_value(left.value)}{unit_suffix}; "
-        f"{right_title} {_format_fact_value(right.value)}{unit_suffix}. {relation}"
-    )
+        return f"{left_title} và {right_title} có {label} bằng nhau ({left_text})."
+    if left.field in {"snapshot_price_vnd", "demo_price_vnd"}:
+        if left_value < right_value:
+            return f"{left_title} rẻ hơn {right_title} ({left_text} so với {right_text})."
+        return f"{right_title} rẻ hơn {left_title} ({right_text} so với {left_text})."
+    relation = {
+        "page_count": "dày hơn",
+        "snapshot_rating": "được chấm điểm cao hơn",
+        "sampled_average_rating": "có điểm trung bình nhận xét cao hơn",
+        "snapshot_review_count": "có nhiều lượt đánh giá hơn",
+        "sampled_review_count": "có nhiều nhận xét hơn",
+    }.get(left.field, f"có {_fact_field_label(left.field).casefold()} cao hơn")
+    if left_value > right_value:
+        return f"{left_title} {relation} {right_title} ({left_text} so với {right_text})."
+    return f"{right_title} {relation} {left_title} ({right_text} so với {left_text})."
 
 
 def _comparison_subject_title(

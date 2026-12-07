@@ -179,7 +179,7 @@ async def test_both_prices_grounded_target_independent_of_every_order(
         "sandbox_inventory_offer_other",
         "sandbox_inventory_offer_server_owned",
     }
-    assert "75900" in result.answer and "72000" in result.answer
+    assert "75.900đ" in result.answer and "72.000đ" in result.answer
     assert all(claim.citation_ids for claim in result.claims)
     assert [r.capability for r in result.executions] == ["merchant.inventory.read"]
 

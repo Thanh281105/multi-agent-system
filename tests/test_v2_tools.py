@@ -191,7 +191,10 @@ async def test_catalog_filters_precede_candidate_limit_and_keep_exact_source(
         for fact in result.evidence.facts
         if fact.field == "snapshot_price_vnd"
     } == {110_000, 120_000}
-    assert all("lịch sử" in reference.title for reference in result.evidence.references)
+    assert all(
+        reference.kind == EvidenceKind.CATALOG
+        for reference in result.evidence.references
+    )
     for fact in result.evidence.facts:
         assert type(fact.value) is int if fact.field == "snapshot_price_vnd" else True
         excerpt = next(
@@ -355,8 +358,8 @@ async def test_shopper_sandbox_catalog_uses_demo_price_for_filters_and_evidence(
     assert {
         (reference.kind, reference.title) for reference in result.evidence.references
     } == {
-        (EvidenceKind.CATALOG, "Sách thử nghiệm 1 — dữ liệu catalog lịch sử"),
-        (EvidenceKind.SANDBOX, "Sách thử nghiệm 1 — demo price"),
+        (EvidenceKind.CATALOG, "Sách thử nghiệm 1"),
+        (EvidenceKind.SANDBOX, "Sách thử nghiệm 1"),
     }
     assert {fact.field: fact.value for fact in result.evidence.facts} == {
         "title": "Sách thử nghiệm 1",

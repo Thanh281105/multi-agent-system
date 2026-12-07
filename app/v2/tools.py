@@ -705,7 +705,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"catalog_product_{product.id}",
                 subject_id=f"product_{product.id}",
-                title=f"{product.name} — dữ liệu catalog lịch sử",
+                title=product.name,
                 kind=EvidenceKind.CATALOG,
                 entries=entries,
                 observed_at=_product_observed_at(product),
@@ -714,7 +714,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_offer_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=f"{product.name} — demo price",
+                    title=product.name,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", sandbox_prices[product.id], "VND"),
