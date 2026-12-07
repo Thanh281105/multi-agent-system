@@ -2594,3 +2594,125 @@ def test_evidence_about_books_over_the_budget_is_dropped_before_the_answer() -> 
     assert {fact.subject_id for fact in kept.facts} == {"product_1", "product_3"}
     assert len(kept.references) == 2
     assert _without_subjects(evidence, frozenset()) is evidence
+
+
+def test_facts_about_other_search_books_are_left_out_for_a_named_book() -> None:
+    """"Cuốn thứ hai giá bao nhiêu?" runs beside a search that also finds 1 and 3."""
+    from app.knowledge.grounding import GroundingEvidenceError, _prepare_evidence
+    from app.v2.supervisor import _product_subjects, _without_subjects
+
+    facts, excerpts, references = [], [], []
+    for product_id in (1, 2, 3):
+        reference = EvidenceReference(
+            evidence_id=f"evd_price_{product_id}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{product_id}",
+            span_id=f"span_price_{product_id}",
+            display_label=f"[C{product_id}]",
+            kind=EvidenceKind.CATALOG,
+            title=f"Book {product_id}",
+            observed_at=datetime.now(UTC),
+        )
+        references.append(reference)
+        excerpts.append(
+            EvidenceExcerpt(
+                evidence_id=reference.evidence_id,
+                source_id=reference.source_id,
+                source_version_id=reference.source_version_id,
+                chunk_id=reference.chunk_id,
+                span_id=reference.span_id,
+                subject_ids=(f"product_{product_id}",),
+                exact_text=f"Book {product_id} costs 100000 VND.",
+            )
+        )
+        facts.append(
+            StructuredFact(
+                fact_id=f"fact_price_{product_id}",
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=100_000,
+                unit="VND",
+                data_version_id="catalog_v1",
+                evidence_ids=(reference.evidence_id,),
+            )
+        )
+    evidence = ToolEvidence(
+        facts=tuple(facts), excerpts=tuple(excerpts), references=tuple(references)
+    )
+    allowed = frozenset({"product_2"})
+    with pytest.raises(GroundingEvidenceError):
+        _prepare_evidence(evidence, allowed)
+
+    kept = _without_subjects(evidence, _product_subjects(evidence) - allowed)
+
+    _prepare_evidence(kept, allowed)
+    assert [fact.subject_id for fact in kept.facts] == ["product_2"]
+    assert len(kept.references) == 1
+
+
+@pytest.mark.asyncio
+async def test_the_second_shown_book_is_read_by_its_id() -> None:
+    """"Cuốn thứ hai giá bao nhiêu?" when a topic search would not return it."""
+    from app.v2.supervisor import _BudgetRemaining, assess_evidence
+
+    base = _context()
+    context = base.model_copy(
+        update={
+            "model_context": ModelContext(
+                referenced_product_ids=(175, 197, 17),
+                shown_product_ids=(175, 197, 17),
+                active_constraints=(
+                    ContextConstraint(key="catalog_query", value="kỹ năng học tập"),
+                ),
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Cuốn thứ hai giá bao nhiêu, được đánh giá mấy sao?", context
+    )
+    read, review = planned.initial_operations[:2]
+    assert read.capability == "product.compare"
+    assert tuple(read.parameters["product_ids"]) == (197,)
+    assessment = assess_evidence(
+        planned.obligations,
+        (_product_result(read, (197,)), _review_result(review, (197,))),
+        remaining=_BudgetRemaining(60, 10, 16, Decimal("0.25")),
+        plan_revisions_used=0,
+        added_reads_used=0,
+        draft_repairs_used=0,
+    )
+    assert assessment.missing_obligation_ids == ()
+
+
+@pytest.mark.asyncio
+async def test_reviews_of_the_one_book_asked_about_are_enough() -> None:
+    """"Người mua nhận xét cuốn đó thế nào?" after a topic search of 3 books."""
+    from app.v2.supervisor import _BudgetRemaining, assess_evidence
+
+    base = _context()
+    context = base.model_copy(
+        update={
+            "model_context": ModelContext(
+                referenced_product_ids=(102, 186, 103),
+                focus_product_id=102,
+                active_constraints=(
+                    ContextConstraint(key="catalog_query", value="lịch sử"),
+                ),
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Người mua nhận xét cuốn đó thế nào?", context
+    )
+    search, review = planned.initial_operations[:2]
+    assert review.capability == "review.retrieve"
+    assessment = assess_evidence(
+        planned.obligations,
+        (_product_result(search, (103, 186, 102)), _review_result(review, (102,))),
+        remaining=_BudgetRemaining(60, 10, 16, Decimal("0.25")),
+        plan_revisions_used=0,
+        added_reads_used=0,
+        draft_repairs_used=0,
+    )
+    assert assessment.missing_obligation_ids == ()

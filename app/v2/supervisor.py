@@ -287,6 +287,21 @@ class V2ReadSupervisor:
                 ),
                 None,
             )
+            # The one book this answer was about, so "cuốn đó" next means it.
+            planned_ids = tuple(
+                dict.fromkeys(
+                    product_id
+                    for obligation in planned.obligations
+                    for product_id in obligation.product_ids
+                )
+            )
+            focus = (
+                suggested[0]
+                if picked and len(suggested) == 1
+                else planned_ids[0]
+                if len(planned_ids) == 1
+                else None
+            )
 
             def finish_turn(state: ConversationState) -> ConversationState:
                 state = record_suggestions(
@@ -294,6 +309,16 @@ class V2ReadSupervisor:
                     suggested,
                     selected=suggested if picked else (),
                     turn_id=turn_id,
+                    focus=focus,
+                    # What "cuốn thứ hai" counts next: a new list, or the books
+                    # just compared; an answer about one book keeps the list.
+                    shown=(
+                        suggested
+                        if not planned_ids
+                        else planned_ids
+                        if len(planned_ids) >= 2
+                        else None
+                    ),
                 )
                 return restore_topic(state, earlier_topic) if picked else state
 
@@ -648,12 +673,21 @@ class V2ReadSupervisor:
         # "Chỉ có 200 nghìn thì nên mua cuốn nào trong mấy cuốn đó?": shown
         # books outside the price range are neither required nor offered.
         outside_price = _shown_books_outside_price(planned, evidence)
+        # Books the question names ("cuốn thứ hai", "cuốn đó") are the answer's
+        # subject; the topic search run beside them is not.
+        named_product_ids = tuple(
+            dict.fromkeys(
+                product_id
+                for obligation in planned.obligations
+                for product_id in obligation.product_ids
+            )
+        )
         allowed_subject_ids = (
             frozenset(
                 f"product_{product_id}"
                 for product_id in (
                     *context.resolved_product_ids,
-                    *assessment.candidate_product_ids,
+                    *(named_product_ids or assessment.candidate_product_ids),
                 )
             )
             - outside_price
@@ -664,13 +698,19 @@ class V2ReadSupervisor:
             for requirement in _grounding_requirements(planned, assessment)
             if requirement.subject_id not in outside_price
         )
+        # Facts about the other books of that search are left out with them.
+        unasked = (
+            _product_subjects(evidence) - allowed_subject_ids
+            if named_product_ids
+            else frozenset()
+        )
         grounding_evidence = _without_subjects(
             select_grounding_evidence(
                 all_results,
                 planned.obligations,
                 merged=evidence,
             ),
-            outside_price,
+            outside_price | unasked,
         )
         repair_checked = False
         repair_authorized = False
@@ -1316,6 +1356,23 @@ def _shown_books_outside_price(
     return outside if outside < shown else frozenset()
 
 
+def _product_subjects(evidence: ToolEvidence) -> frozenset[str]:
+    """Every book the facts and excerpts are about."""
+
+    return frozenset(
+        subject_id
+        for subject_id in (
+            *(fact.subject_id for fact in evidence.facts),
+            *(
+                subject_id
+                for excerpt in evidence.excerpts
+                for subject_id in excerpt.subject_ids
+            ),
+        )
+        if subject_id is not None and subject_id.startswith("product_")
+    )
+
+
 def _without_subjects(evidence: ToolEvidence, subjects: frozenset[str]) -> ToolEvidence:
     """Drop the facts and excerpts about the given books, and their sources."""
 
@@ -1438,6 +1495,15 @@ def _candidate_product_ids(results: tuple[ExpertResult, ...]) -> tuple[int, ...]
     return tuple(candidates)
 
 
+def _findings_needed(
+    obligation: EvidenceObligation,
+    candidates: tuple[int, ...],
+) -> int:
+    # "Người mua nhận xét cuốn đó thế nào?": one named book needs one finding,
+    # however many books the topic search also returned.
+    return len(obligation.product_ids) or max(1, len(candidates))
+
+
 def _obligation_satisfied(
     obligation: EvidenceObligation,
     results: tuple[ExpertResult, ...],
@@ -1461,7 +1527,13 @@ def _obligation_satisfied(
             return False
         if not obligation.product_ids:
             return True
-        catalog_candidates = _candidate_product_ids(catalog_results)
+        # Counted per result: a full search must not crowd out the books the
+        # comparison read ("So sánh cuốn đầu tiên và cuốn thứ hai").
+        catalog_candidates = {
+            product_id
+            for result in catalog_results
+            for product_id in _candidate_product_ids((result,))
+        }
         catalog_subjects = {
             fact.subject_id
             for result in catalog_results
@@ -1499,13 +1571,15 @@ def _obligation_satisfied(
     if obligation.kind == EvidenceObligationKind.REVIEW:
         return any(
             result.operation.capability in {"review.retrieve", "review.compare"}
-            and _output_count(result, "findings") >= max(1, len(candidates))
+            and _output_count(result, "findings")
+            >= _findings_needed(obligation, candidates)
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.TRUST:
         return any(
             result.operation.capability in {"trust.analyze", "trust.compare"}
-            and _output_count(result, "findings") >= max(1, len(candidates))
+            and _output_count(result, "findings")
+            >= _findings_needed(obligation, candidates)
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.KNOWLEDGE:
