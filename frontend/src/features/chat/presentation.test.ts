@@ -583,3 +583,37 @@ function progressEvent(stepId: string): TurnSseProgressEvent {
     reused: false,
   }
 }
+
+describe("friendly turn notes", () => {
+  it("hides internal warning codes and words the useful ones plainly", async () => {
+    const { friendlyWarnings } = await import("@/features/chat/presentation")
+    expect(
+      friendlyWarnings(["answer_draft_repaired", "evidence_incomplete", "knowledge_unavailable", "tool_error:catalog_entity_not_found"]),
+    ).toEqual(["Chưa đủ thông tin để trả lời trọn vẹn."])
+    expect(friendlyWarnings(["Planner không hoàn tất trong giới hạn thời gian."])).toEqual([
+      "Planner không hoàn tất trong giới hạn thời gian.",
+    ])
+  })
+
+  it("never shows the server's error code or English text for a failed turn", async () => {
+    const { friendlyTurnError } = await import("@/features/chat/presentation")
+    const text = friendlyTurnError({
+      message: "The read turn failed a runtime safety check.",
+      retryable: false,
+    })
+    expect(text).not.toMatch(/safety|evidence_/)
+    expect(text).toMatch(/hỏi lại/)
+    expect(
+      friendlyTurnError({ message: "Luồng kết quả bị gián đoạn. Vui lòng thử lại.", retryable: true }),
+    ).toBe("Luồng kết quả bị gián đoạn. Vui lòng thử lại.")
+  })
+})
+
+describe("short date and time", () => {
+  it("shows hours, minutes, day and month without a technical code", async () => {
+    const { formatShortDateTime } = await import("@/features/chat/presentation")
+    const label = formatShortDateTime("2026-12-07T14:16:35Z")
+    expect(label).toMatch(/\d{2}:\d{2}/)
+    expect(label).toMatch(/\d{2}\/12/)
+  })
+})

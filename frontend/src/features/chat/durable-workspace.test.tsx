@@ -120,7 +120,7 @@ describe("DurableWorkspace", () => {
     expect(changeMode).toHaveBeenCalledWith("merchant")
 
     fireEvent.click(screen.getByText("Memory minh bạch"))
-    fireEvent.change(screen.getByLabelText("Turn nguồn"), {
+    fireEvent.change(screen.getByLabelText("Câu hỏi nguồn"), {
       target: { value: v2HistoryTurn.turnId },
     })
     fireEvent.change(screen.getByLabelText("Giá trị"), {

@@ -354,6 +354,29 @@ export function friendlyPhase(phase: string): string {
   return phaseLabels[phase] ?? humanizeIdentifier(phase)
 }
 
+const warningLabels: Record<string, string> = {
+  evidence_conflict: "Các nguồn có thông tin khác nhau, bạn nên kiểm tra lại.",
+  evidence_incomplete: "Chưa đủ thông tin để trả lời trọn vẹn.",
+}
+
+/** Notes worth showing a shopper; internal codes such as "answer_draft_repaired" are hidden. */
+export function friendlyWarnings(warnings: readonly string[]): string[] {
+  const labels = warnings
+    .map((warning) =>
+      /^[a-z0-9_.:]+$/.test(warning) ? warningLabels[warning] : warning,
+    )
+    .filter((label): label is string => Boolean(label))
+  return [...new Set(labels)]
+}
+
+/** A failed turn in plain words; the server's code and English text stay hidden. */
+export function friendlyTurnError(error: { message: string; retryable: boolean }): string {
+  if (/[À-ỹ]/.test(error.message)) return error.message
+  return error.retryable
+    ? "Có trục trặc tạm thời. Bạn bấm nối lại hoặc gửi lại câu hỏi nhé."
+    : "Bạn thử hỏi lại theo cách khác, ví dụ nêu rõ tên sách hoặc chủ đề."
+}
+
 export function friendlyCapability(capability: string): string {
   const labels: Record<string, string> = {
     "catalog.search": "Tìm danh mục",
@@ -375,6 +398,13 @@ export function friendlyService(service: string | null): string {
 export function formatDuration(value: number): string {
   if (value < 1_000) return String(Math.round(value)) + " ms"
   return (value / 1_000).toFixed(2) + " s"
+}
+
+/** "21:16, 07/12" in local time. */
+export function formatShortDateTime(value: string): string {
+  const date = new Date(value)
+  const pad = (part: number) => String(part).padStart(2, "0")
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
 }
 
 export function formatVnd(value: number): string {
