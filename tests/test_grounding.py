@@ -1007,7 +1007,9 @@ def test_buyer_quotes_keep_their_stars_and_words() -> None:
         )
     }
     facts = (
-        _catalog_fact("product_5", "review_quote_1", "1/5: “Giấy mỏng, chữ nhòe”", None),
+        _catalog_fact(
+            "product_5", "review_quote_1", "1/5: “Giấy mỏng, chữ nhòe”", None
+        ),
         _catalog_fact("product_5", "review_quote_2", "5/5: “Truyện cuốn”", None),
     )
 

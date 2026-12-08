@@ -36,6 +36,7 @@ from app.knowledge.v2_contracts import (
 )
 from app.models.dataset_source import DatasetSource
 from app.models.product import Product
+from app.models.review import Review
 from app.models.v2 import V2Offer
 from app.repositories.book_domain import book_product_filter, is_book_product
 from app.repositories.ecommerce import (
@@ -105,7 +106,9 @@ _PRIVATE_TEXT = re.compile(
 )
 
 
-def _review_quote_entries(reviews: Sequence, *, complaints_only: bool) -> list[FactEntry]:
+def _review_quote_entries(
+    reviews: Sequence[Review], *, complaints_only: bool
+) -> list[FactEntry]:
     """Pick a few real buyer reviews to quote word for word, with their stars.
 
     Low-rated reviews come first (they say what can go wrong); the rest are the
@@ -1069,7 +1072,7 @@ class _EvidenceBuilder:
 def _add_review_quotes(
     builder: _EvidenceBuilder,
     product: Product,
-    reviews: Sequence,
+    reviews: Sequence[Review],
     *,
     complaints_only: bool,
 ) -> tuple[str, ...]:
