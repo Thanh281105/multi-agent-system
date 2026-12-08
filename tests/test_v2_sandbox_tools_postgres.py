@@ -126,7 +126,7 @@ def test_inventory_cart_and_checkout_reads_are_sandbox_evidence(
     ]
     assert inventory.evidence.references
     assert all(
-        reference.kind == EvidenceKind.SANDBOX and "Demo inventory" in reference.title
+        reference.kind == EvidenceKind.SANDBOX and "Kho cửa hàng" in reference.title
         for reference in inventory.evidence.references
     )
 
@@ -138,9 +138,9 @@ def test_inventory_cart_and_checkout_reads_are_sandbox_evidence(
     assert cart_output.items[0].unit_price_vnd == 42_000
     assert cart.evidence.references
     assert all(
-        reference.kind == EvidenceKind.SANDBOX and "Demo cart" in reference.title
-        for reference in cart.evidence.references
+        reference.kind == EvidenceKind.SANDBOX for reference in cart.evidence.references
     )
+    assert "Giỏ hàng" in {reference.title for reference in cart.evidence.references}
 
     checkout = _run(
         tools,
@@ -158,8 +158,8 @@ def test_inventory_cart_and_checkout_reads_are_sandbox_evidence(
         for reference in checkout.evidence.references
     )
     assert {reference.title for reference in checkout.evidence.references} == {
-        "Demo checkout preview — cart_read",
-        "Demo checkout item — product 1 in cart_read",
+        "Xem trước đơn hàng",
+        "Historical book one",
     }
     assert {excerpt.subject_ids for excerpt in checkout.evidence.excerpts} == {
         ("cart_read",),

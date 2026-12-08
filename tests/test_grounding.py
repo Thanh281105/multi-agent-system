@@ -959,3 +959,42 @@ def test_facts_read_as_a_short_vietnamese_sentence() -> None:
     assert render_comparison_fact_claim((facts[2], cheaper), references) == (
         "Đắc Nhân Tâm rẻ hơn Nhà Giả Kim (86.000đ so với 149.000đ)."
     )
+
+
+def test_review_sample_reads_as_what_buyers_said() -> None:
+    reference = _catalog_reference(
+        "product_5", "Bạch Dạ Hành — mẫu tối đa 20 review lịch sử"
+    ).model_copy(update={"kind": EvidenceKind.REVIEW})
+    facts = (
+        _catalog_fact("product_5", "sampled_review_count", 10, "review"),
+        _catalog_fact("product_5", "sampled_average_rating", Decimal("3"), "rating_5"),
+        _catalog_fact(
+            "product_5",
+            "review_aspects",
+            "bìa/đóng gáy 6 lần (6 lần chê), nội dung 3 lần (không chê)",
+            None,
+        ),
+    )
+
+    assert render_fact_claim(facts, {"evd_product_5": reference}) == (
+        "Nhận xét về Bạch Dạ Hành: đã đọc 10 nhận xét, chấm trung bình 3/5, "
+        "người mua nhắc tới bìa/đóng gáy 6 lần (6 lần chê), nội dung 3 lần "
+        "(không chê)."
+    )
+
+
+def test_comparing_review_scores_names_only_the_books() -> None:
+    references = {
+        f"evd_{product}": _catalog_reference(
+            product, title
+        ).model_copy(update={"kind": EvidenceKind.REVIEW})
+        for product, title in (("product_5", "Bạch Dạ Hành"), ("product_7", "Thú Tội"))
+    }
+    facts = tuple(
+        _catalog_fact(product, "sampled_average_rating", Decimal("3"), "rating_5")
+        for product in ("product_5", "product_7")
+    )
+
+    assert render_comparison_fact_claim(facts, references) == (
+        "Bạch Dạ Hành và Thú Tội có điểm trung bình nhận xét bằng nhau (3/5)."
+    )

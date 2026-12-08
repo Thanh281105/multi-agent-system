@@ -565,7 +565,7 @@ async def test_rank_keeps_base_evidence_identity_and_adds_separate_score(
     scores = [fact for fact in ranked.evidence.facts if fact.field == "ranking_score"]
     assert len(scores) == 5 and all(isinstance(fact.value, Decimal) for fact in scores)
     assert all(
-        "nhóm ứng viên" in reference.title
+        reference.title and " — " not in reference.title
         for reference in ranked.evidence.references
         if reference.evidence_id not in base_ids
     )

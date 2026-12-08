@@ -3,19 +3,14 @@ import {
   Ban,
   Check,
   CircleAlert,
-  Clock3,
-  Copy,
   Database,
   FileSearch,
   GitFork,
-  Hash,
   Microchip,
   Route,
 } from "lucide-react"
-import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyDescription,
@@ -25,17 +20,11 @@ import {
 } from "@/components/ui/empty"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type { ChatState } from "@/features/chat/chat-state"
 import {
   formatDuration,
   friendlyAgent,
   provenanceAnchorId,
-  shortenIdentifier,
   statusLabels,
   selectDossierView,
   type DossierView,
@@ -47,7 +36,6 @@ import {
 import { cn } from "@/lib/utils"
 import type {
   AgentExecution,
-  GatewayChatResponse,
   ModelCall,
   Provenance,
   TaskStatus,
@@ -136,12 +124,6 @@ export function EvidenceDossier({
               selectedSourceId={selectedSourceId}
             />
           </DossierSection>
-
-          <Separator />
-
-          <DossierSection icon={Hash} title="Request, trace, session IDs">
-            <TraceLedger result={result} sessionId={state.sessionId} />
-          </DossierSection>
         </div>
         )}
       </ScrollArea>
@@ -194,29 +176,6 @@ function DurableDossier({
           anchorScope={anchorScope}
           selectedEvidenceId={selectedEvidenceId}
         />
-      </DossierSection>
-
-      <Separator />
-
-      <DossierSection icon={Hash} title="Request, trace, conversation, turn IDs">
-        <dl className="flex flex-col gap-2">
-          {dossier.identifiers.map(({ label, value }) => (
-            <div
-              key={label}
-              className="grid grid-cols-[5rem_minmax(0,1fr)_2.75rem] items-center gap-2 xl:grid-cols-[5rem_minmax(0,1fr)_2rem]"
-            >
-              <dt className="text-xs font-semibold text-muted-foreground">
-                {label}
-              </dt>
-              <dd className="truncate font-mono text-xs" title={value ?? undefined}>
-                {value ? shortenIdentifier(value) : "—"}
-              </dd>
-              <dd>
-                <CopyButton label={label} value={value} />
-              </dd>
-            </div>
-          ))}
-        </dl>
       </DossierSection>
     </div>
   )
@@ -375,7 +334,7 @@ function DurableEvidenceIndex({
                 <p className="line-clamp-2 text-xs font-semibold">{source.title}</p>
               )}
               <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">
-                {source.displayLabel} · {source.sourceVersionId ?? "không có version"}
+                {source.displayLabel}
               </p>
             </div>
             <Badge variant={source.sampleData ? "accent" : "outline"}>
@@ -696,89 +655,6 @@ function ProvenanceIndex({
         </li>
       ))}
     </ol>
-  )
-}
-
-function TraceLedger({
-  result,
-  sessionId,
-}: {
-  result?: GatewayChatResponse
-  sessionId: string | null
-}) {
-  const entries = [
-    ["request", result?.request_id],
-    ["trace", result?.trace_id],
-    ["session", result?.session_id ?? sessionId],
-  ] as const
-  return (
-    <dl className="flex flex-col gap-2">
-      {entries.map(([label, value]) => (
-        <div
-          key={label}
-          className="grid grid-cols-[3.4rem_minmax(0,1fr)_2.75rem] items-center gap-2 xl:grid-cols-[3.4rem_minmax(0,1fr)_2rem]"
-        >
-          <dt className="text-xs font-semibold text-muted-foreground">
-            {label}
-          </dt>
-          <dd
-            className="truncate font-mono text-xs"
-            title={value ?? undefined}
-          >
-            {value ? shortenIdentifier(value) : "—"}
-          </dd>
-          <dd>
-            <CopyButton label={label} value={value} />
-          </dd>
-        </div>
-      ))}
-      {result ? (
-        <div className="mt-3 flex items-center justify-between border-t pt-2 text-xs text-muted-foreground">
-          <dt className="flex items-center gap-1.5">
-            <Clock3 aria-hidden="true" className="size-3" /> tổng thời gian
-          </dt>
-          <dd className="font-mono tabular-nums">
-            {formatDuration(result.duration_ms)}
-          </dd>
-        </div>
-      ) : null}
-    </dl>
-  )
-}
-
-function CopyButton({
-  label,
-  value,
-}: {
-  label: string
-  value?: string | null
-}) {
-  const copy = async () => {
-    if (!value) return
-    try {
-      await navigator.clipboard.writeText(value)
-      toast.success(`Đã sao chép ${label} ID.`)
-    } catch {
-      toast.error("Trình duyệt không cho phép sao chép.")
-    }
-  }
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          size="icon-xs"
-          variant="ghost"
-          className="size-11 xl:size-8"
-          disabled={!value}
-          onClick={() => void copy()}
-          aria-label={`Sao chép ${label} ID`}
-        >
-          <Copy />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>Sao chép {label} ID</TooltipContent>
-    </Tooltip>
   )
 }
 

@@ -514,7 +514,7 @@ class V2ReadTools:
             if not output.offers:
                 builder.add(
                     source_id="sandbox_inventory",
-                    title="Demo inventory",
+                    title="Kho cửa hàng",
                     kind=EvidenceKind.SANDBOX,
                     entries=[("demo_offer_count", 0, "offer")],
                 )
@@ -522,7 +522,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_inventory_{offer.offer_id}",
                     subject_id=f"offer_{offer.offer_id}",
-                    title=f"Demo inventory — offer {offer.offer_id}",
+                    title="Kho cửa hàng",
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", offer.price_vnd, "VND"),
@@ -544,7 +544,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"sandbox_cart_{output.cart_id}",
                 subject_id=output.cart_id,
-                title=f"Demo cart — {output.cart_id}",
+                title="Giỏ hàng",
                 kind=EvidenceKind.SANDBOX,
                 entries=summary_entries,
             )
@@ -552,10 +552,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_cart_{output.cart_id}_{item.product_id}",
                     subject_id=f"product_{item.product_id}",
-                    title=(
-                        f"Demo cart item — product {item.product_id} "
-                        f"in {output.cart_id}"
-                    ),
+                    title=item.title,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", item.unit_price_vnd, "VND"),
@@ -572,7 +569,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"sandbox_checkout_{cart.cart_id}",
                 subject_id=cart.cart_id,
-                title=f"Demo checkout preview — {cart.cart_id}",
+                title="Xem trước đơn hàng",
                 kind=EvidenceKind.SANDBOX,
                 entries=[
                     ("demo_checkout_can_checkout", output.can_checkout, None),
@@ -585,10 +582,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_checkout_{cart.cart_id}_{item.product_id}",
                     subject_id=f"product_{item.product_id}",
-                    title=(
-                        f"Demo checkout item — product {item.product_id} "
-                        f"in {cart.cart_id}"
-                    ),
+                    title=item.title,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", item.unit_price_vnd, "VND"),
@@ -725,9 +719,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"rank_{product.id}_{candidate_scope[-24:]}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — điểm xếp hạng snapshot trong nhóm ứng viên"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.CATALOG,
                     entries=[("ranking_score", ranking[product.id], "score")],
                 )
@@ -772,10 +764,7 @@ class V2ReadTools:
                 evidence_id = builder.add(
                     source_id=f"trust_sample_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — heuristic trên tối đa "
-                        f"{REVIEW_SAMPLE_LIMIT} review snapshot"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.TRUST,
                     entries=entries,
                     observed_at=_product_observed_at(product),
@@ -805,19 +794,20 @@ class V2ReadTools:
                     entries.append(("sampled_average_rating", average, "rating_5"))
                 aspects = extract_review_aspects(sample)["aspects"]
                 if aspects:
-                    aspect_text = "; ".join(
-                        f"{item['name']}: {item['mentions']} lượt đề cập, "
-                        f"{item['negative_mentions']} tín hiệu tiêu cực"
+                    aspect_text = ", ".join(
+                        f"{item['name']} {item['mentions']} lần ("
+                        + (
+                            f"{item['negative_mentions']} lần chê)"
+                            if item["negative_mentions"]
+                            else "không chê)"
+                        )
                         for item in aspects[:8]
                     )
                     entries.append(("review_aspects", aspect_text, None))
                 evidence_id = builder.add(
                     source_id=f"review_sample_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — mẫu tối đa "
-                        f"{REVIEW_SAMPLE_LIMIT} review lịch sử"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.REVIEW,
                     entries=entries,
                     observed_at=_product_observed_at(product),
@@ -862,7 +852,7 @@ class V2ReadTools:
         scope = _tool_id("mkt", request.model_dump(mode="json"))[-24:]
         builder.add(
             source_id=f"market_{scope}",
-            title="Catalog lịch sử — thống kê tại một thời điểm theo bộ lọc đã chọn",
+            title="Thống kê danh mục theo bộ lọc đã chọn",
             kind=EvidenceKind.MARKET,
             entries=[("snapshot_product_count", product_count, "product")],
         )
@@ -879,10 +869,7 @@ class V2ReadTools:
             bucket_id = _tool_id("bucket", {"label": metric.label})[-24:]
             builder.add(
                 source_id=f"market_{scope}_{bucket_id}",
-                title=(
-                    f"Mục “{metric.label}” trong phân bố "
-                    f"{dimension_label} của catalog lịch sử"
-                ),
+                title=(f"Nhóm “{metric.label}” theo {dimension_label}"),
                 kind=EvidenceKind.MARKET,
                 entries=[
                     (f"market_{request.dimension.value}_count", metric.count, "product")

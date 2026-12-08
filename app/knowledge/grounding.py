@@ -419,7 +419,13 @@ def render_fact_claim(
     grouped: dict[str, list[StructuredFact]] = {}
     for fact in facts:
         reference = references[fact.evidence_ids[0]]
-        subject = reference.title.strip() or fact.subject_id or "Snapshot"
+        # "Tên sách — mẫu tối đa 20 review lịch sử": the line names the book.
+        book = reference.title.split(" — ")[0].strip()
+        subject = book or fact.subject_id or "Snapshot"
+        if book and reference.kind == EvidenceKind.REVIEW:
+            subject = f"Nhận xét về {book}"
+        elif book and reference.kind == EvidenceKind.TRUST:
+            subject = f"Phàn nàn về {book}"
         grouped.setdefault(subject, []).append(fact)
     rendered = []
     for subject, subject_facts in grouped.items():
@@ -864,8 +870,15 @@ _NATURAL_FACT_PHRASES = {
     "demo_stock": "còn {value}",
     "snapshot_rating": "được chấm {value}",
     "snapshot_review_count": "{value}",
-    "sampled_average_rating": "điểm trung bình {value} trong các nhận xét đã đọc",
+    "sampled_average_rating": "chấm trung bình {value}",
     "sampled_review_count": "đã đọc {value}",
+    "review_aspects": "người mua nhắc tới {value}",
+    "complaint_count": "{value}",
+    "flagged_review_count": "{value} viết quá ngắn hoặc chung chung",
+    # The tool's caveat, said plainly; it never carries a value of its own.
+    "trust_limitation": (
+        "chỉ dựa trên các nhận xét đã đọc, không khẳng định nhận xét nào là giả"
+    ),
 }
 
 
@@ -934,22 +947,30 @@ def render_comparison_fact_claim(
     left, right = facts
     left_title = _comparison_subject_title(left, references)
     right_title = _comparison_subject_title(right, references)
-    if left.unit not in {"VND", "page", "rating_5", "review"} or left.unit != right.unit:
+    if (
+        left.unit not in {"VND", "page", "rating_5", "review"}
+        or left.unit != right.unit
+    ):
         raise GroundingEvidenceError("comparison_unit_invalid")
     left_value = Decimal(left.value)
     right_value = Decimal(right.value)
     left_text = _natural_fact_value(left)
     right_text = _natural_fact_value(right)
     if left_value == right_value:
-        label = (
-            "giá"
-            if left.field in {"snapshot_price_vnd", "demo_price_vnd"}
-            else _fact_field_label(left.field).casefold()
-        )
+        label = {
+            "snapshot_price_vnd": "giá",
+            "demo_price_vnd": "giá",
+            "sampled_average_rating": "điểm trung bình nhận xét",
+            "snapshot_rating": "điểm đánh giá",
+            "snapshot_review_count": "số lượt đánh giá",
+            "sampled_review_count": "số nhận xét",
+        }.get(left.field) or _fact_field_label(left.field).casefold()
         return f"{left_title} và {right_title} có {label} bằng nhau ({left_text})."
     if left.field in {"snapshot_price_vnd", "demo_price_vnd"}:
         if left_value < right_value:
-            return f"{left_title} rẻ hơn {right_title} ({left_text} so với {right_text})."
+            return (
+                f"{left_title} rẻ hơn {right_title} ({left_text} so với {right_text})."
+            )
         return f"{right_title} rẻ hơn {left_title} ({right_text} so với {left_text})."
     relation = {
         "page_count": "dày hơn",
@@ -959,7 +980,9 @@ def render_comparison_fact_claim(
         "sampled_review_count": "có nhiều nhận xét hơn",
     }.get(left.field, f"có {_fact_field_label(left.field).casefold()} cao hơn")
     if left_value > right_value:
-        return f"{left_title} {relation} {right_title} ({left_text} so với {right_text})."
+        return (
+            f"{left_title} {relation} {right_title} ({left_text} so với {right_text})."
+        )
     return f"{right_title} {relation} {left_title} ({right_text} so với {left_text})."
 
 
@@ -967,7 +990,7 @@ def _comparison_subject_title(
     fact: StructuredFact,
     references: dict[str, EvidenceReference],
 ) -> str:
-    title = references[fact.evidence_ids[0]].title.strip()
+    title = references[fact.evidence_ids[0]].title.split(" — ")[0].strip()
     return title or fact.subject_id or "Sản phẩm"
 
 

@@ -97,7 +97,7 @@ export const evidenceKindLabels: Record<EvidenceKind, string> = {
   trust: "Tín hiệu tin cậy",
   market: "Thị trường",
   knowledge: "Tri thức",
-  sandbox: "Sandbox",
+  sandbox: "Cửa hàng",
 }
 
 export const artifactKindLabels: Record<TurnArtifact["kind"], string> = {
