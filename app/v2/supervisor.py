@@ -223,7 +223,7 @@ class V2ReadSupervisor:
         if self.state_store_factory is None:
             decision = self.router.route(planned, None, turn_id=turn_id)
             planned = await self._widened_for_multi_agent(
-                planned, decision, message, context
+                planned, decision, message, context, turn_id, deadline_monotonic
             )
             computation = await self._run_planned(
                 planned,
@@ -269,7 +269,7 @@ class V2ReadSupervisor:
         )
         decision = self.router.route(planned, memory, turn_id=turn_id)
         planned = await self._widened_for_multi_agent(
-            planned, decision, message, context
+            planned, decision, message, context, turn_id, deadline_monotonic
         )
         computation = await self._run_planned(
             planned,
@@ -426,9 +426,25 @@ class V2ReadSupervisor:
         decision: RoutingDecision,
         message: str,
         context: PlanningContext,
+        turn_id: str,
+        deadline_monotonic: float,
     ) -> PlannedTurn:
-        """On the multi-agent path, check the plan covers the whole message."""
+        """On the multi-agent path, check the plan covers the whole message.
+
+        The check is one more model call out of the turn's fixed allowance, so
+        it runs only when what follows still fits: one expert call per read
+        plus one for a read it may add, the knowledge query, the draft and a
+        repair (two calls). A plan that already reads many services rarely
+        misses one, so skipping it there costs little.
+        """
         if decision.topology is not Topology.MULTI or not self.continuation_enabled:
+            return planned
+        reads = len(planned.initial_operations) + len(planned.deferred_capabilities)
+        needed = 1 + reads + 1 + 1 + 1 + 2
+        remaining = await asyncio.to_thread(
+            self._budget_remaining, turn_id, deadline_monotonic
+        )
+        if remaining.generation_calls < needed:
             return planned
         widened = await self.planner.widen_plan(message, planned, context)
         return planned if widened is None else widened

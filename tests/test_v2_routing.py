@@ -306,3 +306,38 @@ def test_rule_router_v4_sends_many_part_questions_to_the_team(
         parsed_text="Chào bạn, bạn là ai, làm được gì, giá bao nhiêu?",
     )
     assert RuleRouterV4().route(greeting, None, turn_id="t1").rule_id == "no_execution"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("calls_left", "checked"), [(9, True), (8, False)])
+async def test_coverage_check_runs_only_when_the_turn_can_still_afford_it(
+    calls_left: int, checked: bool
+) -> None:
+    from app.v2.contracts import RoutingDecision
+    from app.v2.supervisor import V2ReadSupervisor, _BudgetRemaining
+
+    asked: list[str] = []
+
+    class _Planner:
+        async def widen_plan(self, message: str, planned: Any, context: Any) -> None:
+            asked.append(message)
+
+    supervisor = object.__new__(V2ReadSupervisor)
+    supervisor.planner = _Planner()  # type: ignore[assignment]
+    supervisor.continuation_enabled = True
+    supervisor._budget_remaining = lambda turn_id, deadline: _BudgetRemaining(  # type: ignore[method-assign]
+        seconds=30.0, generation_calls=calls_left, provider_attempts=9, cost_usd=1.0
+    )
+    case = planned(services=["product", "review"], deferred=["knowledge.retrieve"])
+    decision = RoutingDecision(
+        topology=Topology.MULTI,
+        rule_id="multi_question",
+        reason_vi="nhiều ý",
+        router_version="rules-v4.0",
+        features={},
+    )
+    kept = await supervisor._widened_for_multi_agent(
+        case, decision, "hỏi", None, "turn_1", 0.0  # type: ignore[arg-type]
+    )
+    assert kept is case
+    assert bool(asked) is checked
