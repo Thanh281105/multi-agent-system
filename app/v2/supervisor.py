@@ -212,7 +212,11 @@ class V2ReadSupervisor:
         context: PlanningContext,
         deadline_monotonic: float,
     ) -> TurnComputation:
-        named = await asyncio.to_thread(self._titles_in_message, message)
+        named = (
+            await asyncio.to_thread(self._titles_in_message, message)
+            if self.planner.reads_messages_with_model
+            else ()
+        )
         if named:
             context = context.model_copy(update={"named_titles": named})
         planned = await self.planner.plan(message, context)

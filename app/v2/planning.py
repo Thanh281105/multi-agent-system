@@ -739,6 +739,15 @@ class BoundedV2Planner:
         self.rag_enabled = rag_enabled
         self.message_understanding = message_understanding
 
+    @property
+    def reads_messages_with_model(self) -> bool:
+        """Whether a model restates shopper messages before parsing."""
+        return (
+            self.message_understanding
+            and self.runtime_mode in {"hybrid", "required"}
+            and self.model_runtime is not None
+        )
+
     async def plan(
         self,
         message: str,
