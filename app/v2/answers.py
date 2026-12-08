@@ -1350,7 +1350,8 @@ def _bounded_model_input(
     # schema/envelope remains inside the same input bound; never evict a required
     # item or silently raise the budget to lengthen excerpts.
     extract_max_chars = 350
-    for size in (1_000, 750, 500):
+    # 1_800 is the largest chunk, so a note is shown whole when it fits.
+    for size in (1_800, 1_000, 750, 500):
         expanded_text = _serialize_model_input(
             envelope(
                 _serialize_model_catalog(

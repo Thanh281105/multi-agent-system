@@ -18,6 +18,7 @@ from app.knowledge.grounding import (
     CheckedClaim,
     GroundingContractError,
     GroundingEvidenceError,
+    safe_exact_extract,
 )
 from app.knowledge.v2_contracts import (
     ResolvedKnowledgeEvidence,
@@ -1734,3 +1735,45 @@ def test_a_bare_book_name_moves_into_the_opening() -> None:
         "dòng fact_b_snapshot_price_vnd [C1] [C2]"
     )
     assert "dòng fact_a_title" not in result.answer
+
+
+@pytest.mark.asyncio
+async def test_a_long_note_reaches_the_model_whole_not_as_its_heading() -> None:
+    detail = (
+        "Hai nhân vật chính là Aomame, một nữ sát thủ, và Tengo, giáo viên "
+        "dạy toán. Tên sách là cách chơi chữ: chữ Q đọc giống số 9. "
+    ) * 10
+    text = (
+        "# 1Q84\n\n1Q84 là tiểu thuyết của Haruki Murakami.\n\n"
+        f"## Giới thiệu chi tiết\n\n{detail.strip()}"
+    )
+    assert 1_000 < len(text) <= 1_800
+    evidence, resolved = _knowledge_evidence(title="1Q84", text=text)
+    evidence_id = evidence.references[0].evidence_id
+    runtime = QueueRuntime(
+        [
+            _knowledge_draft("Tên sách là cách chơi chữ.", evidence_id),
+            _verdict("claim_model", True),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="hybrid", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_long_note_scope")):
+        await producer.produce(
+            user_request="1Q84 tên sách nghĩa là gì?",
+            evidence=evidence,
+            allowed_subject_ids=frozenset({"product_1"}),
+            resolve_knowledge=_resolver(resolved),
+        )
+
+    draft_input = json.loads(runtime.calls[0]["input_text"])
+    shown = draft_input["catalog"]["extracts"][0]["x"]
+    assert "chơi chữ" in shown
+    assert shown != "# 1Q84"
+
+
+def test_an_exact_extract_never_picks_a_bare_heading() -> None:
+    text = "# 1Q84\n\n" + "Câu rất dài về nội dung sách. " * 40 + "\nTác giả: Murakami."
+    assert safe_exact_extract(text, max_chars=200) == "Câu rất dài về nội dung sách."

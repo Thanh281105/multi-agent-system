@@ -659,7 +659,8 @@ def safe_exact_extract(
     if len(stripped) <= max_chars:
         return stripped
     for sentence in _sentence_segments(stripped):
-        if sentence and len(sentence) <= max_chars:
+        # A Markdown heading alone ("# 1Q84") says nothing a shopper asked.
+        if sentence and not sentence.startswith("#") and len(sentence) <= max_chars:
             return sentence
     return None
 
