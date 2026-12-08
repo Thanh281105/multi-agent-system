@@ -191,7 +191,10 @@ async def test_catalog_filters_precede_candidate_limit_and_keep_exact_source(
         for fact in result.evidence.facts
         if fact.field == "snapshot_price_vnd"
     } == {110_000, 120_000}
-    assert all("lịch sử" in reference.title for reference in result.evidence.references)
+    assert all(
+        reference.kind == EvidenceKind.CATALOG
+        for reference in result.evidence.references
+    )
     for fact in result.evidence.facts:
         assert type(fact.value) is int if fact.field == "snapshot_price_vnd" else True
         excerpt = next(
@@ -207,6 +210,98 @@ async def test_catalog_filters_precede_candidate_limit_and_keep_exact_source(
         )
     replay = await tools.execute(operation, tool_access())
     assert replay.evidence == result.evidence
+
+
+@pytest.mark.asyncio
+async def test_shopper_sandbox_catalog_matches_titles_typed_without_accents(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_fold_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in (1, 2)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+    )
+
+    async def found(parameters: dict[str, object]) -> list[int]:
+        result = await tools.execute(
+            operation_for(tools, "product.catalog.search", parameters),
+            tool_access(),
+        )
+        assert result.status == TaskStatus.SUCCESS, result.error
+        output = ProductResult.model_validate(result.output)
+        return [product.product_id for product in output.products]
+
+    named = {"query": "sach thu nghiem 1", "entity_queries": ["sach thu nghiem 1"]}
+    assert await found(named) == [1]
+    assert sorted(await found({"query": "thu nghiem"})) == [1, 2]
+
+
+@pytest.mark.asyncio
+async def test_shopper_sandbox_topic_named_as_a_book_resolves_only_when_unique(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_topic_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in (1, 2, 5)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+    )
+
+    async def search(topic: str):
+        return await tools.execute(
+            operation_for(
+                tools,
+                "product.catalog.search",
+                {"query": topic, "entity_queries": [topic]},
+            ),
+            tool_access(),
+        )
+
+    single = await search("văn học")
+    assert single.status == TaskStatus.SUCCESS, single.error
+    output = ProductResult.model_validate(single.output)
+    assert [product.product_id for product in output.products] == [5]
+    several = await search("cong nghe")
+    assert several.status == TaskStatus.FAILED
+    assert several.error is not None
+    assert several.error.code == "catalog_entity_not_found"
 
 
 @pytest.mark.asyncio
@@ -263,8 +358,8 @@ async def test_shopper_sandbox_catalog_uses_demo_price_for_filters_and_evidence(
     assert {
         (reference.kind, reference.title) for reference in result.evidence.references
     } == {
-        (EvidenceKind.CATALOG, "Sách thử nghiệm 1 — dữ liệu catalog lịch sử"),
-        (EvidenceKind.SANDBOX, "Sách thử nghiệm 1 — demo price"),
+        (EvidenceKind.CATALOG, "Sách thử nghiệm 1"),
+        (EvidenceKind.SANDBOX, "Sách thử nghiệm 1"),
     }
     assert {fact.field: fact.value for fact in result.evidence.facts} == {
         "title": "Sách thử nghiệm 1",
@@ -427,7 +522,25 @@ async def test_review_and_trust_use_same_bounded_sample_without_authenticity_cla
     assert review_facts["sampled_average_rating"] == Decimal("3.500")
     assert trust_facts["complaint_count"] == 10
     assert "không xác định review giả" in str(trust_facts["trust_limitation"])
-    assert "RAW_REVIEW_MARKER" not in review.model_dump_json() + trust.model_dump_json()
+    # Buyer words appear only as short quotes the tool picked, never elsewhere.
+    quotes = [
+        fact
+        for result in (review, trust)
+        for fact in result.evidence.facts
+        if fact.field.startswith("review_quote_")
+    ]
+    assert quotes and all(len(str(fact.value)) < 300 for fact in quotes)
+    assert any(str(fact.value).startswith("2/5: “bìa bị móp") for fact in quotes)
+    assert all(
+        str(fact.value).startswith("2/5:")
+        for fact in trust.evidence.facts
+        if fact.field.startswith("review_quote_")
+    )
+    others = [
+        fact for result in (review, trust) for fact in result.evidence.facts
+        if not fact.field.startswith("review_quote_")
+    ]
+    assert "RAW_REVIEW_MARKER" not in str([fact.value for fact in others])
     assert all(
         reference.kind == EvidenceKind.REVIEW
         for reference in review.evidence.references
@@ -470,7 +583,7 @@ async def test_rank_keeps_base_evidence_identity_and_adds_separate_score(
     scores = [fact for fact in ranked.evidence.facts if fact.field == "ranking_score"]
     assert len(scores) == 5 and all(isinstance(fact.value, Decimal) for fact in scores)
     assert all(
-        "nhóm ứng viên" in reference.title
+        reference.title and " — " not in reference.title
         for reference in ranked.evidence.references
         if reference.evidence_id not in base_ids
     )
@@ -702,3 +815,188 @@ async def test_reads_leave_imported_rows_unchanged(
             session.execute(select(Product.id, Product.price, Product.updated_at)).all()
         )
     assert after == before
+
+
+def test_topic_alternatives_and_everyday_category_words_match_the_catalogue():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _mentions_topic
+
+    def book(name, category):
+        return SimpleNamespace(
+            name=name, category=category, publisher="", description=name, authors=[]
+        )
+
+    tarot = book("Nhật Ký Tarot", "Sách Chiêm Tinh - Horoscope")
+    parenting = book("Dạy con học nói sớm", "Sách Làm Cha Mẹ")
+    poems = book("Và Sao Không Thể Hết Yêu Em?", "Thơ")
+    novel = book("Bạch Dạ Hành", "Truyện trinh thám")
+    assert _mentions_topic("chiêm tinh, tarot", tarot)
+    assert _mentions_topic("cung hoàng đạo hoặc phong thủy", tarot)
+    assert _mentions_topic("nuôi dạy con", parenting)
+    assert _mentions_topic("co tap tho nao duoi 60 nghin", poems)
+    assert not _mentions_topic("nuôi dạy con", novel)
+    assert not _mentions_topic("tập thơ", novel)
+    assert not _mentions_topic("chiêm tinh, tarot", parenting)
+
+
+def test_relaxed_topic_rows_find_a_paraphrased_title_or_a_padded_category():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _relaxed_topic_rows
+
+    def row(name, category):
+        product = SimpleNamespace(
+            name=name, category=category, publisher="", description=name, authors=[]
+        )
+        return (product, SimpleNamespace(demo_price_vnd=100_000))
+
+    enemy = row(
+        "Kẻ Thù Không Đội Trời Chung Của Tôi Cuối Cùng Cũng Phá Sản – Tập 1 + 2",
+        "Truyện ngôn tình",
+    )
+    ghost = row("Qủy Ấn - Bộ 2 tập", "Truyện kinh dị")
+    novel = row("Bạch Dạ Hành", "Truyện trinh thám")
+    rows = [enemy, ghost, novel]
+    assert _relaxed_topic_rows("Kẻ thù không đội trời chung tập 1+2", rows) == [enemy]
+    assert _relaxed_topic_rows("truyện ma kinh dị", rows) == [ghost]
+    # A single category word is not enough, and unrelated words find nothing.
+    assert _relaxed_topic_rows("truyện cười", rows) == []
+    assert _relaxed_topic_rows("sách nấu ăn", rows) == []
+
+
+def test_relaxed_topic_rows_keep_every_book_of_an_author_named_loosely():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _relaxed_topic_rows
+
+    def row(name, authors):
+        product = SimpleNamespace(
+            name=name, category="Sách kinh tế", publisher="", description=name,
+            authors=authors,
+        )
+        return (product, SimpleNamespace(demo_price_vnd=100_000))
+
+    short = row("Nghĩ Lớn", ["Donald J.Trump"])
+    long = row("Đổi Mới Hay Là Chết - Bí Quyết Làm Giàu", ["Donald J.Trump"])
+    other = row("Nhà Giả Kim", ["Paulo Coelho"])
+    # Two books match "Donald Trump": both stay, so the shopper can choose.
+    assert _relaxed_topic_rows("Donald Trump", [long, short, other]) == [short, long]
+    # A title written in full still picks that book alone.
+    assert _relaxed_topic_rows("cuốn Nghĩ Lớn của Donald Trump", [long, short]) == [short]
+
+
+@pytest.mark.asyncio
+async def test_shopper_sandbox_topic_no_title_names_is_found_by_meaning(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    with tool_sessions.begin() as session:
+        session.add_all(
+            [
+                V2Offer(
+                    id=f"offer_meaning_{product_id}",
+                    tenant_id="default",
+                    store_id="demo",
+                    product_id=product_id,
+                    demo_price_vnd=50_000,
+                    stock=10,
+                    version=1,
+                    is_active=True,
+                )
+                for product_id in range(1, 9)
+            ]
+        )
+    snapshot = load_catalog_snapshot(tool_sessions)
+
+    class Embedder:
+        method = "openai_test"
+        calls = 0
+
+        def embed_many(self, texts: list[str]) -> list[list[float]]:
+            Embedder.calls += 1
+            # Book 6 lies closest to the topic, then book 3.
+            return [
+                [1.0, 0.0]
+                if "6" in text
+                else [0.8, 0.6]
+                if "3" in text
+                else [0.0, 1.0]
+                for text in texts
+            ]
+
+        def embed(self, text: str) -> list[float]:
+            return [1.0, 0.0]
+
+    shortlisted: list[tuple[int, ...]] = []
+
+    async def judge(topic: str, books: tuple[tuple[int, str, str], ...]):
+        shortlisted.append(tuple(book_id for book_id, _title, _category in books))
+        return (3, 6, 999) if topic == "giảm stress" else ()
+
+    tools = V2ReadTools(
+        tool_sessions,
+        catalog_snapshot=snapshot,
+        action_service=V2ActionService(
+            tool_sessions, catalog_version_id=snapshot.version_id
+        ),
+        catalog_embedder=cast(Any, Embedder()),
+        catalog_topic_judge=judge,
+    )
+
+    async def found(topic: str) -> list[int]:
+        result = await tools.execute(
+            operation_for(tools, "product.catalog.search", {"query": topic}),
+            tool_access(),
+        )
+        assert result.status == TaskStatus.SUCCESS, result.error
+        output = ProductResult.model_validate(result.output)
+        return [product.product_id for product in output.products]
+
+    # The model order wins and an id outside the shortlist is ignored.
+    assert await found("giảm stress") == [3, 6]
+    assert shortlisted[0][:2] == (6, 3)
+    assert await found("xe máy") == []
+    # Book vectors are embedded once per process.
+    assert Embedder.calls == 1
+    # A title match never asks the model.
+    assert len(await found("thử nghiệm")) == 5
+    assert len(shortlisted) == 2
+
+
+def test_a_query_that_names_the_found_book_is_a_pick_not_a_topic(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    from app.v2.supervisor import V2ReadSupervisor
+
+    supervisor = SimpleNamespace(session_factory=tool_sessions)
+
+    def names(product_ids: tuple[int, ...], query: str) -> bool:
+        return V2ReadSupervisor._titles_name(cast(Any, supervisor), product_ids, query)
+
+    assert names((3,), "sach thu nghiem 3")
+    assert names((1, 2), "thử nghiệm")
+    assert not names((1, 5), "Văn học")
+    assert not names((3,), "")
+
+
+@pytest.mark.asyncio
+async def test_topic_judge_puts_books_about_the_topic_before_helpful_ones() -> None:
+    from app.v2.topic_match import BookFit, TopicMatches, model_topic_judge
+
+    runtime = Mock()
+    runtime.generate_structured = AsyncMock(
+        return_value=SimpleNamespace(
+            value=TopicMatches(
+                books=(
+                    BookFit(product_id=1, fit="helpful"),
+                    BookFit(product_id=2, fit="unrelated"),
+                    BookFit(product_id=3, fit="about"),
+                    BookFit(product_id=99, fit="about"),
+                )
+            )
+        )
+    )
+    judge = model_topic_judge(runtime, model="test-model")
+    books = ((1, "Một", "A"), (2, "Hai", "B"), (3, "Ba", "C"))
+    # Book 99 is not in the shortlist and is ignored.
+    assert await judge("stress", books) == (3, 1)

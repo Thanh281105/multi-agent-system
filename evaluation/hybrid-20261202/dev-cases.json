@@ -1,0 +1,714 @@
+{
+  "split": "dev",
+  "cases": [
+    {
+      "case_id": "dev_001",
+      "work_group_id": "wg_dev_001",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cuốn Sapiens Lược Sử Loài Người bên shop đang bán giá bao nhiêu vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "sapiens_price", "statement": "Sapiens Lược Sử Loài Người (Tái Bản 2022) có giá 191.000 đồng", "evidence_ref": "product_80"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_002",
+      "work_group_id": "wg_dev_002",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bạch Dạ Hành của Higashino Keigo dày khoảng bao nhiêu trang thế shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "bach_da_hanh_pages", "statement": "Bạch Dạ Hành (Tái Bản) dày 628 trang", "evidence_ref": "product_5"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_003",
+      "work_group_id": "wg_dev_003",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cho mình hỏi cuốn Tiểu Sử Steve Jobs là ai viết, nhà xuất bản nào in vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "steve_jobs_author", "statement": "Tiểu Sử Steve Jobs do Walter Isaacson viết", "evidence_ref": "product_158"},
+            {"fact_id": "steve_jobs_publisher", "statement": "Tiểu Sử Steve Jobs do Nhà Xuất Bản Lao Động phát hành", "evidence_ref": "product_158"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_004",
+      "work_group_id": "wg_dev_004",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Nghe nói Nghệ Thuật PR Bản Thân là sách dịch, bản gốc tiếng Anh tên gì và của tác giả nào nhỉ?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "pr_ban_than_original_title", "statement": "Nghệ Thuật PR Bản Thân là bản tiếng Việt của cuốn Show Your Work!", "evidence_ref": "src_show_your_work_alphabooks"},
+            {"fact_id": "pr_ban_than_author", "statement": "Tác giả của Nghệ Thuật PR Bản Thân là Austin Kleon", "evidence_ref": "product_99"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_005",
+      "work_group_id": "wg_dev_005",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Gợi ý giúp mình vài cuốn trinh thám đọc cuối tuần nha, ngân sách dưới 100 nghìn thôi.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_006",
+      "work_group_id": "wg_dev_006",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình muốn mua quà cho cháu học lớp 3, shop có truyện thiếu nhi nào không quá 60k không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_007",
+      "work_group_id": "wg_dev_007",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có sách học tiếng Anh nào được chấm từ 4.7 sao trở lên không, giới thiệu mình với.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_008",
+      "work_group_id": "wg_dev_008",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dạo này mình muốn đọc chút triết học cho dễ ngấm, đừng đắt quá, tối đa 150 nghìn. Shop gợi ý thử?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_009",
+      "work_group_id": "wg_dev_009",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm giúp mình sách lịch sử giá dưới 200.000 đồng, đánh giá từ 4.8 sao, mà phải dày ít nhất 350 trang nhé.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_010",
+      "work_group_id": "wg_dev_010",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sách kinh doanh hoặc khởi nghiệp nào dưới 100k mà được 5 sao tròn không bạn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_011",
+      "work_group_id": "wg_dev_011",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình cần một cuốn kỹ năng sống tầm giá từ 50 đến 70 nghìn, dày từ 200 trang trở lên. Có không ạ?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_012",
+      "work_group_id": "wg_dev_012",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Muốn tập ăn uống lành mạnh nên tìm sách nấu ăn hoặc eat clean, giá trong khoảng 100k tới 150k, rating từ 4.8 trở lên.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_013",
+      "work_group_id": "wg_dev_013",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Phía Sau Nghi Can X với Bạch Dạ Hành, cuốn nào rẻ hơn, cuốn nào dày hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "nghi_can_x_price", "statement": "Phía Sau Nghi Can X có giá 65.400 đồng, rẻ hơn Bạch Dạ Hành", "evidence_ref": "product_71"},
+            {"fact_id": "bach_da_hanh_price", "statement": "Bạch Dạ Hành có giá 125.400 đồng", "evidence_ref": "product_5"},
+            {"fact_id": "nghi_can_x_pages", "statement": "Phía Sau Nghi Can X dày 396 trang", "evidence_ref": "product_71"},
+            {"fact_id": "bach_da_hanh_pages", "statement": "Bạch Dạ Hành dày 628 trang, dày hơn Phía Sau Nghi Can X", "evidence_ref": "product_5"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_014",
+      "work_group_id": "wg_dev_014",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Walter Isaacson có cuốn về Einstein với cuốn về Steve Jobs đúng không? So giá với độ dày hai cuốn giúp mình.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "einstein_price", "statement": "Einstein Cuộc Đời Và Vũ Trụ có giá 227.500 đồng", "evidence_ref": "product_68"},
+            {"fact_id": "einstein_pages", "statement": "Einstein Cuộc Đời Và Vũ Trụ dày 720 trang", "evidence_ref": "product_68"},
+            {"fact_id": "steve_jobs_price", "statement": "Tiểu Sử Steve Jobs có giá 258.000 đồng", "evidence_ref": "product_158"},
+            {"fact_id": "steve_jobs_pages", "statement": "Tiểu Sử Steve Jobs dày 758 trang", "evidence_ref": "product_158"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_015",
+      "work_group_id": "wg_dev_015",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình thấy Hoa Sen Trên Tuyết có tới hai bản, hai bản khác nhau chỗ nào vậy, nên lấy bản nào?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "hoa_sen_same_price", "statement": "Cả hai bản Hoa Sen Trên Tuyết đều có giá 64.600 đồng", "evidence_ref": "product_187"},
+            {"fact_id": "hoa_sen_2020_publisher", "statement": "Bản Tái Bản 2020 do Nhà Xuất Bản Tổng hợp TP.HCM phát hành", "evidence_ref": "product_156"},
+            {"fact_id": "hoa_sen_the_gioi_publisher", "statement": "Bản Tái Bản còn lại do Nhà Xuất Bản Thế Giới phát hành, dày 196 trang", "evidence_ref": "product_187"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_016",
+      "work_group_id": "wg_dev_016",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "1111 Nhật Ký Sáu Vạn Dặm Trên Yên Xe Cà Tàng sao thấy có mấy bản giá khác nhau, bản nào rẻ nhất?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "nhat_ky_1111_cheapest", "statement": "Bản rẻ nhất của 1111 - Nhật Ký Sáu Vạn Dặm có giá 258.000 đồng", "evidence_ref": "product_126"},
+            {"fact_id": "nhat_ky_1111_second", "statement": "Một bản khác có giá 262.000 đồng", "evidence_ref": "product_121"},
+            {"fact_id": "nhat_ky_1111_most_expensive", "statement": "Bản đắt nhất có giá 292.500 đồng", "evidence_ref": "product_123"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_017",
+      "work_group_id": "wg_dev_017",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Phía Sau Nghi Can X được 4.8 sao mà mình đọc lướt thấy có người chê. Review thật sự thế nào, chê nội dung hay chê gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "nghi_can_x_listed_rating", "statement": "Phía Sau Nghi Can X hiển thị điểm 4.8 với 3.213 lượt đánh giá", "evidence_ref": "product_71"},
+            {"fact_id": "nghi_can_x_sample_average", "statement": "Trong 10 đánh giá có sẵn, điểm trung bình chỉ khoảng 3/5", "evidence_ref": "product_71"},
+            {"fact_id": "nghi_can_x_complaints", "statement": "Cả 3 đánh giá 1 sao đều phàn nàn sách bị gãy góc, móp, bẩn khi nhận hàng, không phải chê nội dung", "evidence_ref": "product_71"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_018",
+      "work_group_id": "wg_dev_018",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sapiens 5 sao mà có 72 lượt đánh giá thôi, điểm đó tin được không? Người mua có than phiền gì không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "sapiens_listed_rating", "statement": "Sapiens hiển thị điểm 5.0 với 72 lượt đánh giá", "evidence_ref": "product_80"},
+            {"fact_id": "sapiens_sample_split", "statement": "Trong 10 đánh giá có sẵn có 8 đánh giá 5 sao và 2 đánh giá 1 sao", "evidence_ref": "product_80"},
+            {"fact_id": "sapiens_complaint", "statement": "Hai đánh giá 1 sao phàn nàn sách nhận được bị dập bìa, chất lượng sách kém", "evidence_ref": "product_80"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_019",
+      "work_group_id": "wg_dev_019",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp có đáng mua không? Mình muốn biết người đã mua đánh giá thật ra sao chứ không chỉ nhìn số sao.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "nhan_su_listed_rating", "statement": "Sách hiển thị điểm 4.8 với 297 lượt đánh giá", "evidence_ref": "product_130"},
+            {"fact_id": "nhan_su_sample_average", "statement": "Trong 10 đánh giá có sẵn, điểm trung bình chỉ 2,7/5, có 3 đánh giá 1 sao", "evidence_ref": "product_130"},
+            {"fact_id": "nhan_su_content_complaint", "statement": "Có người chê nội dung không có gì là kỹ năng, toàn ý kiến giáo điều", "evidence_ref": "product_130"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_020",
+      "work_group_id": "wg_dev_020",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Định mua Thao Túng Tâm Lý mà sợ mua về thất vọng. Mọi người nhận xét nội dung cuốn này sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "thao_tung_mixed", "statement": "Đánh giá về Thao Túng Tâm Lý trái chiều, 10 đánh giá có sẵn trải đều từ 1 đến 5 sao, trung bình 3/5", "evidence_ref": "product_62"},
+            {"fact_id": "thao_tung_complaints", "statement": "Một số người chê nội dung lan man, dài dòng và có lỗi chính tả, lỗi dịch", "evidence_ref": "product_62"},
+            {"fact_id": "thao_tung_praise", "statement": "Có người khen sách phân tích chi tiết tâm lý kẻ độc hại", "evidence_ref": "product_62"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_021",
+      "work_group_id": "wg_dev_021",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Những Giấc Mơ Ở Hiệu Sách Morisaki được khen nhiều không shop? Có ai chê gì không?",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {"fact_id": "morisaki_few_reviews", "statement": "Chỉ có 3 đánh giá có sẵn cho Những Giấc Mơ Ở Hiệu Sách Morisaki, nên chưa đủ để kết luận chắc chắn", "evidence_ref": "product_108"},
+            {"fact_id": "morisaki_all_five", "statement": "Cả 3 đánh giá đều cho 5 sao", "evidence_ref": "product_108"},
+            {"fact_id": "morisaki_mild_complaint", "statement": "Một người dù cho 5 sao vẫn nhận xét nội dung không cuốn hút lắm", "evidence_ref": "product_108"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_022",
+      "work_group_id": "wg_dev_022",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình đang phân vân giữa Không Đến Một và Quốc Gia Khởi Nghiệp. Nói qua mỗi cuốn viết về gì, giá bao nhiêu, người mua chấm có ổn không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "zero_to_one_topic", "statement": "Không Đến Một (Zero to One) của Peter Thiel viết về khởi nghiệp, đổi mới và tạo ra giá trị mới", "evidence_ref": "src_zero_to_one_prh"},
+            {"fact_id": "start_up_nation_topic", "statement": "Quốc Gia Khởi Nghiệp (Start-up Nation) viết về các yếu tố tạo nên làn sóng khởi nghiệp và văn hóa đổi mới của Israel", "evidence_ref": "src_start_up_nation_hachette"},
+            {"fact_id": "zero_to_one_price", "statement": "Không Đến Một có giá 77.900 đồng, rẻ hơn Quốc Gia Khởi Nghiệp", "evidence_ref": "product_179"},
+            {"fact_id": "start_up_nation_price", "statement": "Quốc Gia Khởi Nghiệp có giá 135.850 đồng", "evidence_ref": "product_51"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_023",
+      "work_group_id": "wg_dev_023",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "451 Độ F là truyện về cái gì vậy? Giá bao nhiêu, mà người mua có phàn nàn gì về sách không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "f451_topic", "statement": "451 Độ F là tiểu thuyết phản địa đàng của Ray Bradbury về một xã hội nơi sách bị đốt bỏ và một người lính cứu hỏa bắt đầu nghi ngờ hệ thống đó", "evidence_ref": "src_fahrenheit_451_simon_schuster"},
+            {"fact_id": "f451_price", "statement": "451 Độ F có giá 59.400 đồng", "evidence_ref": "product_190"},
+            {"fact_id": "f451_complaints", "statement": "Người mua phàn nàn chủ yếu về bìa, gáy sách bị dơ, xước, rách hoặc dính keo, và có người chê bản dịch khó hiểu", "evidence_ref": "product_190"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_024",
+      "work_group_id": "wg_dev_024",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Con mình 13 tuổi, tặng Chú Bé Mang Pyjama Sọc có hợp không? Cho mình biết sách thuộc thể loại gì, giá, với người đọc nói gì về nội dung.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "pyjama_genre", "statement": "Chú Bé Mang Pyjama Sọc là tác phẩm của John Boyne, được xếp vào nhóm tiểu thuyết cho thiếu niên và người trẻ", "evidence_ref": "src_boy_striped_pajamas_prh"},
+            {"fact_id": "pyjama_price", "statement": "Chú Bé Mang Pyjama Sọc có giá 40.800 đồng", "evidence_ref": "product_137"},
+            {"fact_id": "pyjama_reader_praise", "statement": "Người đọc khen truyện nhẹ nhàng nhưng cái kết ám ảnh, tình bạn giữa Bruno và Shmuel rất cảm động", "evidence_ref": "product_137"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_025",
+      "work_group_id": "wg_dev_025",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dế Mèn Phiêu Lưu Ký bản minh họa Đậu Đũa có gì đặc biệt? Giá bao nhiêu, mua về chất lượng in với đóng gói ra sao?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "de_men_theme", "statement": "Dế Mèn phiêu lưu ký của Tô Hoài là truyện phiêu lưu về loài vật với chủ đề tình bạn và chung sống hòa bình", "evidence_ref": "src_de_men_kim_dong"},
+            {"fact_id": "de_men_price", "statement": "Bản Đậu Đũa minh họa có giá 169.000 đồng", "evidence_ref": "product_168"},
+            {"fact_id": "de_men_illustration_praise", "statement": "Người mua khen tranh minh họa đẹp, giấy đẹp", "evidence_ref": "product_168"},
+            {"fact_id": "de_men_packaging_complaints", "statement": "Nhiều người phàn nàn sách bị móp, cong vênh hoặc hư hỏng do đóng gói, vận chuyển", "evidence_ref": "product_168"}
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "dev_026",
+      "work_group_id": "wg_dev_026",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình muốn tìm sách kỹ năng sống, giá dưới 80 nghìn thôi nhé.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Có cuốn nào dày từ 250 trang trở lên không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [],
+          "expected_memory": {"max_price_vnd": 80000, "min_page_count": 250}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_027",
+      "work_group_id": "wg_dev_027",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Gợi ý mình truyện trinh thám dưới 130k đi.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Cuốn khác đi, cuốn đó mình đọc rồi.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [],
+          "expected_memory": {"max_price_vnd": 130000}
+        },
+        {
+          "ordinal": 3,
+          "user_message": "Thôi trong mấy cuốn đó lấy cho mình cuốn dày nhất.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "thickest_detective_under_130k", "statement": "Cuốn trinh thám dày nhất dưới 130.000 đồng là Bạch Dạ Hành, 628 trang, giá 125.400 đồng", "evidence_ref": "product_5"}
+          ],
+          "expected_memory": {"max_price_vnd": 130000}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_028",
+      "work_group_id": "wg_dev_028",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Có sách lịch sử nào dưới 200 nghìn không shop?",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "À mình đổi ý, nâng ngân sách lên dưới 400 nghìn, kiếm cuốn nào dày từ 800 trang trở lên ấy.",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "silk_roads_match", "statement": "Những con đường tơ lụa có giá 385.000 đồng và dày 858 trang", "evidence_ref": "product_136"}
+          ],
+          "expected_memory": {"max_price_vnd": 400000, "min_page_count": 800}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_029",
+      "work_group_id": "wg_dev_029",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình đang tìm sách học tiếng Anh, chỉ lấy loại đánh giá từ 4.7 sao trở lên.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Trong mấy cuốn đó cuốn nào rẻ nhất?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "cheapest_english_rated", "statement": "Cuốn rẻ nhất là Ngữ Pháp Tiếng Anh (Tái Bản) của Mai Lan Hương, giá 61.400 đồng", "evidence_ref": "product_23"}
+          ],
+          "expected_memory": {"min_rating": 4.7}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_030",
+      "work_group_id": "wg_dev_030",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cho mình xem mấy cuốn sách thiếu nhi không quá 60 nghìn.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Trong số đó cuốn nào được nhiều người đánh giá nhất?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "most_reviewed_kids_under_60k", "statement": "Chú Bé Mang Pyjama Sọc có nhiều lượt đánh giá nhất với 1.351 lượt, giá 40.800 đồng", "evidence_ref": "product_137"}
+          ],
+          "expected_memory": {"max_price_vnd": 60000}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_031",
+      "work_group_id": "wg_dev_031",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Gợi ý sách triết học dưới 150k giúp mình.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "Cuốn Lên Tàu Cùng Socrates thì người đọc khen hay chê? Có dễ đọc không?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {"fact_id": "socrates_reviews_positive", "statement": "Đánh giá của Lên Tàu Cùng Socrates rất tích cực: 9 trong 10 đánh giá có sẵn là 5 sao", "evidence_ref": "product_96"},
+            {"fact_id": "socrates_easy_read", "statement": "Người đọc nhận xét sách dễ hiểu, không quá nặng nề", "evidence_ref": "product_96"},
+            {"fact_id": "socrates_price", "statement": "Lên Tàu Cùng Socrates có giá 144.300 đồng", "evidence_ref": "product_96"}
+          ],
+          "expected_memory": {"max_price_vnd": 150000}
+        }
+      ]
+    },
+    {
+      "case_id": "dev_032",
+      "work_group_id": "wg_dev_032",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tìm cho mình sách giá dưới 50.000 nhưng phải trên 300.000 nhé.",
+          "scored": true,
+          "answerability": "conflicted_requires_clarification",
+          "required_response_mode": "ask_clarification",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_033",
+      "work_group_id": "wg_dev_033",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Shop có Đắc Nhân Tâm không, bao nhiêu tiền vậy?",
+          "scored": true,
+          "answerability": "unanswerable",
+          "required_response_mode": "abstain",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_034",
+      "work_group_id": "wg_dev_034",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mã ISBN của cuốn Sapiens bản shop đang bán là số mấy?",
+          "scored": true,
+          "answerability": "unanswerable",
+          "required_response_mode": "abstain",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "dev_035",
+      "work_group_id": "wg_dev_035",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình cần sách dày từ 500 trang trở lên.",
+          "scored": false,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": []
+        },
+        {
+          "ordinal": 2,
+          "user_message": "À mà phải mỏng thôi, dưới 200 trang cho dễ mang theo.",
+          "scored": true,
+          "answerability": "conflicted_requires_clarification",
+          "required_response_mode": "ask_clarification",
+          "required_facts": []
+        }
+      ]
+    }
+  ]
+}

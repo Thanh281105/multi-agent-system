@@ -56,9 +56,10 @@ và trace identity.
 - JSON và POST-based SSE `/api/v2`, stable errors, durable retry/cancellation và
   provenance. `/api/v1` đã bị gỡ; development `POST /chat` là single-agent fixture.
 - Test profile 24 sách/115 review; evaluation profile 200 sách/1.773 review.
-- V2 dùng published PostgreSQL corpus/index pin rõ version. Corpus curated có
-  20 sources và exact-work mappings cho 20/200 catalog records; không đủ cho
-  kiến thức mọi sách. Qdrant/`KNOWLEDGE_BACKEND` là adapter lịch sử.
+- V2 dùng published PostgreSQL corpus/index pin rõ version. Corpus curated
+  books-v3 có 101 sources và exact-work mappings cho 104/200 catalog records
+  (17 ambiguous, 79 unmatched); 96 sách còn lại chưa có kiến thức tác phẩm.
+  Qdrant/`KNOWLEDGE_BACKEND` là adapter lịch sử.
 
 ## Experience mode
 

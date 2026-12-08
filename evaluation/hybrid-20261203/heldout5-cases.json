@@ -1,0 +1,1283 @@
+{
+  "split": "test",
+  "cases": [
+    {
+      "case_id": "h5_001",
+      "work_group_id": "wg_h5_van_minh_ten_goc",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bàn về văn minh của Fukuzawa Yukichi tên tiếng Nhật gốc là gì, ổng viết vào thời nào vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "vm_goc",
+              "statement": "Tên gốc là 文明論之概略 (Bunmeiron no Gairyaku), tác phẩm kinh điển của nhà tư tưởng Nhật Bản Fukuzawa Yukichi, viết thời Minh Trị",
+              "evidence_ref": "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+            },
+            {
+              "fact_id": "vm_noi_dung",
+              "statement": "Sách bàn về khái niệm văn minh, so sánh văn minh phương Tây với Nhật Bản và kêu gọi tiếp thu tinh thần văn minh để giữ độc lập",
+              "evidence_ref": "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_002",
+      "work_group_id": "wg_h5_luat_dn_hieu_luc",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "cuon luat doanh nghiep ben shop la luat so may vay, co hieu luc tu bao gio",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ldn_so",
+              "statement": "Đây là Luật Doanh nghiệp số 59/2020/QH14 (sửa đổi, bổ sung năm 2022), do Quốc hội ban hành năm 2020",
+              "evidence_ref": "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+            },
+            {
+              "fact_id": "ldn_hl",
+              "statement": "Luật có hiệu lực từ 01/01/2021, quy định việc thành lập, tổ chức quản lý, tổ chức lại, giải thể các loại hình doanh nghiệp",
+              "evidence_ref": "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_003",
+      "work_group_id": "wg_h5_cham_tay_hoa_vang",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Chạm Tay Hóa Vàng ngoài ông Trump ra còn ai viết chung ko? sách xoay quanh mấy yếu tố",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_tg",
+              "statement": "Sách do Donald J. Trump và Robert T. Kiyosaki cùng viết",
+              "evidence_ref": "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+            },
+            {
+              "fact_id": "ct_5",
+              "statement": "Nội dung xoay quanh năm yếu tố: tính cách, sự tập trung, thương hiệu, các mối quan hệ và những chi tiết nhỏ nhưng quan trọng",
+              "evidence_ref": "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_004",
+      "work_group_id": "wg_h5_python_thuat_toan",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "cuốn Python lập trình thuật toán của thầy Bùi Việt Hà dạy những thuật toán gì, dày ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "py_nd",
+              "statement": "Sách dạy thuật toán bằng Python: tìm kiếm, sắp xếp, đệ quy, quy hoạch động, cấu trúc dữ liệu và thuật toán trên đồ thị",
+              "evidence_ref": "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+            },
+            {
+              "fact_id": "py_sp",
+              "statement": "Python lập trình thuật toán dày 178 trang, giá 95.000 đồng",
+              "evidence_ref": "product_91"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_005",
+      "work_group_id": "wg_h5_uoc_mo_heo",
+      "category": "single_lookup",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Ước Mơ Heo là truyện của nước nào, kể chuyện gì, mỏng hay dày vậy shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "heo_nd",
+              "statement": "Đây là truyện tranh thiếu nhi Hàn Quốc của Kim Sungmi, kể về một cậu bé mơ ước được biến thành heo, dí dỏm và gợi suy nghĩ về áp lực học hành của trẻ",
+              "evidence_ref": "src_v4_product_18_kim_sungmi"
+            },
+            {
+              "fact_id": "heo_sp",
+              "statement": "Ước Mơ Heo chỉ dày 40 trang, giá 59.000 đồng",
+              "evidence_ref": "product_18"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_006",
+      "work_group_id": "wg_h5_to_mau_nguoi_lon",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dạo này stress quá muốn mua sách tô màu cho người lớn, tầm dưới 85 cành thôi. Mấy cuốn đó ai vẽ vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tm_a",
+              "statement": "Tô Bình Yên Vẽ Hạnh Phúc (Tái Bản) giá 69.000 đồng",
+              "evidence_ref": "product_81"
+            },
+            {
+              "fact_id": "tm_b",
+              "statement": "Yêu Những Ngày Nắng Chẳng Ghét Những Ngày Mưa giá 83.001 đồng",
+              "evidence_ref": "product_94"
+            },
+            {
+              "fact_id": "tm_hoa_si",
+              "statement": "Cả hai đều của họa sĩ Kulzsc; Yêu Những Ngày Nắng Chẳng Ghét Những Ngày Mưa là sách gốc tiếng Việt, tranh kèm lời nhắn nhẹ nhàng khuyến khích sống tích cực",
+              "evidence_ref": "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_007",
+      "work_group_id": "wg_h5_kinh_di_re",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "shop ơi truyện kinh dị giá dưới 120 nghìn có bộ nào, nội dung ra sao",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kd_a",
+              "statement": "Những Con Quái Vật Đội Lốt Người Trong Thị Trấn giá 82.700 đồng",
+              "evidence_ref": "product_104"
+            },
+            {
+              "fact_id": "kd_b",
+              "statement": "Đô Thị Linh Dị giá 109.000 đồng",
+              "evidence_ref": "product_118"
+            },
+            {
+              "fact_id": "kd_a_nd",
+              "statement": "Những Con Quái Vật Đội Lốt Người Trong Thị Trấn là tuyển tập chuyện tội ác có thật (true crime) ở các thị trấn nhỏ, do Mitzi Szereto tuyển chọn và biên tập",
+              "evidence_ref": "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+            },
+            {
+              "fact_id": "kd_b_nd",
+              "statement": "Đô Thị Linh Dị là tập truyện ngắn kinh dị của Nguyễn Ngọc Thạch, bối cảnh đô thị hiện đại với những hiện tượng ma quái",
+              "evidence_ref": "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_008",
+      "work_group_id": "wg_h5_cha_me_re",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Con mình 3 tuổi hay ăn vạ, cáu gắt lắm. Có sách làm cha mẹ nào dưới 75k ko shop?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "cm_a",
+              "statement": "Giúp Trẻ Xử Lý Cơn Cáu Giận - 57 Bài Luyện Tập Để Điều Khiển Cơn Giận Của Trẻ giá 59.500 đồng",
+              "evidence_ref": "product_149"
+            },
+            {
+              "fact_id": "cm_b",
+              "statement": "Dạy con học nói sớm giá 70.633 đồng",
+              "evidence_ref": "product_197"
+            },
+            {
+              "fact_id": "cm_nd",
+              "statement": "Giúp Trẻ Xử Lý Cơn Cáu Giận là sách của tác giả Nhật Bản Shoko Kanno, gồm 57 bài luyện tập giúp trẻ nhận biết và điều khiển cảm xúc tức giận",
+              "evidence_ref": "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_009",
+      "work_group_id": "wg_h5_tam_ly_teen",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Đứa em 15 tuổi đang tuổi nổi loạn, kiếm giúp sách tâm lý tuổi teen chưa tới 80 nghìn",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tt_a",
+              "statement": "Cẩm Nang Con Trai giá 44.800 đồng",
+              "evidence_ref": "product_56"
+            },
+            {
+              "fact_id": "tt_b",
+              "statement": "Giá Như Có Ai Đó Dạy Tôi Trưởng Thành giá 76.100 đồng",
+              "evidence_ref": "product_112"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_010",
+      "work_group_id": "wg_h5_nau_an",
+      "category": "constrained_suggestion",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "mới ra ở riêng tập nấu nướng, sách nấu ăn nào dưới 120k z",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "na_a",
+              "statement": "EAT CLEAN Thực Đơn 14 Ngày Thanh Lọc Cơ Thể Và Giảm Cân giá 107.000 đồng",
+              "evidence_ref": "product_9"
+            },
+            {
+              "fact_id": "na_b",
+              "statement": "Ăn Chay, Sống Lành (40 Mâm Cơm Thuần Chay Dễ Nấu Giàu Dinh Dưỡng) giá 118.001 đồng",
+              "evidence_ref": "product_182"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_011",
+      "work_group_id": "wg_h5_elliott",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mục tài chính tiền tệ có cuốn nào trên 300 cành ko? Ai viết, có nhiều hình minh họa ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "el_sp",
+              "statement": "Hướng Dẫn Giao Dịch Theo Sóng Elliott giá 369.000 đồng, 4.8 sao với 547 lượt đánh giá",
+              "evidence_ref": "product_133"
+            },
+            {
+              "fact_id": "el_nd",
+              "statement": "Sách của Wayne Gorman và Jeffrey Kennedy, hướng dẫn áp dụng lý thuyết sóng Elliott vào giao dịch thực tế, có nhiều biểu đồ minh họa",
+              "evidence_ref": "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_012",
+      "work_group_id": "wg_h5_kien_truc",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mình học kiến trúc, tìm sách mục mỹ thuật kiến trúc được 5 sao mà giá trên 150k. Mỗi cuốn viết về gì?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "kt_a",
+              "statement": "Tản mạn kiến trúc Nam Bộ - Một biên khảo về kiến trúc dân dụng miền Nam giá 167.000 đồng, 5.0 sao với 9 lượt",
+              "evidence_ref": "product_117"
+            },
+            {
+              "fact_id": "kt_b",
+              "statement": "Kỹ Thuật Kiến Trúc Cảnh Quan (Sách Màu) giá 266.400 đồng, 5.0 sao với 148 lượt",
+              "evidence_ref": "product_178"
+            },
+            {
+              "fact_id": "kt_a_nd",
+              "statement": "Tản mạn kiến trúc Nam Bộ khảo cứu kiến trúc nhà ở dân dụng miền Nam từ cuối thế kỷ 19 đến cuối thế kỷ 20, gồm nhà gỗ truyền thống và nhà chịu ảnh hưởng phương Tây",
+              "evidence_ref": "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+            },
+            {
+              "fact_id": "kt_b_nd",
+              "statement": "Kỹ Thuật Kiến Trúc Cảnh Quan của Robert Holden và Jamie Liversedge trình bày vật liệu, kết cấu và cách thi công các hạng mục ngoài trời",
+              "evidence_ref": "src_v4_construction_for_landscape_architecture_robert_hol"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_013",
+      "work_group_id": "wg_h5_dam_my_day",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "đam mỹ nào dày trên 500 trang mà giá chưa tới trăm nghìn ko? truyện kể gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "dm_sp",
+              "statement": "Husky Và Sư Tôn Mèo Trắng Của Hắn - Tập 3 dày 536 trang, giá 96.900 đồng",
+              "evidence_ref": "product_77"
+            },
+            {
+              "fact_id": "dm_nd",
+              "statement": "Đây là tiểu thuyết đam mỹ tiên hiệp Trung Quốc của Nhục Bao Bất Cật Nhục, kể về một bạo chúa được trọng sinh và mối quan hệ phức tạp với sư tôn của mình",
+              "evidence_ref": "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_014",
+      "work_group_id": "wg_h5_doanh_nhan_day",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sách doanh nhân loại dày trên 500 trang có ko, bản gốc tiếng Anh tên gì, ai viết?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bm_sp",
+              "statement": "Bill Marriott - Những Quyết Định Lịch Sử Làm Nên Đế Chế Khách Sạn Thành Công Nhất Thế Giới dày 560 trang, giá 182.400 đồng, 5.0 sao với 47 lượt",
+              "evidence_ref": "product_2"
+            },
+            {
+              "fact_id": "bm_goc",
+              "statement": "Tên gốc là Bill Marriott: Success Is Never Final, tác giả Dale Van Atta",
+              "evidence_ref": "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_015",
+      "work_group_id": "wg_h5_ky_nang_lam_viec_re",
+      "category": "multi_constraint",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "sach ky nang lam viec re re duoi 60k ma tren 1000 nguoi danh gia co cuon nao ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "nl_sp",
+              "statement": "Năng Lực Tìm Kiếm giá 59.001 đồng, 4.8 sao với 1008 lượt đánh giá",
+              "evidence_ref": "product_175"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_016",
+      "work_group_id": "wg_h5_cam_nang_gai_trai",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Cẩm nang con gái với cẩm nang con trai khác nhau sao? cuốn con trai cho tuổi nào, giá chênh bao nhiêu",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "cn_trai",
+              "statement": "Cẩm Nang Con Trai dành cho nam từ 9 đến 18 tuổi, giải thích thay đổi về cơ thể, tâm lý và cách chăm sóc bản thân; Ana Grigorjev minh họa",
+              "evidence_ref": "src_v4_a_book_for_every_boy_violeta_babic"
+            },
+            {
+              "fact_id": "cn_gai",
+              "statement": "Cẩm Nang Con Gái là cẩm nang tuổi dậy thì cho bạn gái, về thay đổi cơ thể, vệ sinh, chăm sóc bản thân và kỹ năng sống ở tuổi mới lớn",
+              "evidence_ref": "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+            },
+            {
+              "fact_id": "cn_gia",
+              "statement": "Cẩm Nang Con Gái (Tái Bản) giá 38.700 đồng, Cẩm Nang Con Trai giá 44.800 đồng, chênh 6.100 đồng",
+              "evidence_ref": "product_13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_017",
+      "work_group_id": "wg_h5_thai_ky",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Vợ mới có bầu, phân vân giữa Dinh Dưỡng Thai Kỳ với Mang Thai Sinh Nở Và Nuôi Con Khỏe Mạnh. Hai cuốn khác nhau chỗ nào, cuốn nào được chấm nhiều hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tk_a_nd",
+              "statement": "Dinh Dưỡng Thai Kỳ của chuyên gia dinh dưỡng Lily Nichols, hướng dẫn mẹ bầu chọn thực phẩm tự nhiên, đủ chất dựa trên các nghiên cứu khoa học",
+              "evidence_ref": "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+            },
+            {
+              "fact_id": "tk_b_nd",
+              "statement": "Mang Thai Sinh Nở Và Nuôi Con Khỏe Mạnh là cẩm nang của tác giả Hàn Quốc Kim Geon Oh, đi từ chuẩn bị mang thai, theo dõi thai kỳ, sinh nở đến chăm sóc trẻ sơ sinh",
+              "evidence_ref": "src_v4_product_171_kim_geon_oh"
+            },
+            {
+              "fact_id": "tk_a_sp",
+              "statement": "Dinh Dưỡng Thai Kỳ 4.8 sao với 47 lượt, giá 133.000 đồng",
+              "evidence_ref": "product_35"
+            },
+            {
+              "fact_id": "tk_b_sp",
+              "statement": "Mang Thai Sinh Nở Và Nuôi Con Khỏe Mạnh 5.0 sao với 366 lượt, giá 190.800 đồng, được chấm nhiều hơn",
+              "evidence_ref": "product_171"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_018",
+      "work_group_id": "wg_h5_to_tung_dan_hinh",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bộ luật tố tụng dân sự với tố tụng hình sự bên shop, mỗi cuốn là luật số mấy, quy định chuyện gì, cuốn nào rẻ hơn?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tt_ds",
+              "statement": "Bộ luật Tố tụng dân sự số 92/2015/QH13, Quốc hội thông qua ngày 25/11/2015, quy định trình tự, thủ tục giải quyết các vụ việc dân sự tại tòa án",
+              "evidence_ref": "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+            },
+            {
+              "fact_id": "tt_hs",
+              "statement": "Cuốn tố tụng hình sự in toàn văn Bộ luật Tố tụng hình sự năm 2015 (số 101/2015/QH13) đã được sửa đổi, bổ sung bởi Luật số 02/2021/QH15, quy định trình tự, thủ tục khởi tố, điều tra, truy tố, xét xử và thi hành án hình sự",
+              "evidence_ref": "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+            },
+            {
+              "fact_id": "tt_gia",
+              "statement": "Bộ Luật Tố Tụng Hình Sự giá 117.300 đồng, rẻ hơn Bộ Luật Tố Tụng Dân Sự giá 152.000 đồng, chênh 34.700 đồng",
+              "evidence_ref": "product_93"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_019",
+      "work_group_id": "wg_h5_nhan_su_hai_cuon",
+      "category": "comparison",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Mới lên làm trưởng nhóm, nên đọc Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp hay Quản Trị Nhân Sự Đúng? Cuốn nào mỏng hơn, mỗi cuốn tập trung vào gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ns_a_sp",
+              "statement": "Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp dày 300 trang, giá 84.000 đồng",
+              "evidence_ref": "product_130"
+            },
+            {
+              "fact_id": "ns_b_sp",
+              "statement": "Quản Trị Nhân Sự Đúng dày 612 trang, giá 176.300 đồng",
+              "evidence_ref": "product_135"
+            },
+            {
+              "fact_id": "ns_a_nd",
+              "statement": "Kỹ Năng Quản Lý Nhân Sự Chuyên Nghiệp của Whitney Johnson hướng dẫn xây dựng đội ngũ bằng cách phát huy thế mạnh từng người, dùng mô hình đường cong học tập",
+              "evidence_ref": "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+            },
+            {
+              "fact_id": "ns_b_nd",
+              "statement": "Quản Trị Nhân Sự Đúng của Barbara Mitchell và Cornelia Gamlem trình bày các mảng tuyển dụng, hội nhập nhân viên mới, giữ chân nhân viên, đãi ngộ, đào tạo và quan hệ lao động",
+              "evidence_ref": "src_v4_the_big_book_of_hr_barbara_mitchell"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_020",
+      "work_group_id": "wg_h5_so_hai_mot_luot",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tớ đã từng sợ hãi được 5 sao mà có đúng 1 người chấm, tin được ko? sách dạy bé cái gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "sh_sp",
+              "statement": "Tớ đã từng sợ hãi giá 48.001 đồng, 5.0 sao nhưng chỉ có 1 lượt đánh giá",
+              "evidence_ref": "product_95"
+            },
+            {
+              "fact_id": "sh_rv",
+              "statement": "Đánh giá mẫu duy nhất (5 sao) chỉ ghi \"Nội dung rất hay.\", quá ít để kết luận",
+              "evidence_ref": "product_95"
+            },
+            {
+              "fact_id": "sh_nd",
+              "statement": "Đây là sách tranh của nhà tâm lý học Chandra Ghosh Ippen, giúp trẻ và người lớn hiểu cảm xúc sợ hãi sau biến cố và cách cùng nhau vượt qua",
+              "evidence_ref": "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_021",
+      "work_group_id": "wg_h5_tieng_em_che",
+      "category": "review_trust",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Từ điển tiếng em 4.8 sao hơn 5 ngàn lượt mà đọc review thấy nhiều người chê quá, chê cái gì vậy?",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "te_sp",
+              "statement": "Từ Điển Tiếng “Em” giá 45.001 đồng, 4.8 sao với 5173 lượt đánh giá",
+              "evidence_ref": "product_172"
+            },
+            {
+              "fact_id": "te_bia",
+              "statement": "Nhiều đánh giá thấp chê sách giao tới bìa bị ố vàng, dơ, trông như sách cũ",
+              "evidence_ref": "product_172"
+            },
+            {
+              "fact_id": "te_nd",
+              "statement": "Có người chê nội dung chỉ hợp teen đọc giết thời gian, không có giá trị kiến thức; người khác khen đọc cười rớt hàm, sách nhỏ dễ mang theo",
+              "evidence_ref": "product_172"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_022",
+      "work_group_id": "wg_h5_thao_tung_dich",
+      "category": "review_trust",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "thao tung tam ly 4.8 sao 785 luot, ban dich co on ko hay bi che, tac gia la ai",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tt_sp",
+              "statement": "Thao Túng Tâm Lý 4.8 sao với 785 lượt, giá 103.000 đồng",
+              "evidence_ref": "product_62"
+            },
+            {
+              "fact_id": "tt_rv",
+              "statement": "Có người chê bản dịch nhiều lỗi chính tả, lỗi câu, rối ý; một số người thấy nội dung lan man, dài dòng",
+              "evidence_ref": "product_62"
+            },
+            {
+              "fact_id": "tt_tg",
+              "statement": "Tác giả Shannon Thomas là nhà trị liệu, tên gốc Healing from Hidden Abuse; sách giúp nhận diện hành vi thao túng và hướng dẫn các bước chữa lành",
+              "evidence_ref": "src_v4_healing_from_hidden_abuse_shannon_thomas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_023",
+      "work_group_id": "wg_h5_to_tung_dan_su_sao",
+      "category": "review_trust",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bộ luật tố tụng dân sự sao có 4.3 sao vậy, sách in có chuẩn ko hay bị photo",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ds_sp",
+              "statement": "Bộ Luật Tố Tụng Dân Sự 4.3 sao với 12 lượt, giá 152.000 đồng",
+              "evidence_ref": "product_74"
+            },
+            {
+              "fact_id": "ds_1sao",
+              "statement": "Có hai đánh giá 1 sao: một người thấy sách giống sách photo, một người phàn nàn bìa trầy và dính keo",
+              "evidence_ref": "product_74"
+            },
+            {
+              "fact_id": "ds_5sao",
+              "statement": "Ba đánh giá mẫu còn lại 5 sao khen giao nhanh, đóng gói cẩn thận, mẫu mã đẹp",
+              "evidence_ref": "product_74"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_024",
+      "work_group_id": "wg_h5_hoa_sen_hai_ban",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Thấy có 2 cuốn Hoa sen trên tuyết cùng giá, khác gì nhau vậy? truyện kể về gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "hs_a",
+              "statement": "Hoa Sen Trên Tuyết (Tái Bản 2020) giá 64.600 đồng, 4.8 sao với 138 lượt, danh mục không ghi số trang",
+              "evidence_ref": "product_156"
+            },
+            {
+              "fact_id": "hs_b",
+              "statement": "Hoa Sen Trên Tuyết (Tái Bản) giá 64.600 đồng, 196 trang, 5.0 sao với 162 lượt",
+              "evidence_ref": "product_187"
+            },
+            {
+              "fact_id": "hs_nd",
+              "statement": "Đây là sách phóng tác của Nguyên Phong, kể hành trình một triệu phú phương Tây đến Dharamsala (Ấn Độ) và dần tìm đến Phật giáo",
+              "evidence_ref": "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+            },
+            {
+              "fact_id": "hs_rv",
+              "statement": "Ở bản Tái Bản 2020 có người mua chê sách lậu, chất lượng kém (1 sao)",
+              "evidence_ref": "product_156"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_025",
+      "work_group_id": "wg_h5_bay_thanh_hung_gian",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bảy thanh hung giản 2 nội dung về gì, có hay bằng tập 1 ko, mà đóng gói giao hàng ổn ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bt_nd",
+              "statement": "Đây là tập 2 của loạt trinh thám kỳ ảo Trung Quốc của Vĩ Ngư, do Nhã Nam phát hành, xoay quanh hành trình truy tìm và trấn áp những luồng ác khí cổ xưa bị phong ấn trong các thẻ tre",
+              "evidence_ref": "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+            },
+            {
+              "fact_id": "bt_t1",
+              "statement": "Một người đọc thấy không cuốn bằng phần 1 nhưng vẫn khen hay, thích nhân vật Hồng Sa",
+              "evidence_ref": "product_50"
+            },
+            {
+              "fact_id": "bt_ship",
+              "statement": "Nhiều đánh giá thấp phàn nàn sách không được bọc chống sốc, đóng gói cẩu thả, dán băng keo lên sách hoặc giao chậm",
+              "evidence_ref": "product_50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_026",
+      "work_group_id": "wg_h5_chung_ju_yung",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Không bao giờ là thất bại là tự truyện của ai vậy, bản mới này dịch có hay như bản cũ ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "cj_tg",
+              "statement": "Đây là tự truyện của Chung Ju-yung, người sáng lập tập đoàn Hyundai, kể hành trình lập nghiệp từ hai bàn tay trắng",
+              "evidence_ref": "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+            },
+            {
+              "fact_id": "cj_sp",
+              "statement": "Ấn bản bìa cứng dày 512 trang, giá 168.800 đồng, 5.0 sao với 490 lượt",
+              "evidence_ref": "product_47"
+            },
+            {
+              "fact_id": "cj_rv",
+              "statement": "Có người (3 sao) chê văn dịch không cuốn hút như các bản cũ; một người khác (3 sao) cho rằng ban biên tập đã cắt đi đoạn kể 3 lần bỏ nhà ra đi của ông",
+              "evidence_ref": "product_47"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_027",
+      "work_group_id": "wg_h5_bong_dem_ky_uc",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bóng đêm ký ức trọn bộ dày cỡ nào, thể loại gì, tác giả nước nào? quà tặng kèm có đủ ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "bd_sp",
+              "statement": "Trọn bộ 2 tập dày 1048 trang, giá 154.000 đồng, tặng bookmark mặt trăng",
+              "evidence_ref": "product_48"
+            },
+            {
+              "fact_id": "bd_nd",
+              "statement": "Đây là tiểu thuyết trinh thám, điều tra phá án của tác giả Trung Quốc Giảo Giảo, xoay quanh các vụ án mạng và những bí ẩn trong ký ức nhân vật",
+              "evidence_ref": "src_v4_product_48_giao_giao"
+            },
+            {
+              "fact_id": "bd_rv",
+              "statement": "Người mua cho biết có nhận bookmark hình mặt trăng tặng kèm, sách còn nguyên màng co; một người gặp lỗi đầu sách quyển 2 và vài trang bị nhăn",
+              "evidence_ref": "product_48"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_028",
+      "work_group_id": "wg_h5_green_smoothies",
+      "category": "multi_expert",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "green smoothies của ai viết, uống trong mấy ngày, người mua thấy có bổ ích ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "gs_nd",
+              "statement": "Sách của Emma Phạm, giới thiệu công thức sinh tố xanh uống trong 7 ngày để giảm cân, đẹp da, tăng sức đề kháng, có danh sách đồ cần mua",
+              "evidence_ref": "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+            },
+            {
+              "fact_id": "gs_sp",
+              "statement": "Green Smoothies giá 123.000 đồng, 4.8 sao với 614 lượt",
+              "evidence_ref": "product_154"
+            },
+            {
+              "fact_id": "gs_rv",
+              "statement": "Người mua khen công thức ngắn gọn, dễ thực hiện, hình in rõ nét; có người chê nội dung bình thường, không khoa học, trên mạng đầy",
+              "evidence_ref": "product_154"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_029",
+      "work_group_id": "wg_h5_tho_duoi_tram",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Sinh nhật nhỏ bạn thích làm thơ, có tập thơ nào chưa tới 100 cành ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "th_a",
+              "statement": "Đạo Đức Kinh giá 65.000 đồng",
+              "evidence_ref": "product_34"
+            },
+            {
+              "fact_id": "th_b",
+              "statement": "Rung Cảm Đầu Đời (Thơ - Sách Màu) giá 98.900 đồng",
+              "evidence_ref": "product_53"
+            },
+            {
+              "fact_id": "th_c",
+              "statement": "Và Sao Không Thể Hết Yêu Em? giá 55.321 đồng",
+              "evidence_ref": "product_128"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "chỉ chừa lại mấy cuốn tròn 5 sao",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "th_top",
+              "statement": "Còn Đạo Đức Kinh và Rung Cảm Đầu Đời (đều 5.0 sao); Và Sao Không Thể Hết Yêu Em? chỉ 4.6 sao",
+              "evidence_ref": "product_53"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000,
+            "min_rating": 5.0
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "cuốn đắt hơn trong hai cuốn đó ai viết, viết về gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "th_nd",
+              "statement": "Rung Cảm Đầu Đời là tập thơ của tác giả nhí Lê Quốc Triều, ghi lại cảm xúc hồn nhiên của trẻ về gia đình và thế giới xung quanh, có tranh minh họa",
+              "evidence_ref": "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 100000,
+            "min_rating": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "h5_030",
+      "work_group_id": "wg_h5_chiem_tinh",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "minh me tarot voi than so hoc, muc chiem tinh co gi re hon 150k ko",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_a",
+              "statement": "Nhật Ký Tarot giá 143.000 đồng",
+              "evidence_ref": "product_6"
+            },
+            {
+              "fact_id": "ct_b",
+              "statement": "Mật Mã Thần Số Học giá 98.000 đồng",
+              "evidence_ref": "product_129"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "cuốn nào chưa được 4.8 sao thì loại ra luôn",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_top",
+              "statement": "Chỉ còn Nhật Ký Tarot (5.0 sao, 303 lượt); Mật Mã Thần Số Học chưa có lượt đánh giá nào",
+              "evidence_ref": "product_6"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000,
+            "min_rating": 4.8
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "cuốn tarot đó người mới học đọc được hông, của ai",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ct_nd",
+              "statement": "Đây là sách nhập môn Tarot của Brigit Esselmont, giới thiệu kiến thức cơ bản về bộ bài, ý nghĩa các lá và cách tự ghi chép, thực hành trải bài",
+              "evidence_ref": "src_v4_nhat_ky_tarot_brigit_esselmont"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 150000,
+            "min_rating": 4.8
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "h5_031",
+      "work_group_id": "wg_h5_tieng_anh",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Bé lớp 9 cần ôn tiếng Anh, mục sách học tiếng Anh có quyển nào chưa đến 160k",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ta_a",
+              "statement": "Ngữ Pháp Tiếng Anh (Tái Bản) giá 61.400 đồng",
+              "evidence_ref": "product_23"
+            },
+            {
+              "fact_id": "ta_b",
+              "statement": "Barron's Essential Words For The Ielts (Tái Bản) giá 137.200 đồng",
+              "evidence_ref": "product_32"
+            },
+            {
+              "fact_id": "ta_c",
+              "statement": "Very Easy Toeic 1 - Introduction giá 150.400 đồng",
+              "evidence_ref": "product_159"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 160000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "loại giùm mấy quyển chấm thấp hơn 4.7",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ta_top",
+              "statement": "Còn Ngữ Pháp Tiếng Anh (5.0 sao) và Barron's Essential Words For The Ielts (4.7 sao); Very Easy Toeic 1 chỉ 4.6 sao",
+              "evidence_ref": "product_23"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 160000,
+            "min_rating": 4.7
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "cuốn rẻ nhất trong đó ai soạn, gồm những phần gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "ta_nd",
+              "statement": "Ngữ Pháp Tiếng Anh của Mai Lan Hương và Nguyễn Thanh Loan, trình bày các thì, mệnh đề, từ loại, câu chủ động, bị động kèm ví dụ và bài tập",
+              "evidence_ref": "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 160000,
+            "min_rating": 4.7
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "h5_032",
+      "work_group_id": "wg_h5_linh_phan",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Linh Phan có viết cuốn nào bán ở đây ko shop",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "lp_a",
+              "statement": "Viết Đi Đừng Sợ! Từ Tay Không Thành Tay Viết giá 171.500 đồng",
+              "evidence_ref": "product_12"
+            },
+            {
+              "fact_id": "lp_b",
+              "statement": "Con Đường Trở Thành Freelance Writer - Tôi Đã Kiếm 800.000.000 Một Năm Từ Viết Lách Như Thế Nào? (Tái Bản) giá 176.000 đồng",
+              "evidence_ref": "product_199"
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "user_message": "cuốn freelance writer nói về cái gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "lp_nd",
+              "statement": "Linh Phan chia sẻ kinh nghiệm làm người viết tự do: kỹ năng viết, cách tìm khách hàng và xây dựng thu nhập từ nghề viết",
+              "evidence_ref": "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_033",
+      "work_group_id": "wg_h5_tan_van",
+      "category": "multi_turn_memory",
+      "author_expects_multi_expert": true,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Truyện ngắn tản văn dưới 80k có cuốn nào ha",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tv_a",
+              "statement": "Ủ Một Miền Thơm giá 73.700 đồng",
+              "evidence_ref": "product_84"
+            },
+            {
+              "fact_id": "tv_b",
+              "statement": "Những Giấc Mơ Ở Hiệu Sách Morisaki giá 45.000 đồng",
+              "evidence_ref": "product_108"
+            },
+            {
+              "fact_id": "tv_c",
+              "statement": "Bệnh Án Của Thần Linh 2 giá 54.000 đồng",
+              "evidence_ref": "product_162"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 80000
+          }
+        },
+        {
+          "ordinal": 2,
+          "user_message": "cuốn nào trên 200 trang thì gạch giùm",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tv_top",
+              "statement": "Còn Ủ Một Miền Thơm (188 trang) và Những Giấc Mơ Ở Hiệu Sách Morisaki (180 trang); Bệnh Án Của Thần Linh 2 dày 388 trang",
+              "evidence_ref": "product_84"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 80000,
+            "max_page_count": 200
+          }
+        },
+        {
+          "ordinal": 3,
+          "user_message": "trong hai quyển còn lại, quyển giá cao hơn là của tác giả nào, viết gì",
+          "scored": true,
+          "answerability": "answerable",
+          "required_response_mode": "direct_answer",
+          "required_facts": [
+            {
+              "fact_id": "tv_nd",
+              "statement": "Ủ Một Miền Thơm là tập tản văn của Vũ Thượng, người từng làm báo và viết tự do lâu năm; sách là những chiêm nghiệm nhẹ nhàng về trải nghiệm sống, sự chữa lành và lối sống giản dị",
+              "evidence_ref": "src_v4_u_mot_mien_thom_vu_thuong"
+            }
+          ],
+          "expected_memory": {
+            "max_price_vnd": 80000,
+            "max_page_count": 200
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "h5_034",
+      "work_group_id": "wg_h5_tu_vi_ham_so",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Tử vi hàm số của Nguyễn Phát Lộc dạy lập lá số theo phương pháp gì, người mới đọc có hiểu nổi ko",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "tv_sp",
+              "statement": "Tử Vi Hàm Số (Bìa Cứng) của Nguyễn Phát Lộc, NXB Hồng Đức, 496 trang, giá 117.100 đồng, 4.8 sao với 90 lượt",
+              "evidence_ref": "product_147"
+            },
+            {
+              "fact_id": "tv_lim",
+              "statement": "Không có nguồn tư liệu về nội dung nên không nói được sách dùng phương pháp gì; vài người mua nhận xét sách hơi khó hiểu, có chỗ không phân tích sâu",
+              "evidence_ref": "product_147"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_035",
+      "work_group_id": "wg_h5_quy_an_tap3",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Quỷ Ấn của Trường Lê có tập 3 chưa, khi nào ra vậy shop",
+          "scored": true,
+          "answerability": "unanswerable",
+          "required_response_mode": "abstain",
+          "required_facts": []
+        }
+      ]
+    },
+    {
+      "case_id": "h5_036",
+      "work_group_id": "wg_h5_violeta_mo_ho",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Lấy cho mình 1 cuốn cẩm nang của Violeta Basic nha, nhiêu tiền?",
+          "scored": true,
+          "answerability": "conflicted_requires_clarification",
+          "required_response_mode": "ask_clarification",
+          "required_facts": [
+            {
+              "fact_id": "vb_gai",
+              "statement": "Danh mục có hai cuốn của Violeta Basic, cần hỏi lại khách muốn cuốn nào: Cẩm Nang Con Gái (Tái Bản) giá 38.700 đồng",
+              "evidence_ref": "product_13"
+            },
+            {
+              "fact_id": "vb_trai",
+              "statement": "Cuốn còn lại là Cẩm Nang Con Trai giá 44.800 đồng",
+              "evidence_ref": "product_56"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "h5_037",
+      "work_group_id": "wg_h5_duong_da_toi_gian",
+      "category": "insufficient_conflict",
+      "author_expects_multi_expert": false,
+      "turns": [
+        {
+          "ordinal": 1,
+          "user_message": "Dưỡng da tối giản của Thư Đỗ có hợp da dầu mụn ko, tác giả là bác sĩ da liễu hả",
+          "scored": true,
+          "answerability": "partially_answerable",
+          "required_response_mode": "answer_with_limitation",
+          "required_facts": [
+            {
+              "fact_id": "dd_sp",
+              "statement": "Dưỡng da tối giản của Thư Đỗ, 136 trang, giá 62.001 đồng, 5.0 sao nhưng chỉ có 1 lượt đánh giá",
+              "evidence_ref": "product_105"
+            },
+            {
+              "fact_id": "dd_lim",
+              "statement": "Không có nguồn tư liệu về tác giả hay việc sách hợp loại da nào; người mua chỉ nói sách bàn về triết lý dưỡng da và mỹ phẩm, giúp tìm chu trình phù hợp, không thiên về kỹ thuật",
+              "evidence_ref": "product_105"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

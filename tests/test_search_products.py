@@ -88,3 +88,9 @@ def test_search_products_returns_no_facts_for_unknown_product() -> None:
     result = search_products(query="Sách SuperDragon X999")
 
     assert result == {"count": 0, "products": []}
+
+
+def test_search_products_matches_category_words_in_any_order() -> None:
+    result = search_products(query="sức khỏe chăm sóc")
+
+    assert [product["id"] for product in result["products"]] == [24]

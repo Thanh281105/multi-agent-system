@@ -11,9 +11,14 @@ import {
   evidenceIdForDisplayLabel,
   formatArtifactLabel,
   formatEvidenceLabel,
+  formatConstraint,
   formatVnd,
+  friendlyCapability,
   projectActionCard,
   projectArtifact,
+  projectMemory,
+  projectRouting,
+  selectActiveConditions,
   selectConversationTurnViews,
   selectDossierView,
   selectRosterItems,
@@ -27,7 +32,122 @@ import type {
   TurnResult,
   TurnSseProgressEvent,
 } from "@/lib/v2-contracts"
+import { turnResultSchema } from "@/lib/v2-contracts"
 import { completedResponse } from "@/test/fixtures"
+import { v2TurnResultWire } from "@/test/v2-fixtures"
+
+describe("routing and memory presentation", () => {
+  const routing = {
+    topology: "multi" as const,
+    ruleId: "comparison",
+    reasonVi: "cần so sánh nhiều cuốn sách",
+    routerVersion: "rules-v1",
+    features: { candidate_count: 3 },
+  }
+
+  it("maps the routing decision to a friendly label without technical fields", () => {
+    expect(projectRouting(routing)).toEqual({
+      label: "Nhiều chuyên gia",
+      reason: "cần so sánh nhiều cuốn sách",
+    })
+    expect(projectRouting({ ...routing, topology: "single" })).toEqual({
+      label: "Một tác tử",
+      reason: "cần so sánh nhiều cuốn sách",
+    })
+    expect(projectRouting(null)).toBeNull()
+    expect(projectRouting(undefined)).toBeNull()
+  })
+
+  it("formats every known hard constraint in plain Vietnamese", () => {
+    expect(formatConstraint("max_price_vnd", 200000)).toBe("Giá tối đa: 200.000 ₫")
+    expect(formatConstraint("min_price_vnd", 50000)).toBe("Giá tối thiểu: 50.000 ₫")
+    expect(formatConstraint("min_rating", 4.5)).toBe("Đánh giá từ: 4,5 sao")
+    expect(formatConstraint("max_rating", 3)).toBe("Đánh giá tối đa: 3 sao")
+    expect(formatConstraint("target_price_vnd", 200000)).toBe("Giá mong muốn: khoảng 200.000 ₫")
+    expect(formatConstraint("min_page_count", 300)).toBe("Số trang từ: 300")
+    expect(formatConstraint("max_page_count", 300)).toBe("Số trang tối đa: 300")
+    expect(formatConstraint("catalog_query", "kinh tế")).toBe("Chủ đề: kinh tế")
+    expect(formatConstraint("candidate_limit", 3)).toBe("Số gợi ý: 3")
+    const fallback = formatConstraint("delivery_window_days", 2)
+    expect(fallback).toBe("Delivery window days: 2")
+    expect(fallback).not.toContain("_")
+  })
+
+  it("splits hard constraints and soft preferences into labelled items", () => {
+    expect(projectMemory({
+      hardConstraints: { max_price_vnd: 200000, catalog_query: "kinh tế" },
+      softPreferences: { target_price_vnd: 150000 },
+      pendingClarification: null,
+    })).toEqual({
+      items: [
+        { label: "Giá tối đa", value: "200.000 ₫", kind: "Bắt buộc" },
+        { label: "Chủ đề", value: "kinh tế", kind: "Bắt buộc" },
+        { label: "Giá mong muốn", value: "khoảng 150.000 ₫", kind: "Mong muốn" },
+      ],
+    })
+    expect(projectMemory(null)).toEqual({ items: [] })
+    expect(projectMemory(undefined)).toEqual({ items: [] })
+  })
+
+  it("keeps wire constraint keys intact and still parses old turns", () => {
+    const parsed = turnResultSchema.parse({
+      ...v2TurnResultWire,
+      routing: {
+        topology: "multi",
+        rule_id: "comparison",
+        reason_vi: "cần so sánh",
+        router_version: "rules-v1",
+        features: { candidate_count: 3 },
+      },
+      memory: {
+        hard_constraints: { max_price_vnd: 200000 },
+        soft_preferences: { "bìa_cứng": 1 },
+        pending_clarification: null,
+      },
+    })
+    expect(parsed.memory?.hardConstraints).toEqual({ max_price_vnd: 200000 })
+    expect(parsed.memory?.softPreferences).toEqual({ "bìa_cứng": 1 })
+    expect(parsed.routing?.reasonVi).toBe("cần so sánh")
+    const old = turnResultSchema.parse(v2TurnResultWire)
+    expect(old.routing).toBeUndefined()
+    expect(old.memory).toBeUndefined()
+  })
+
+  it("attaches routing and duration to turns and selects the latest remembered conditions", () => {
+    const memory = (price: number) => ({
+      hardConstraints: { max_price_vnd: price },
+      softPreferences: {},
+      pendingClarification: null,
+    })
+    const first = createHistoryTurn("turn_first", "client-turn:first.123",
+      createResult("first", "[1]", { routing, memory: memory(100000) }))
+    const second = createHistoryTurn("turn_second", "client-turn:second.123",
+      createResult("second", "[2]", { memory: memory(200000) }))
+    const failed: HistoryTurn = {
+      ...second,
+      turnId: "turn_failed",
+      clientTurnId: "client-turn:failed.123",
+      status: "failed",
+      outcome: null,
+      assistantResult: null,
+      actionCards: [],
+      error: { code: "x", message: "Lỗi", retryable: false },
+    }
+    const state = hydratedState([
+      { ...first, completedAt: "2026-09-13T01:00:06.800Z" },
+      second,
+      failed,
+    ])
+    const views = selectConversationTurnViews(state)
+    expect(views[0].routing).toEqual({ label: "Nhiều chuyên gia", reason: "cần so sánh nhiều cuốn sách" })
+    expect(views[0].durationSeconds).toBeCloseTo(6.8)
+    expect(views[1].routing).toBeNull()
+    expect(selectActiveConditions(state).items).toEqual([
+      { label: "Giá tối đa", value: "200.000 ₫", kind: "Bắt buộc" },
+    ])
+    expect(selectActiveConditions(hydratedState([])).items).toEqual([])
+  })
+})
 
 describe("durable presentation projections", () => {
   it("keeps evidence and citations owned by their source turn", () => {
@@ -464,3 +584,45 @@ function progressEvent(stepId: string): TurnSseProgressEvent {
     reused: false,
   }
 }
+
+describe("friendly turn notes", () => {
+  it("hides internal warning codes and words the useful ones plainly", async () => {
+    const { friendlyWarnings } = await import("@/features/chat/presentation")
+    expect(
+      friendlyWarnings(["answer_draft_repaired", "evidence_incomplete", "knowledge_unavailable", "tool_error:catalog_entity_not_found"]),
+    ).toEqual(["Chưa đủ thông tin để trả lời trọn vẹn."])
+    expect(friendlyWarnings(["Planner không hoàn tất trong giới hạn thời gian."])).toEqual([
+      "Planner không hoàn tất trong giới hạn thời gian.",
+    ])
+  })
+
+  it("never shows the server's error code or English text for a failed turn", async () => {
+    const { friendlyTurnError } = await import("@/features/chat/presentation")
+    const text = friendlyTurnError({
+      message: "The read turn failed a runtime safety check.",
+      retryable: false,
+    })
+    expect(text).not.toMatch(/safety|evidence_/)
+    expect(text).toMatch(/hỏi lại/)
+    expect(
+      friendlyTurnError({ message: "Luồng kết quả bị gián đoạn. Vui lòng thử lại.", retryable: true }),
+    ).toBe("Luồng kết quả bị gián đoạn. Vui lòng thử lại.")
+  })
+})
+
+describe("short date and time", () => {
+  it("shows hours, minutes, day and month without a technical code", async () => {
+    const { formatShortDateTime } = await import("@/features/chat/presentation")
+    const label = formatShortDateTime("2026-12-07T14:16:35Z")
+    expect(label).toMatch(/\d{2}:\d{2}/)
+    expect(label).toMatch(/\d{2}\/12/)
+  })
+})
+
+describe("friendlyCapability", () => {
+  it("names the steps the shopper sees in plain Vietnamese", () => {
+    expect(friendlyCapability("product.compare")).toBe("So sánh sách")
+    expect(friendlyCapability("review.compare")).toBe("So sánh nhận xét")
+    expect(friendlyCapability("product.catalog.search")).toBe("Tìm sách")
+  })
+})

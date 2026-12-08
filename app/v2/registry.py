@@ -7,9 +7,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from app.v2.contracts import (
     IDENTIFIER_PATTERN,
@@ -65,12 +70,28 @@ class CatalogSearchInput(V2Contract):
     max_rating: float | None = Field(default=None, ge=0, le=5)
     min_page_count: int | None = Field(default=None, strict=True, ge=1, le=20_000)
     max_page_count: int | None = Field(default=None, strict=True, ge=1, le=20_000)
+    min_review_count: int | None = Field(
+        default=None, strict=True, ge=1, le=10_000_000
+    )
     candidate_limit: int = Field(
         default=MAX_CANDIDATES,
         strict=True,
         ge=1,
         le=MAX_CANDIDATES,
     )
+    exclude_product_ids: tuple[ProductId, ...] = Field(default=(), max_length=50)
+
+    @model_serializer(mode="wrap")
+    def _omit_empty_exclusions(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, Any]:
+        # Ordinary searches keep their exact pre-memory canonical form and keys.
+        data: dict[str, Any] = handler(self)
+        if not data.get("exclude_product_ids"):
+            data.pop("exclude_product_ids", None)
+        if data.get("min_review_count") is None:
+            data.pop("min_review_count", None)
+        return data
 
     @model_validator(mode="after")
     def validate_search(self) -> CatalogSearchInput:
@@ -87,6 +108,7 @@ class CatalogSearchInput(V2Contract):
                 self.max_rating is not None,
                 self.min_page_count is not None,
                 self.max_page_count is not None,
+                self.min_review_count is not None,
             )
         ):
             raise ValueError("catalog search requires a query or catalog filter")

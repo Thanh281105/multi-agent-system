@@ -1,0 +1,4 @@
+heldout5 Hybrid tc=0.283 [0.183; 0.392] scored turns=184
+outcomes {'answered': 151, 'needs_clarification': 8, 'abstained': 25}
+tokens/turn=5783
+by category {'comparison': 0.06, 'constrained_suggestion': 0.6, 'insufficient_conflict': 0.06, 'multi_constraint': 0.4, 'multi_expert': 0.05, 'multi_turn_memory': 0.27, 'review_trust': 0.31, 'single_lookup': 0.45}

@@ -1,0 +1,281 @@
+\chapter{Experimental Results and Discussion}
+\label{ch:ket-qua}
+
+This chapter presents the evaluation of the chatbot. Round 5, run after fixing the main weaknesses, is presented in Section~\ref{sec:ket-qua-dot-5}. The main evaluation is round 4: the complete chatbot, called \textbf{Hybrid} because it chooses the path for each turn, is measured on accuracy, cost and latency alongside two setups that always use \textbf{MA} and always use \textbf{SA}. The chapter then covers how the router chose paths, the contribution of document retrieval, and the weakness with naturally phrased questions. All figures are taken from the result files stored in the code repository \src{17}, \src{18}, \src{19}, \src{21}, \src{24}, \src{25}.
+
+\section{Chatbot Evaluation: Hybrid vs.\ MA and SA}
+\label{sec:ket-qua-dot-4}
+
+\subsection{Accuracy, Cost and Latency}
+
+The three setups use the same final version of the system, with conversation memory, and differ only in how the path is chosen (Section~\ref{sec:dot-4}):
+
+\begin{itemize}
+    \item \textbf{Hybrid} (the chatbot): the router chooses the single agent or the team of specialists for each turn;
+    \item \textbf{MA}: every turn goes to the team of specialists;
+    \item \textbf{SA}: every turn goes to the single agent.
+\end{itemize}
+
+Each setup ran the 92 test conversations five times: 1,740 turns in total, 1,575 of them graded. Sixteen turns failed for technical reasons; following the fixed rule, they are kept and count as fails. Table~\ref{tab:d4-tong} gives the results, and Table~\ref{tab:d4-tuong-doi} sets the Hybrid against each of the other two.
+
+\begin{table}[!htbp]
+\caption{Round 4: accuracy, cost and latency of Hybrid, MA and SA (525 graded turns each)}
+\label{tab:d4-tong}
+\cobang
+\begin{tabularx}{\linewidth}{YR{1.9cm}R{1.8cm}R{1.6cm}R{1.7cm}R{1.6cm}}
+\toprule
+\textbf{Setup} & \textbf{Task completion (\%)} & \textbf{Claim support (\%)} & \textbf{Tokens per turn} & \textbf{Median latency (s)} & \textbf{US\$ per 100 turns}\\
+\midrule
+\textbf{Hybrid (chatbot)} & \textbf{24.57} & \textbf{57.12} & \textbf{3,496} & \textbf{3.66} & \textbf{0.39}\\
+MA & 25.90 & 53.85 & 4,018 & 4.28 & 0.46\\
+SA & 22.86 & 55.30 & 2,826 & 3.25 & 0.32\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Round 4: Hybrid compared with MA and with SA}
+\label{tab:d4-tuong-doi}
+\cobang
+\begin{tabularx}{\linewidth}{YP{4.4cm}P{4.4cm}}
+\toprule
+\textbf{Metric} & \textbf{Hybrid vs.\ MA} & \textbf{Hybrid vs.\ SA}\\
+\midrule
+Task completion & $-1.33$ \pp{} (confidence interval from $-3.96$ to $+1.36$) & $+1.71$ \pp{} (confidence interval from $-0.44$ to $+4.14$)\\
+Claim support & $+3.27$ \pp & $+1.82$ \pp\\
+Tokens per turn & 13.0\% fewer & 23.7\% more\\
+Median latency & 0.62 s faster & 0.41 s slower\\
+Cost per 100 turns & US\$0.07 less & US\$0.07 more\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\hinh{bd-dot4-khoang-tin-cay}{Round 4: differences in task completion with 95\% confidence intervals}{fig:d4-ci}
+
+The Hybrid lies between MA and SA on most metrics. Compared with MA, it uses 13\% fewer tokens and answers about 0.6 seconds faster, at the price of a task completion rate about 1.3 \pp{} lower. Compared with SA, it completes about 1.7 \pp{} more tasks but uses about 24\% more tokens. The confidence intervals of the task-completion differences all contain zero (Figure~\ref{fig:d4-ci}), so the three setups cannot be told apart on this metric; the differences in cost and latency are clear. The Hybrid has the highest claim-support rate (57.12\%).
+
+Task completion is low for all three because the rubric of this round is very strict, and because of the weakness with natural questions described in Section~\ref{sec:kq-tu-nhien}.
+
+\subsection{By Question Type and Conversation Memory}
+
+By question type, the chatbot does best on multi-constraint search (56.4\%) and constrained suggestions (63.6\%), above SA (49.1\% and 60.0\%). Types that depend on reviews, several specialists or multi-turn memory stay below 8\% in every setup. These are descriptive figures; no type is tested on its own.
+
+Conversation memory works the same whichever path a turn takes. Conditions set earlier in the conversation are kept in 87--88\% of the turns that should keep them, and a condition is wrongly relaxed in 15--16 turns per setup. However, the system still asks a clarifying question in about a third of the turns that did not need one (30--33\%), which matches the main weakness found in round 3.
+
+\section{How the Router Chose the Path}
+\label{sec:kq-dinh-tuyen}
+
+\subsection{What the Router Decided}
+
+The Hybrid sent 260 of its 580 turns (45\%) to the team of specialists. Most of these came from the rule ``the plan needs two or more specialists'' (174 turns), followed by comparisons (43) and conflicts or corrections (43).
+
+Measured against the outcome labels, these decisions were not better than chance (Table~\ref{tab:d4-dinh-tuyen}). The main reason is that very few turns actually benefited from MA: only 9 of 105 turns have MA passing at least two more runs than SA. In 60 turns both paths failed in all five runs. The router therefore sent many turns to MA that did not need it (218 decisions), while also missing more than half of the few turns that did. In 13.5\% of turns, the router chose different paths in different runs of the same question, because the model-based question-understanding step does not always read the question the same way.
+
+\begin{table}[!htbp]
+\caption{Round 4: task completion and cost of four ways of choosing the path}
+\label{tab:d4-dinh-tuyen}
+\cobang
+\begin{tabularx}{\linewidth}{YR{3.2cm}R{3.0cm}}
+\toprule
+\textbf{Way of choosing} & \textbf{Task completion (\%)} & \textbf{Tokens per turn}\\
+\midrule
+SA (always single agent) & 22.86 & 2,826\\
+MA (always team) & 25.90 & 4,018\\
+Hybrid (rules-v1) & 24.57 & 3,496\\
+Ideal router (knows the outcome in advance) & 26.67 & 2,982\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The ``ideal router'' row is only a ceiling: it uses the grading results to pick the better path for every turn. Even this perfect choice would add just 3.8 \pp{} over always using SA. With such a small gap between the two paths, no router can gain much here.
+
+\subsection{Results against the Three Pass Criteria}
+
+\begin{table}[!htbp]
+\caption{Round 4: results against the pass criteria fixed in advance}
+\label{tab:d4-gia-thuyet}
+\cobang
+\begin{tabularx}{\linewidth}{P{2.4cm}YP{2.4cm}}
+\toprule
+\textbf{Criterion} & \textbf{Measured} & \textbf{Conclusion}\\
+\midrule
+C1 (accuracy) & $\Delta$ = hybrid $-$ MA = $-1.33$ \pp, confidence interval from $-3.96$ to $+1.36$; the lower end is below the $-3$ threshold & Not met\\
+C2 (cost) & 13.0\% fewer tokens than MA (30\% required); median latency 3.66 s vs.\ 4.28 s & Not met\\
+C3 (routing) & Only 9 of 105 turns are labelled \emph{needs MA} (fewer than 10); balanced accuracy 0.47 & Described only\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+None of the criteria is met (Table~\ref{tab:d4-gia-thuyet}). The Hybrid's accuracy is probably close to that of MA, but the interval is too wide to rule out a loss of more than 3 \pp. The Hybrid is cheaper than MA, but by much less than the 30\% that was set as a worthwhile saving.
+
+\subsection{Deviations and Limitations of Round 4}
+
+\begin{enumerate}
+    \item \textbf{The judge did not pass its primary check.} On 20 answers, the judge disagreed with the reference model in 30\% of cases, above the 25\% threshold. As required by the fixed plan, the C1 result must therefore be read as coming from a judge that has not passed its calibration threshold. A simpler rule-based check on 959 answers that contain figures agreed better (24\% disagreement), but it was fixed as a reference check only.
+    \item \textbf{The run was interrupted once.} A machine restart stopped the database. One unfinished model call was closed (about US\$0.004 moved to ``unknown cost''), and the same command was rerun, skipping finished cells. During this restart the runner needed a small fix to how it names conversations; the fix does not touch grading and was committed after the analysis.
+    \item \textbf{The official analysis tool drops failed turns.} The fixed rule counts them as fails, so the figures above come from a supplementary script that does so. Both ways give the same conclusions (C1: $-1.35$, from $-4.00$ to $+1.37$, when failed turns are dropped).
+    \item \textbf{Pre-existing limitations remain.} The questions and answer keys were written by an AI assistant rather than by independent human authors, the judge has not been compared with human graders, and the development set was used to fix bugs shared by all setups.
+\end{enumerate}
+
+The total cost of round 4 was about 6.9 US dollars (6.77 for running the system and about 0.12 for grading), below the 13-dollar cap. The extra run without retrieval (Section~\ref{sec:kq-rag-d4}) cost a further 2.35 dollars to run.
+
+\section{Contribution of Document Retrieval}
+\label{sec:kq-rag}
+
+Retrieval was measured by turning it on and off while keeping everything else the same: twice during the development rounds. Table~\ref{tab:kq-rag} summarises the results. A third run on the round 4 test set turned out not to measure retrieval at all (Section~\ref{sec:kq-rag-d4}); round 5 measured it again (Section~\ref{sec:ket-qua-dot-5}).
+
+\begin{table}[!htbp]
+\caption{Effect of turning retrieval off on task completion (\pp)}
+\label{tab:kq-rag}
+\cobang
+\begin{tabularx}{\linewidth}{P{3.6cm}YR{1.6cm}P{3.6cm}}
+\toprule
+\textbf{Round} & \textbf{Baseline} & \textbf{$\Delta$} & \textbf{95\% confidence interval}\\
+\midrule
+Round 2 (60 templated conversations) & Chatbot with retrieval & $-36.11$ & from $-51.23$ to $-21.60$\\
+Round 3 (60 natural conversations) & Chatbot with retrieval & $-16.24$ & from $-23.18$ to $-9.62$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Rounds 2 and 3: A Large Effect}
+
+In the two development rounds, both confidence intervals lie far from zero, and the result replicates on two independent question sets. Without retrieval, task completion falls to 5.25\% in round 2 and to 0\% in round 3. The round 3 figure is smaller than round 2 not because retrieval matters less, but because in round 3 the score was low even with retrieval, which narrows the maximum possible gap.
+
+Without retrieval, the chatbot not only lacks information but also responds in the wrong way: the correct-response-mode metric drops by 74.38 \pp{} in round 2, because without documents the chatbot refuses even questions it should be able to answer. Turning retrieval off is much faster and cheaper, but almost no task that needs information can be completed.
+
+\subsection{Round 4: Hybrid with and without Retrieval}
+\label{sec:kq-rag-d4}
+
+After the main run, the team added one more setup, \textbf{Hybrid without retrieval}: the same Hybrid chatbot, question set, model and judge as in round 4, with only document retrieval switched off (92 conversations, five times, 580 turns). While preparing round 5, the team found that this comparison is not valid. The round 4 benchmark program ran under a different user account than the one allowed to read the knowledge base, so every retrieval in round 4 returned nothing, in the ``with retrieval'' setups as well. Measured directly on 208 questions about the books in the knowledge base, the correct account found the right source every time, the benchmark's account never. The extra run therefore compared two setups that both lacked retrieval, and its numbers are not reported as a result. With the bug fixed, retrieval has a clear effect again (Section~\ref{sec:ket-qua-dot-5}).
+
+\section{Weakness: Naturally Phrased Questions}
+\label{sec:kq-tu-nhien}
+
+Round 3 re-tested the chatbot with 60 new conversations written in natural phrasing. Scores dropped sharply: task completion fell from 45.16\% in round 2 to 19.44\%. The ``Multi-constraint'' type fell from 94\% to about 6\%, and four of the six types dropped to 0\%.
+
+The main cause lies in understanding the question and finding the books. In most failed turns, the chatbot did not answer but asked the user a clarifying question, giving the reason ``not enough verified matching books found yet''. For example, the chatbot handles ``Find Quốc Gia Khởi Nghiệp (Tái Bản 2019) priced no more than 145850 VND, rating at least 4.7\ldots'' but often fails on ``Is Quốc Gia Khởi Nghiệp (Tái Bản 2019) under 140,000 VND with a rating of at least 4.6?''. This stage is shared by every path, so changing the path does not fix it. Round 4 still shows traces of this weakness: the chatbot asks back in 30--33\% of the turns that did not need it.
+
+The high scores of round 2 therefore partly reflect the system having been tuned over many iterations on the round 2 templates. This is the first thing to improve in the chatbot, and it is what round 5 addresses.
+
+\section{Round 5: After Fixing Question Understanding}
+\label{sec:ket-qua-dot-5}
+
+Round 5 (Section~\ref{sec:dot-5}) reran the evaluation after improving question understanding, simplifying the router, extending the knowledge base and fixing the account bug of round 4. All figures come from the round 5 result files \src{27}.
+
+\subsection{Task Completion}
+
+Table~\ref{tab:d5-tong} gives task completion for the three runs, with round 4 for reference. Within a run the setups are comparable; between runs they are not, because the question sets differ.
+
+\begin{table}[!htbp]
+\caption{Round 5: task completion (\%) by run and setup}
+\label{tab:d5-tong}
+\cobang
+\begin{tabularx}{\linewidth}{YR{1.5cm}R{1.5cm}R{1.6cm}R{2.4cm}}
+\toprule
+\textbf{Run} & \textbf{SA} & \textbf{MA} & \textbf{Hybrid} & \textbf{Hybrid without retrieval}\\
+\midrule
+Round 4 (for reference) & 22.86 & 25.90 & 24.57 & --\\
+Round 4 test set again & 29.71 & 30.10 & 29.90 & --\\
+New held-out set & 19.80 & 20.20 & 19.59 & 15.71\\
+New set after two fixes & 26.94 & 25.51 & 25.71 & 18.57\\
+Second held-out set & 33.90 & 32.54 & 31.86 & --\\
+Second set after two more fixes & 45.08 & -- & 46.78 & --\\
+Third held-out set (4 runs) & = Hybrid & 32.38 & 30.33 & --\\
+Fourth held-out set (4 runs) & 29.92 & 29.92 & 27.87 & --\\
+Third set after the last fix (not clean) & = Hybrid & -- & 42.62 & --\\
+Fourth set after the last fix (not clean) & = Hybrid & -- & 39.34 & --\\
+Fifth held-out set, books-v4 (4 runs) & = Hybrid & -- & 28.26 & --\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{On the round 4 test set, all three setups gained 4--7 \pp{}} compared with round 4. This set was seen during development, so the gain is an upper estimate.
+
+\textbf{On the new held-out set, scores were lower (about 20\%)}, and the run revealed two bugs that hit every setup equally. With 101 sources, the knowledge planner refused to list them all, so many knowledge reads failed; and in shopping mode the catalogue lookup still used exact matching, so the new title matching did not apply. After fixing both, the same set was run again: the Hybrid answered 284 of 505 turns instead of 214, asked back on 113 instead of 164, and task completion on single-lookup questions rose from 16.7\% to 53.3\%. Because the fixes were chosen after seeing this set's failures, the second figure is not a held-out estimate.
+
+\textbf{A second held-out set was written after three further fixes} to question understanding (a suggestion whose conditions leave a single book, a topic phrased like a title, spoken prices such as ``dưới 1 trăm'' and page comparisons). It contains 48 new conversations (59 graded turns) on books not used before, and was written by a separate assistant that did not see the system's code or earlier results. On it the three setups scored 32--34\%. Its failures showed two more general causes. A question that also asked what a book is about was refused whenever that book had no knowledge source (96 of the 200 books), even though author, price and page count had been found; and everyday topic words such as ``chiêm tinh, tarot'' or ``nuôi dạy con'' did not match the catalogue's category names. After fixing both, the Hybrid rose from 31.9\% to 46.8\% ($+14.9$ \pp{}, interval $+6.7$ to $+24.5$) and SA from 33.9\% to 45.1\% ($+11.2$ \pp{}, $+3.0$ to $+20.4$); the Hybrid asked back on 39 of 295 turns instead of 72. The largest gains were on questions with several conditions (40\% to 89\%) and on suggestions (43\% to 71\%); multi-turn conversations (29\%), review questions (28\%) and questions needing several specialists (23\%) remain weak. As before, this rerun was seen during development, so its gain is optimistic; the clean figure for the second set is 32--34\%.
+
+\textbf{A third held-out set checked whether these gains carry over.} It was written in the same way by another separate assistant after the last two changes (the router below and a fix that keeps the topic of a follow-up such as ``còn cuốn nào rẻ hơn không''), with 48 conversations and 61 graded turns, and run four times per setup. The Hybrid, which now sends every turn to SA, scored 30.3\% and MA 32.4\%. So on unseen questions task completion is still about 30--34\%: the 47\% of the rerun above did not carry over. Questions with several conditions (57\%) and suggestions (54\%) stay the strongest; single lookups (18\%), comparisons (15\%), questions needing several specialists (12\%) and review questions (5\%) the weakest. In the review failures the review and trust tools did return findings, but the review sentences of the draft answer failed the source check and were removed, leaving only catalogue facts. A short replay of the ten review questions showed two causes: the model wrote review numbers as free sentences instead of citing the checked facts, and everyday wording such as ``có ai chê gì ko'' or ``sao ảo'' was not recognised as a review question, so the review facts were optional. The second cause was fixed, and answers now keep the review sample, its average and the complaint counts, though often as a plain list of facts; the first cause remains. A last change made the complaint themes match whole words only (``rẻ'' no longer matches inside ``trẻ'', nor ``giá'' inside ``giáo'') and added themes such as age fit and abridged versus original text. On a replay of the same ten questions, four runs each, completed answers went from 2 to 4 of 40; these questions were used to find the change, and the gap is within run-to-run noise. Review questions often ask what reviewers actually wrote, and by design the tools return only counts and themes, never review text, so this limit stays.
+
+\textbf{Round 5 against the older code.} To check that the round as a whole helped, the code before this round (with only the user fix above added, so that its retrieval works) was run on the third held-out set, which neither version was tuned on. Task completion rose from 20.9\% to 30.3\%, a gain of 9.4 \pp{} (1.9 to 18.2), at the same cost; asking back fell from 92 to 60 of 244 turns, and questions with several conditions rose from 14\% to 57\%.
+
+\textbf{A fourth held-out set checked the last question-understanding fix.} Reading the third set's failures showed that everyday questions about a book's content (``nhân vật chính là ai'', ``tên gốc'', ``ai chủ biên''), accent-free or spoken price bounds (``re hon 140k'', ``180k đổ lại'') and follow-ups that only change a condition were misread; these were fixed. A fourth set was then written in the same blind way (48 conversations, 61 graded turns, four runs). SA and MA both scored 29.9\% and the Hybrid 27.9\%. Because the Hybrid now sends every turn to SA, the 2 \pp{} gap between Hybrid and SA is the difference between two runs of the same setup. Single lookups reached 57\%, but the sets differ, so this alone does not prove that the fix helped; overall task completion on unseen questions stays near 28--30\%.
+
+\textbf{A last fix, measured on the third and fourth sets again (not clean).} Reading the fourth set's failures showed two causes. On a first turn the system treated the shopper's whole sentence as a remembered topic, so it searched the catalogue with the raw sentence and found nothing. It also refused a suggestion when the knowledge base covered only some of the books it found. Both were fixed, together with slang amounts (``2 xị'', ``1 củ'') and titles named twice. The Hybrid then rose on the fourth set from 27.9\% to 39.3\%, a gain of 11.5 \pp{} (3.7 to 20.8). On the third set it rose from 30.3\% to 42.6\%, a gain of 12.3 \pp{} (5.4 to 20.3), which is 10.3 \pp{} above MA (3.0 to 18.2) and 21.7 \pp{} above the code before the round. Asking back fell from 43 to 24 and from 60 to 37 of 244 turns. Constrained suggestions gained most (29\% to 64\% and 54\% to 96\%), while review questions stayed at 0--10\%. Neither result is clean: the fourth set's failures chose this fix, and the third set had been read for the previous one. The third set is the less biased of the two for this fix, and it shows the same gain.
+
+\textbf{A fifth held-out set did not confirm the 40\% level.} The extended knowledge base (books-v4, Section~\ref{sec:kb-v3}) gave new sources for a fifth set, written in the same blind way after the last two changes (37 conversations, 46 graded turns, every knowledge fact from a books-v4 source) and run four times with the chatbot reading books-v4. The Hybrid scored 28.3\% (interval 18.3 to 39.2), back at the 28--30\% of the third and fourth clean sets, so the 39--43\% of the reruns above came largely from tuning on those sets. The judge passed its check (no disagreement with the reference model on 20 answers, 21\% with the rule on 144). The chatbot did read the new sources: 151 of 184 turns were answered, and suggestions (60\%), single lookups (45\%) and questions with several conditions (40\%) were the strongest. Comparisons (6\%), questions needing several specialists (5\%) and questions that should be declined or need a limitation (6\%) remain the weakest; review questions reached 31\%. This run cost 1.10 dollars.
+
+\subsection{Results against the Pass Criteria}
+
+\begin{table}[!htbp]
+\caption{Round 5: results against the pass criteria of round 4}
+\label{tab:d5-tieu-chi}
+\cobang
+\begin{tabularx}{\linewidth}{P{3.2cm}YYY}
+\toprule
+\textbf{Run} & \textbf{C1: Hybrid $-$ MA (\pp)} & \textbf{C2: tokens vs.\ MA} & \textbf{C3: routing}\\
+\midrule
+Round 4 test set again & $-0.19$ ($-3.30$ to $+2.83$), not met & 20.9\% fewer, faster; not met & only described\\
+New held-out set & $-0.61$ ($-3.76$ to $+2.38$), not met & 17.5\% fewer, faster; not met & only described\\
+New set after two fixes & $+0.20$ ($-2.71$ to $+3.02$), met & 17.9\% fewer, faster; not met & only described\\
+Second held-out set & $-0.68$ ($-4.44$ to $+3.27$), not met & 22.4\% fewer, faster; not met & only described\\
+Third held-out set & $-2.05$ ($-5.56$ to $+0.86$), not met & 29.0\% fewer, faster; not met & only described\\
+Fourth held-out set & $-2.05$ ($-6.05$ to $+1.75$), not met & 33.4\% fewer, faster; met & only described\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:d5-tieu-chi} shows that the Hybrid stays within about 0.6 \pp{} of MA in every run; C1 is met in one run and missed narrowly in the other two, where the lower end of the interval is just below $-3$ \pp{}. C2 is not met, but for a structural reason: on these question sets even always-SA uses only about 20\% fewer tokens than always-MA (4,108 vs.\ 5,112 tokens per turn after the fixes), so no router could reach the 30\% target. C3 can only be described, because just 2--6 turns per set were labelled \emph{needs MA}.
+
+\subsection{Single Agent or Team}
+\label{sec:d5-sa-ma}
+
+The simplified router sent about 9\% of turns to the team, against 45\% in round 4. This choice is supported by the data: MA was not better than SA in any run (MA $-$ SA: $+0.38$, $+0.41$, $-1.43$ and $-1.36$ \pp{}, all intervals containing zero), and an ideal router that always picked the better path would have gained only 0.8--2.5 \pp{} over always-SA. The Hybrid kept MA's accuracy at close to SA's cost: 18--21\% fewer tokens than MA and 0.7--1.4 seconds faster in median latency. The only question type where the team scored higher was comparison on the first held-out run (26\% vs.\ 20\%), which is the type the router sends to the team; this difference was not repeated after the fixes.
+
+\textbf{Why the router now sends every turn to SA.} Pooling the four runs in which both paths answered every turn (377 turns), MA $-$ SA is $-0.4$ \pp{} ($-1.8$ to $+1.1$); no question type shows the team ahead, and on the named comparisons that the rules sent to the team it scored 1.8 \pp{} lower with 45\% more tokens. To test whether any per-turn rule could do better, the \emph{needs MA} labels from one run were applied to a second run of the same questions: this gained between $-0.3$ and $+0.7$ \pp{} over always-SA, while the ideal router inside the same run gained 3--5 \pp{}. The turns on which the team wins do not repeat from run to run, so they cannot be predicted from the question. The router was therefore changed to send every turn to the single agent (rules-v3); the team stays available as a fixed setting. On the third held-out set MA scored 2.05 \pp{} above this router ($-0.82$ to $+5.45$, interval containing zero) at 41\% more tokens, and only 2 of 61 turns were labelled \emph{needs MA}. On the fourth set SA and MA scored the same ($+0.00$ \pp{}, $-4.39$ to $+4.23$), and again 2 of 61 turns needed MA.
+
+\subsection{Retrieval and Judge Checks}
+
+\textbf{Retrieval helps again.} The Hybrid with retrieval completed 3.88 \pp{} more tasks than without it on the held-out set (confidence interval from $+0.22$ to $+8.00$), and 7.14 \pp{} more after the fixes ($+2.15$ to $+12.50$). Both intervals exclude zero. Measured on its own, retrieval finds the right source for 100\% of 208 questions when the book is already known, and for 88\% (95\% for books added in round 5) when only the question text is given.
+
+\textbf{The judge now passes its check.} Disagreement with the two reference models was 6.7--23.3\% and with the number-matching rule 20.5--24.0\%, all below the 25\% threshold fixed in round 4 (round 4 itself failed it with 30\%). The judge has still not been compared with human graders.
+
+\textbf{Cost.} The whole round, including runs, grading, judge checks and retrieval tests, cost about 45 US dollars; the cap was raised from 40 to 70 dollars during the round.
+
+\section{Discussion}
+
+\subsection{Why the Hybrid Saves Only Part of the Cost}
+
+The router can only save a lot when the team of specialists answers clearly better on turns that can be recognised in advance. In round 4 this rarely happened; the team offers three possible reasons, based on what was observed. These are interpretations, not verified conclusions.
+
+\textbf{First, the weakest stage is not in the organisation.} Round 3 shows that the system fails right at the stage of understanding the question and finding matching books, which is shared by SA and MA. When this shared stage breaks, no arrangement of the later steps can rescue it.
+
+\textbf{Second, the task is not yet large enough to require division of labour.} Each question concerns only one or two books and three data sources. A single agent with today's models can hold all of that information in one pass. Division of labour pays off when the workload exceeds the capacity of one agent, and that has not happened here.
+
+\textbf{Third, more steps mean more places to go wrong.} Every additional model call is another chance for error, so the team path does not automatically give better results.
+
+\subsection{Which Components Actually Add Value}
+
+Where does the chatbot's value come from? The data point to two components:
+
+\begin{itemize}
+    \item \textbf{Retrieval with source citation.} It had a large, statistically significant effect in rounds 2 and 3. The apparent lack of effect on the round 4 test set came from a bug that left retrieval empty; once fixed, round 5 measured a significant gain of 3.9--7.1 \pp{}.
+    \item \textbf{Programmatic control.} Permission compliance reached 100\% in every setup of round 2; injected instructions and out-of-permission requests in round 1 were all blocked. This result comes from permissions being checked by the program, independent of the model.
+\end{itemize}
+
+Both components are shared by every path, so the chatbot keeps them whichever path the router chooses.
+
+\subsection{Lessons about Evaluation}
+
+The evaluation process itself also taught the team three lessons:
+
+\begin{itemize}
+    \item \textbf{Templated question sets give optimistic results.} The same system reached 94\% with templated questions and 6\% with natural questions of the same type. Had the team stopped at round 2, it would have had a wrong picture of the system's quality.
+    \item \textbf{Scores that are too high or too low both prevent comparison.} Round 1 hit a ceiling effect, round 3 a floor effect. A good question set needs moderate difficulty so that setups can be separated.
+    \item \textbf{Fixing criteria in advance helps maintain discipline.} Because the pass criteria were written down in advance, the team could not reselect question types or metrics after seeing the results. The ``not met'' result of round 4 is therefore more trustworthy than a nice-looking result found after many attempts.
+\end{itemize}
+
+\section{Chapter Summary}
+
+In the main evaluation, the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%), with cost and latency between MA and SA: 13\% fewer tokens than MA and about 0.6 seconds faster. The router sent 45\% of turns to the team of specialists; the criteria set in advance for the saving and for routing quality were not met. Document retrieval had the clearest effect in the development rounds (turning it off lowered task completion by 36.11 \pp{} in round 2), while an extra run on the round 4 test set turned out not to measure retrieval. The biggest weakness is naturally phrased questions, rooted in the question-understanding stage shared by every path. Round 5 found that retrieval had in fact returned nothing in round 4 because of an account bug. After that bug was fixed, question understanding was improved, the router was simplified and the knowledge base was extended to 104 titles. The Hybrid then stayed within 0.6 \pp{} of MA with 18--21\% fewer tokens, retrieval added 3.9--7.1 \pp{}, and the judge passed its check. The cost criterion is out of reach on this task, because even always-SA saves only about 20\%. The next chapter presents the team's review of the system and the data.

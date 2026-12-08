@@ -38,6 +38,7 @@ _NUMBER_PATTERN = re.compile(
 )
 _WORD_PATTERN = re.compile(r"[\w'-]+", flags=re.UNICODE)
 _SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
+_REVIEW_QUOTE_PATTERN = re.compile(r"^review_quote_[1-4]$")
 _MARKET_COUNT_PATTERN = re.compile(
     r"^market_(?:category|author|publisher|price|rating)_count$"
 )
@@ -419,12 +420,23 @@ def render_fact_claim(
     grouped: dict[str, list[StructuredFact]] = {}
     for fact in facts:
         reference = references[fact.evidence_ids[0]]
-        subject = reference.title.strip() or fact.subject_id or "Snapshot"
+        # "Tên sách — mẫu tối đa 20 review lịch sử": the line names the book.
+        book = reference.title.split(" — ")[0].strip()
+        subject = book or fact.subject_id or "Snapshot"
+        if book and reference.kind == EvidenceKind.REVIEW:
+            subject = f"Nhận xét về {book}"
+        elif book and reference.kind == EvidenceKind.TRUST:
+            subject = f"Phàn nàn về {book}"
         grouped.setdefault(subject, []).append(fact)
-    rendered = [
-        f"{subject} — " + "; ".join(_render_fact_value(fact) for fact in subject_facts)
-        for subject, subject_facts in grouped.items()
-    ]
+    rendered = []
+    for subject, subject_facts in grouped.items():
+        parts = [
+            _render_fact_value(fact)
+            for fact in subject_facts
+            # The book's own name already opens the line.
+            if not (fact.field == "title" and str(fact.value).strip() == subject)
+        ]
+        rendered.append(f"{subject}: {', '.join(parts)}." if parts else f"{subject}.")
     return "\n".join(rendered)
 
 
@@ -647,7 +659,32 @@ def safe_exact_extract(
     if len(stripped) <= max_chars:
         return stripped
     for sentence in _sentence_segments(stripped):
-        if sentence and len(sentence) <= max_chars:
+        # A Markdown heading alone ("# 1Q84") says nothing a shopper asked.
+        if sentence and not sentence.startswith("#") and len(sentence) <= max_chars:
+            return sentence
+    return None
+
+
+_NOTE_ASIDES = ("#", "Nguồn", "Giới hạn", "http")
+_ENDS_WITH_INITIAL = re.compile(r"\b\w\.$")
+
+
+def readable_exact_extract(
+    text: str, *, max_chars: int = _MAX_PUBLIC_CLAIM_TEXT
+) -> str | None:
+    """Return the first whole sentence worth showing a shopper on its own.
+
+    Skips headings, source lists and limit notes, fragments under six words,
+    and pieces cut at an initial ("Donald T.").
+    """
+
+    for sentence in _sentence_segments(text.strip()):
+        if (
+            len(sentence) <= max_chars
+            and not sentence.startswith(_NOTE_ASIDES)
+            and len(sentence.split()) >= 6
+            and not _ENDS_WITH_INITIAL.search(sentence)
+        ):
             return sentence
     return None
 
@@ -759,7 +796,7 @@ def _validate_fact_shape(fact: StructuredFact) -> None:
         "category",
         "review_aspects",
         "trust_limitation",
-    }:
+    } or _REVIEW_QUOTE_PATTERN.fullmatch(field):
         _require_fact(fact, value_type=str, unit=None)
         return
     if field == "page_count":
@@ -848,21 +885,73 @@ def _require_numeric_fact(
         raise GroundingEvidenceError("fact_field_type_or_unit_mismatch")
 
 
+_NATURAL_FACT_PHRASES = {
+    "author": "tác giả {value}",
+    "category": "thể loại {value}",
+    "publisher": "nhà xuất bản {value}",
+    "title": "tên sách {value}",
+    "page_count": "{value}",
+    "snapshot_price_vnd": "giá tham khảo {value}",
+    "demo_price_vnd": "giá ở cửa hàng {value}",
+    "demo_stock": "còn {value}",
+    "snapshot_rating": "được chấm {value}",
+    "snapshot_review_count": "{value}",
+    "sampled_average_rating": "chấm trung bình {value}",
+    "sampled_review_count": "đã đọc {value}",
+    "review_aspects": "người mua nhắc tới {value}",
+    "complaint_count": "{value}",
+    "flagged_review_count": "{value} viết quá ngắn hoặc chung chung",
+    # The tool's caveat, said plainly; it never carries a value of its own.
+    "trust_limitation": (
+        "chỉ dựa trên các nhận xét đã đọc, không khẳng định nhận xét nào là giả"
+    ),
+}
+
+
 def _render_fact_value(fact: StructuredFact) -> str:
-    field_label = _fact_field_label(fact.field)
-    value = _format_fact_value(fact.value)
-    display_unit = {
+    value = _natural_fact_value(fact)
+    if _REVIEW_QUOTE_PATTERN.fullmatch(fact.field):
+        # A buyer's own words, quoted as the tool stored them.
+        return f"một người mua chấm {value}"
+    phrase = _NATURAL_FACT_PHRASES.get(fact.field)
+    if phrase is not None:
+        return phrase.format(value=value)
+    if fact.field == "snapshot_product_count" or _MARKET_COUNT_PATTERN.fullmatch(
+        fact.field
+    ):
+        return value
+    return f"{_fact_field_label(fact.field).casefold()} {value}"
+
+
+def _natural_fact_value(fact: StructuredFact) -> str:
+    """Value with its unit, written the way a Vietnamese shopper reads it."""
+
+    if isinstance(fact.value, bool) or isinstance(fact.value, str):
+        return _format_fact_value(fact.value)
+    number = _vietnamese_number(fact.value)
+    if fact.field == "snapshot_review_count":
+        return f"{number} lượt đánh giá"
+    if fact.field == "demo_stock":
+        return f"{number} cuốn"
+    unit = {
         None: "",
-        "VND": " VND",
+        "VND": "đ",
         "item": " sản phẩm",
         "complaint": " phản ánh",
         "page": " trang",
         "product": " sản phẩm",
         "rating_5": "/5",
-        "review": " review",
+        "review": " nhận xét",
         "score": "",
     }[fact.unit]
-    return f"{field_label}: {value}{display_unit}"
+    return f"{number}{unit}"
+
+
+def _vietnamese_number(value: int | Decimal) -> str:
+    number = Decimal(value)
+    if number == number.to_integral_value():
+        return f"{int(number):,}".replace(",", ".")
+    return format(number.normalize(), "f").replace(".", ",")
 
 
 _COMPARABLE_FACT_FIELDS = frozenset(
@@ -887,55 +976,50 @@ def render_comparison_fact_claim(
     left, right = facts
     left_title = _comparison_subject_title(left, references)
     right_title = _comparison_subject_title(right, references)
-    comparison_units = {
-        "VND": " VND",
-        "page": " trang",
-        "rating_5": "/5",
-        "review": " review",
-    }
-    unit_suffix = comparison_units.get(left.unit or "")
-    if unit_suffix is None or left.unit != right.unit:
+    if (
+        left.unit not in {"VND", "page", "rating_5", "review"}
+        or left.unit != right.unit
+    ):
         raise GroundingEvidenceError("comparison_unit_invalid")
-    label = _fact_field_label(left.field)
     left_value = Decimal(left.value)
     right_value = Decimal(right.value)
+    left_text = _natural_fact_value(left)
+    right_text = _natural_fact_value(right)
     if left_value == right_value:
-        relation = f"{left_title} và {right_title} có {label.casefold()} bằng nhau."
-    elif left.field in {"snapshot_price_vnd", "demo_price_vnd"}:
-        lower, higher = (
-            (left_title, right_title)
-            if left_value < right_value
-            else (right_title, left_title)
+        label = {
+            "snapshot_price_vnd": "giá",
+            "demo_price_vnd": "giá",
+            "sampled_average_rating": "điểm trung bình nhận xét",
+            "snapshot_rating": "điểm đánh giá",
+            "snapshot_review_count": "số lượt đánh giá",
+            "sampled_review_count": "số nhận xét",
+        }.get(left.field) or _fact_field_label(left.field).casefold()
+        return f"{left_title} và {right_title} có {label} bằng nhau ({left_text})."
+    if left.field in {"snapshot_price_vnd", "demo_price_vnd"}:
+        if left_value < right_value:
+            return (
+                f"{left_title} rẻ hơn {right_title} ({left_text} so với {right_text})."
+            )
+        return f"{right_title} rẻ hơn {left_title} ({right_text} so với {left_text})."
+    relation = {
+        "page_count": "dày hơn",
+        "snapshot_rating": "được chấm điểm cao hơn",
+        "sampled_average_rating": "có điểm trung bình nhận xét cao hơn",
+        "snapshot_review_count": "có nhiều lượt đánh giá hơn",
+        "sampled_review_count": "có nhiều nhận xét hơn",
+    }.get(left.field, f"có {_fact_field_label(left.field).casefold()} cao hơn")
+    if left_value > right_value:
+        return (
+            f"{left_title} {relation} {right_title} ({left_text} so với {right_text})."
         )
-        relation = f"{lower} có {label.casefold()} thấp hơn {higher}."
-    else:
-        higher, lower = (
-            (left_title, right_title)
-            if left_value > right_value
-            else (right_title, left_title)
-        )
-        relation_word = (
-            "nhiều hơn"
-            if left.field
-            in {
-                "page_count",
-                "snapshot_review_count",
-                "sampled_review_count",
-            }
-            else "cao hơn"
-        )
-        relation = f"{higher} có {label.casefold()} {relation_word} {lower}."
-    return (
-        f"{label}: {left_title} {_format_fact_value(left.value)}{unit_suffix}; "
-        f"{right_title} {_format_fact_value(right.value)}{unit_suffix}. {relation}"
-    )
+    return f"{right_title} {relation} {left_title} ({right_text} so với {left_text})."
 
 
 def _comparison_subject_title(
     fact: StructuredFact,
     references: dict[str, EvidenceReference],
 ) -> str:
-    title = references[fact.evidence_ids[0]].title.strip()
+    title = references[fact.evidence_ids[0]].title.split(" — ")[0].strip()
     return title or fact.subject_id or "Sản phẩm"
 
 
@@ -965,6 +1049,8 @@ def _fact_field_label(field: str) -> str:
         return labels[field]
     if _MARKET_COUNT_PATTERN.fullmatch(field):
         return "Số sản phẩm"
+    if _REVIEW_QUOTE_PATTERN.fullmatch(field):
+        return "Trích nhận xét"
     raise GroundingEvidenceError("fact_field_unsupported")
 
 

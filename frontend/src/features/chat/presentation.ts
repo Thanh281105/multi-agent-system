@@ -15,7 +15,9 @@ import type {
   EvidenceKind,
   EvidenceReference,
   HistoryTurn,
+  MemorySnapshot,
   PreferenceRecord,
+  RoutingDecision,
   TurnArtifact,
   TurnResult,
   TurnSseProgressEvent,
@@ -95,7 +97,7 @@ export const evidenceKindLabels: Record<EvidenceKind, string> = {
   trust: "Tín hiệu tin cậy",
   market: "Thị trường",
   knowledge: "Tri thức",
-  sandbox: "Sandbox",
+  sandbox: "Cửa hàng",
 }
 
 export const artifactKindLabels: Record<TurnArtifact["kind"], string> = {
@@ -277,7 +279,20 @@ export interface ConversationTurnView {
   completedAt: string | null
   isActive: boolean
   isStreaming: boolean
+  waitingLabel?: string | null
   error: { code: string; message: string; retryable: boolean } | null
+  routing?: RoutingView
+  totalTokens?: number | null
+  durationSeconds?: number | null
+}
+
+export type RoutingView = {
+  label: "Một tác tử" | "Nhiều chuyên gia"
+  reason: string
+} | null
+
+export interface MemoryView {
+  items: { label: string; value: string; kind: "Bắt buộc" | "Mong muốn" }[]
 }
 
 export interface ModelCallView {
@@ -339,6 +354,29 @@ export function friendlyPhase(phase: string): string {
   return phaseLabels[phase] ?? humanizeIdentifier(phase)
 }
 
+const warningLabels: Record<string, string> = {
+  evidence_conflict: "Các nguồn có thông tin khác nhau, bạn nên kiểm tra lại.",
+  evidence_incomplete: "Chưa đủ thông tin để trả lời trọn vẹn.",
+}
+
+/** Notes worth showing a shopper; internal codes such as "answer_draft_repaired" are hidden. */
+export function friendlyWarnings(warnings: readonly string[]): string[] {
+  const labels = warnings
+    .map((warning) =>
+      /^[a-z0-9_.:]+$/.test(warning) ? warningLabels[warning] : warning,
+    )
+    .filter((label): label is string => Boolean(label))
+  return [...new Set(labels)]
+}
+
+/** A failed turn in plain words; the server's code and English text stay hidden. */
+export function friendlyTurnError(error: { message: string; retryable: boolean }): string {
+  if (/[À-ỹ]/.test(error.message)) return error.message
+  return error.retryable
+    ? "Có trục trặc tạm thời. Bạn bấm nối lại hoặc gửi lại câu hỏi nhé."
+    : "Bạn thử hỏi lại theo cách khác, ví dụ nêu rõ tên sách hoặc chủ đề."
+}
+
 export function friendlyCapability(capability: string): string {
   const labels: Record<string, string> = {
     "catalog.search": "Tìm danh mục",
@@ -347,19 +385,53 @@ export function friendlyCapability(capability: string): string {
     "reviews.summarize": "Tóm tắt đánh giá",
     "trust.evaluate": "Đánh giá tin cậy",
     "market.analyze": "Phân tích thị trường",
-    "knowledge.retrieve": "Truy xuất tri thức",
+    "knowledge.retrieve": "Đọc nội dung sách",
+    "product.catalog.search": "Tìm sách",
+    "product.rank": "Xếp hạng sách",
+    "product.compare": "So sánh sách",
+    "review.retrieve": "Đọc nhận xét",
+    "review.compare": "So sánh nhận xét",
+    "trust.analyze": "Kiểm tra phàn nàn",
+    "trust.compare": "So sánh phàn nàn",
+    "market.snapshot": "Thống kê danh mục",
+    "merchant.catalog.read": "Xem sách đang bán",
+    "merchant.inventory.read": "Xem tồn kho",
+    "merchant.offer.propose": "Đề xuất đổi giá/tồn kho",
+    "merchant.offer.execute": "Cập nhật giá/tồn kho",
+    "shopper.cart.read": "Xem giỏ hàng",
+    "shopper.cart.execute": "Cập nhật giỏ hàng",
+    "shopper.checkout.preview": "Xem trước đơn hàng",
+    "shopper.checkout.propose": "Chuẩn bị đặt hàng",
+    "shopper.checkout.execute": "Đặt hàng",
   }
   return labels[capability] ?? humanizeIdentifier(capability)
 }
 
+const serviceLabels: Record<string, string> = {
+  product: "Danh mục sách",
+  catalog: "Danh mục sách",
+  knowledge: "Nội dung sách",
+  review: "Đánh giá độc giả",
+  trust: "Tín hiệu tin cậy",
+  market: "Thống kê danh mục",
+}
+
 export function friendlyService(service: string | null): string {
   if (!service) return "Dịch vụ theo tiến trình"
-  return humanizeIdentifier(service)
+  const label = serviceLabels[service.replace(/_service$/, "")]
+  return label ?? humanizeIdentifier(service)
 }
 
 export function formatDuration(value: number): string {
   if (value < 1_000) return String(Math.round(value)) + " ms"
   return (value / 1_000).toFixed(2) + " s"
+}
+
+/** "21:16, 07/12" in local time. */
+export function formatShortDateTime(value: string): string {
+  const date = new Date(value)
+  const pad = (part: number) => String(part).padStart(2, "0")
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}, ${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
 }
 
 export function formatVnd(value: number): string {
@@ -368,6 +440,87 @@ export function formatVnd(value: number): string {
     currency: "VND",
     maximumFractionDigits: 0,
   }).format(value)
+}
+
+const viNumber = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 })
+const viOneDecimal = new Intl.NumberFormat("vi-VN", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+function formatPlainVnd(value: number): string {
+  return viNumber.format(value) + " ₫"
+}
+
+const constraintFormats: Record<string, [string, (value: number | string) => string]> = {
+  min_price_vnd: ["Giá tối thiểu", (value) => formatPlainVnd(Number(value))],
+  max_price_vnd: ["Giá tối đa", (value) => formatPlainVnd(Number(value))],
+  target_price_vnd: ["Giá mong muốn", (value) => "khoảng " + formatPlainVnd(Number(value))],
+  min_rating: ["Đánh giá từ", (value) => viNumber.format(Number(value)) + " sao"],
+  max_rating: ["Đánh giá tối đa", (value) => viNumber.format(Number(value)) + " sao"],
+  min_page_count: ["Số trang từ", (value) => viNumber.format(Number(value))],
+  max_page_count: ["Số trang tối đa", (value) => viNumber.format(Number(value))],
+  catalog_query: ["Chủ đề", (value) => String(value)],
+  candidate_limit: ["Số gợi ý", (value) => viNumber.format(Number(value))],
+}
+
+export function formatConstraint(key: string, value: number | string): string {
+  const known = constraintFormats[key]
+  if (known) return known[0] + ": " + known[1](value)
+  const words = key.split(/[._-]+/).filter(Boolean).join(" ")
+  const label = words.charAt(0).toUpperCase() + words.slice(1) || "Điều kiện"
+  return label + ": " + (typeof value === "number" ? viNumber.format(value) : value)
+}
+
+export function projectRouting(
+  routing: RoutingDecision | null | undefined,
+): RoutingView {
+  if (!routing) return null
+  return {
+    label: routing.topology === "multi" ? "Nhiều chuyên gia" : "Một tác tử",
+    reason: routing.reasonVi,
+  }
+}
+
+export function projectMemory(
+  memory: MemorySnapshot | null | undefined,
+): MemoryView {
+  if (!memory) return { items: [] }
+  const item = (key: string, value: number | string, kind: "Bắt buộc" | "Mong muốn") => {
+    const text = formatConstraint(key, value)
+    const split = text.indexOf(": ")
+    return { label: text.slice(0, split), value: text.slice(split + 2), kind }
+  }
+  const hard = Object.entries(memory.hardConstraints).map(([key, value]) => item(key, value, "Bắt buộc"))
+  const soft = Object.entries(memory.softPreferences).map(([key, value]) => item(key, value, "Mong muốn"))
+  return { items: [...hard, ...soft] }
+}
+
+export function formatTurnStats(turn: ConversationTurnView): string | null {
+  const parts: string[] = []
+  if (turn.totalTokens != null) parts.push(viNumber.format(turn.totalTokens) + " token")
+  if (turn.durationSeconds != null) parts.push(viOneDecimal.format(turn.durationSeconds) + " giây")
+  return parts.length ? parts.join(" · ") : null
+}
+
+export function selectActiveConditions(state: ChatState): MemoryView {
+  if (!hasDurablePresentation(state)) return { items: [] }
+  const results = state.durable.history
+    .filter((turn) => turn.status === "completed")
+    .map((turn) => turn.assistantResult)
+  const active = state.durable.activeTurn
+  const activeResult =
+    active?.terminal?.payload.status === "completed"
+      ? active.terminal.payload.result
+      : state.durable.terminalResult
+  const activeInHistory = active !== null && state.durable.history.some(
+    (turn) =>
+      (active.turnId !== null && turn.turnId === active.turnId) ||
+      turn.clientTurnId === active.clientTurnId,
+  )
+  if (activeResult && !activeInHistory) results.push(activeResult)
+  const latest = results.findLast((result) => result?.memory != null)
+  return projectMemory(latest?.memory)
 }
 
 export function formatEvidenceLabel(evidence: EvidenceView): string {
@@ -537,6 +690,8 @@ export function selectConversationTurnViews(
     const authoritative = views[matchingIndex]
     views[matchingIndex] = {
       ...authoritative,
+      totalTokens:
+        active.terminal?.payload.usage.totalTokens ?? authoritative.totalTokens,
       isActive: true,
       isStreaming: isLiveTurnStatus(authoritative.status),
       assistant:
@@ -647,10 +802,11 @@ export function selectRosterItems(
     ...route.map((step, index) => ({
       id: step.stepId,
       name: friendlyCapability(step.capability),
-      role:
-        friendlyService(step.service) +
-        " · " +
-        friendlyCapability(step.capability),
+      role: step.service
+        ? friendlyService(step.service) +
+          " · " +
+          friendlyCapability(step.capability)
+        : friendlyCapability(step.capability),
       index: String(index + 1).padStart(2, "0"),
       status: step.status,
       icon: iconForCapability(step.capability),
@@ -733,6 +889,9 @@ function projectHistoryTurn(
     outcomeLabel: turn.outcome ? dialogueOutcomeLabels[turn.outcome] : null,
     createdAt: turn.createdAt,
     completedAt: turn.completedAt,
+    routing: projectRouting(result?.routing),
+    totalTokens: null,
+    durationSeconds: turnDurationSeconds(turn),
     isActive: false,
     isStreaming: isLiveTurnStatus(turn.status),
     error: turn.error
@@ -743,6 +902,12 @@ function projectHistoryTurn(
         }
       : null,
   }
+}
+
+function turnDurationSeconds(turn: HistoryTurn): number | null {
+  if (turn.status !== "completed" || !turn.completedAt) return null
+  const milliseconds = Date.parse(turn.completedAt) - Date.parse(turn.createdAt)
+  return Number.isFinite(milliseconds) && milliseconds >= 0 ? milliseconds / 1_000 : null
 }
 
 function projectActiveTurn(
@@ -770,12 +935,31 @@ function projectActiveTurn(
     outcomeLabel: outcome ? dialogueOutcomeLabels[outcome] : null,
     createdAt: null,
     completedAt: null,
+    routing: projectRouting(
+      terminal?.status === "completed"
+        ? terminal.result.routing
+        : state.durable.terminalResult?.routing,
+    ),
+    totalTokens: terminal?.usage.totalTokens ?? null,
+    durationSeconds: null,
     isActive: true,
     isStreaming: isLiveTurnStatus(active.status),
+    waitingLabel: waitingLabel(active),
     error: error
       ? { code: error.code, message: error.message, retryable: error.retryable }
       : null,
   }
+}
+
+function waitingLabel(active: DurableActiveTurn): string {
+  const latest = active.progress.at(-1)
+  if (!latest || !latest.capability) return "Đang đọc câu hỏi của bạn…"
+  if (latest.phase === "step_finished") return "Đang soạn và kiểm tra câu trả lời…"
+  const service = latest.capability.split(".")[0]
+  if (service === "product" || service === "catalog") return "Đang tìm sách phù hợp…"
+  if (service === "review") return "Đang đọc nhận xét của người mua…"
+  if (service === "trust") return "Đang kiểm tra độ tin cậy…"
+  return "Đang tra cứu dữ liệu…"
 }
 
 function projectActiveAssistant(

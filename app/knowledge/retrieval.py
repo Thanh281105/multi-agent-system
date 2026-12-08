@@ -312,8 +312,10 @@ class ModelRuntimeKnowledgeQueryPlanner:
         by_id = {source.source_id: source for source in sources}
         catalog_ids = fallback.source_ids
         if len(catalog_ids) > _MAX_MODEL_CATALOG_SOURCES:
-            if not self.fallback_on_model_error:
-                raise KnowledgePlanningError("knowledge_model_catalog_too_large")
+            # Too many sources to list for the model is not a model failure:
+            # search every authorized source deterministically instead. Raising
+            # here made every unscoped read fail once the corpus passed 64
+            # sources (books-v3 has 101).
             return _fallback_plan(fallback, "model_catalog_too_large")
         catalog = [
             _planning_source_payload(by_id[source_id])

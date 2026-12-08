@@ -1,8 +1,0 @@
-{
-  "schema_version": "1.0",
-  "baseline_id": "tiki_books_deterministic_catalog_v1",
-  "status": "scripted_regression",
-  "reason": "Baseline v1 là mốc hồi quy deterministic, không phải bằng chứng từ mô hình. So sánh cặp có ý nghĩa dùng biến thể product-only deterministic trong protocol v2.",
-  "captured_case_count": 28,
-  "dataset_sha256": "1838b7c5f3d43ef07e3595fcc507f755668b6330ff2d18bf9d7a8902fd2a2650"
-}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -13,7 +14,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.contracts import TaskStatus
 from app.db.base import Base
-from app.knowledge.grounding import GroundingContractError, GroundingEvidenceError
+from app.knowledge.grounding import (
+    CheckedClaim,
+    GroundingContractError,
+    GroundingEvidenceError,
+    readable_exact_extract,
+    safe_exact_extract,
+)
 from app.knowledge.v2_contracts import (
     ResolvedKnowledgeEvidence,
     sha256_utf8,
@@ -33,7 +40,11 @@ from app.shared.model_runtime import ModelCallMetadata, ModelRuntimeError
 from app.v2.answers import (
     EvidenceRequirement,
     GroundedAnswerProducer,
+    _answer_frame,
+    _assemble_result,
+    _keep_draft_claims,
     _repair_fallback_reason,
+    _tidy_fact_claims,
 )
 from app.v2.authorization import ResourceAuthorization, ResourceBinding
 from app.v2.contracts import (
@@ -468,8 +479,8 @@ async def test_off_mode_makes_zero_generation_calls_and_relabels_citations() -> 
 
     assert runtime.calls == []
     assert result.outcome == DialogueOutcome.ANSWERED
-    assert "Giá trong snapshot: 100 VND" in result.answer
-    assert "Số trang: 100 trang" in result.answer
+    assert "giá tham khảo 100đ" in result.answer
+    assert "100 trang" in result.answer
     assert [item.display_label for item in result.evidence] == ["[C1]", "[C2]"]
     assert {item.evidence_id for item in result.evidence} == {
         price_ref.evidence_id,
@@ -524,9 +535,9 @@ async def test_model_comparison_uses_checked_numeric_fact_pair() -> None:
         )
 
     assert result.outcome == DialogueOutcome.ANSWERED
-    assert "191000 VND" in result.answer
-    assert "210000 VND" in result.answer
-    assert "có giá trong snapshot thấp hơn" in result.answer
+    assert "rẻ hơn" in result.answer
+    assert "191.000đ so với 210.000đ" in result.answer
+    assert "Book Alpha rẻ hơn Book Beta" in result.answer
     assert {citation.evidence_id for citation in result.citations} == {
         cheaper_ref.evidence_id,
         costlier_ref.evidence_id,
@@ -615,7 +626,7 @@ async def test_model_fact_selector_cannot_move_value_to_another_entity_or_field(
 
     assert len(runtime.calls) == 1
     assert "Book Beta" in result.answer
-    assert "Số trang: 100 trang" in result.answer
+    assert "100 trang" in result.answer
     assert "Book Alpha" not in result.answer
     assert "Giá" not in result.answer
 
@@ -662,7 +673,7 @@ async def test_global_market_fact_uses_reference_context_without_fake_subject() 
     )
 
     assert "Thể loại “Kinh doanh” trong snapshot" in result.answer
-    assert "Số sản phẩm: 12 sản phẩm" in result.answer
+    assert ": 12 sản phẩm." in result.answer
     assert "product_" not in result.answer
 
 
@@ -1083,7 +1094,7 @@ async def test_wrong_entity_field_number_does_not_satisfy_required_price() -> No
         )
 
     assert len(runtime.calls) == 1
-    assert "Giá trong snapshot: 100 VND" in result.answer
+    assert "giá tham khảo 100đ" in result.answer
     assert "answer_draft_missing_required_evidence" in result.warnings
 
 
@@ -1182,8 +1193,8 @@ async def test_long_fact_group_splits_without_losing_a_required_field() -> None:
 
     assert len(result.claims) > 1
     assert all(len(claim.text) <= 1_000 for claim in result.claims)
-    assert "Giá trong snapshot: 123000 VND" in result.answer
-    assert "Nhà xuất bản" in result.answer
+    assert "giá tham khảo 123.000đ" in result.answer
+    assert "nhà xuất bản" in result.answer
 
 
 @pytest.mark.asyncio
@@ -1301,3 +1312,532 @@ async def test_real_tool_draft_repair_and_verifier_payloads_fit_shared_bound(
     )
     assert "source_version_id" not in runtime.calls[0]["input_text"]
     assert "data_version_id" not in runtime.calls[0]["input_text"]
+
+
+@pytest.mark.asyncio
+async def test_repair_for_missing_field_keeps_grounded_draft_claims() -> None:
+    price, price_excerpt, price_ref = _catalog_fact(
+        "alpha_kept_price",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="snapshot_price_vnd",
+        value=191000,
+        unit="VND",
+    )
+    pages, pages_excerpt, pages_ref = _catalog_fact(
+        "alpha_missing_pages",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="page_count",
+        value=600,
+        unit="page",
+    )
+    runtime = QueueRuntime(
+        [
+            _fact_draft(price.fact_id),
+            _fact_draft(pages.fact_id, "claim_repaired_fact"),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="required", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_keep_draft_scope")):
+        result = await producer.produce(
+            user_request="Book Alpha giá bao nhiêu, dày bao nhiêu trang?",
+            evidence=ToolEvidence(
+                facts=(price, pages),
+                excerpts=(price_excerpt, pages_excerpt),
+                references=(price_ref, pages_ref),
+            ),
+            allowed_subject_ids=frozenset({"product_1"}),
+            allow_repair=True,
+            requirements=(
+                EvidenceRequirement(
+                    EvidenceKind.CATALOG, subject_id="product_1", field="page_count"
+                ),
+            ),
+        )
+
+    assert [call["stage"] for call in runtime.calls] == [
+        "answer.draft",
+        "answer.repair",
+    ]
+    assert "191000" in result.answer.replace(".", "").replace(",", "")
+    assert "600" in result.answer
+    assert result.draft_repairs == 1
+    assert "answer_draft_repaired" in result.warnings
+
+
+@pytest.mark.asyncio
+async def test_kept_draft_claim_gets_unique_claim_id() -> None:
+    price, price_excerpt, price_ref = _catalog_fact(
+        "alpha_clash_price",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="snapshot_price_vnd",
+        value=191000,
+        unit="VND",
+    )
+    pages, pages_excerpt, pages_ref = _catalog_fact(
+        "alpha_clash_pages",
+        subject_id="product_1",
+        title="Book Alpha — historical snapshot",
+        field="page_count",
+        value=600,
+        unit="page",
+    )
+    runtime = QueueRuntime(
+        [
+            _fact_draft(price.fact_id, "claim_1"),
+            _fact_draft(pages.fact_id, "claim_1"),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="required", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_clash_scope")):
+        result = await producer.produce(
+            user_request="Book Alpha giá bao nhiêu, dày bao nhiêu trang?",
+            evidence=ToolEvidence(
+                facts=(price, pages),
+                excerpts=(price_excerpt, pages_excerpt),
+                references=(price_ref, pages_ref),
+            ),
+            allowed_subject_ids=frozenset({"product_1"}),
+            allow_repair=True,
+            requirements=(
+                EvidenceRequirement(
+                    EvidenceKind.CATALOG, subject_id="product_1", field="page_count"
+                ),
+            ),
+        )
+
+    assert [call["stage"] for call in runtime.calls] == [
+        "answer.draft",
+        "answer.repair",
+    ]
+    assert "191000" in result.answer.replace(".", "").replace(",", "")
+    assert "600" in result.answer
+    assert result.draft_repairs == 1
+    assert "answer_draft_repaired" in result.warnings
+    ids = [claim.claim_id for claim in result.claims]
+    assert len(ids) == 2 == len(set(ids))
+
+
+def test_answer_reads_one_line_per_book_without_repeating_a_comparison() -> None:
+    def reference(book: str, title: str) -> EvidenceReference:
+        return EvidenceReference(
+            evidence_id=f"evd_{book}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{book}",
+            span_id=f"span_{book}",
+            display_label="[C1]",
+            kind=EvidenceKind.CATALOG,
+            title=title,
+            observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        )
+
+    def fact(book: str, field: str, value: object, unit: str | None) -> StructuredFact:
+        return StructuredFact(
+            fact_id=f"fact_{book}_{field}",
+            subject_id=f"product_{book}",
+            field=field,
+            value=value,
+            unit=unit,
+            data_version_id="catalog_v1",
+            evidence_ids=(f"evd_{book}",),
+        )
+
+    def claim(name: str, text: str, *facts: StructuredFact) -> CheckedClaim:
+        return CheckedClaim(
+            claim_id=name,
+            text=text,
+            evidence_ids=tuple(dict.fromkeys(e for f in facts for e in f.evidence_ids)),
+            kind="fact",
+            fields=frozenset(f.field for f in facts),
+            fact_ids=tuple(f.fact_id for f in facts),
+        )
+
+    a_price = fact("a", "snapshot_price_vnd", 62370, "VND")
+    a_author = fact("a", "author", "Austin Kleon", None)
+    b_price = fact("b", "snapshot_price_vnd", 84000, "VND")
+    evidence = ToolEvidence(
+        facts=(a_price, a_author, b_price),
+        references=(
+            reference("a", "Nghệ Thuật PR Bản Thân"),
+            reference("b", "Kỹ Năng"),
+        ),
+    )
+
+    tidy = _tidy_fact_claims(
+        (
+            claim("claim_1", "so sánh", a_price, b_price),
+            claim("claim_2", "giá a", a_price),
+            claim("claim_3", "tác giả a", a_author),
+            claim("claim_4", "giá b", b_price),
+        ),
+        evidence,
+    )
+
+    assert [item.claim_id for item in tidy] == ["claim_1", "claim_3"]
+    merged = _tidy_fact_claims(
+        (claim("claim_1", "giá a", a_price), claim("claim_2", "tác giả a", a_author)),
+        evidence,
+    )
+    assert [item.text for item in merged] == [
+        "Nghệ Thuật PR Bản Thân: giá tham khảo 62.370đ, tác giả Austin Kleon."
+    ]
+    assert merged[0].fact_ids == (a_price.fact_id, a_author.fact_id)
+    a_title = fact("a", "title", "Nghệ Thuật PR Bản Thân", None)
+    b_title = fact("b", "title", "Kỹ Năng", None)
+    titled = ToolEvidence(
+        facts=(a_price, b_price, a_title, b_title),
+        references=evidence.references,
+    )
+    after_comparison = _tidy_fact_claims(
+        (
+            claim("claim_1", "so sánh", a_price, b_price),
+            claim("claim_2", "tên", a_title, b_title),
+        ),
+        titled,
+    )
+    assert [item.claim_id for item in after_comparison] == ["claim_1"]
+    names_only = (
+        claim("claim_1", "tên a", a_title),
+        claim("claim_2", "tên b", b_title),
+    )
+    assert _tidy_fact_claims(names_only, titled) == names_only
+
+
+@pytest.mark.asyncio
+async def test_fallback_says_which_of_two_books_is_cheaper() -> None:
+    alpha, alpha_excerpt, alpha_ref = _catalog_fact(
+        "alpha_price",
+        subject_id="product_1",
+        title="Book Alpha",
+        field="snapshot_price_vnd",
+        value=84000,
+        unit="VND",
+    )
+    beta, beta_excerpt, beta_ref = _catalog_fact(
+        "beta_price",
+        subject_id="product_2",
+        title="Book Beta",
+        field="snapshot_price_vnd",
+        value=62370,
+        unit="VND",
+    )
+    producer = GroundedAnswerProducer(None, runtime_mode="off", model=None)
+
+    result = await producer.produce(
+        user_request="Cuốn nào rẻ hơn?",
+        evidence=ToolEvidence(
+            facts=(alpha, beta),
+            excerpts=(alpha_excerpt, beta_excerpt),
+            references=(alpha_ref, beta_ref),
+        ),
+        allowed_subject_ids=frozenset({"product_1", "product_2"}),
+        requirements=(
+            EvidenceRequirement(kind=EvidenceKind.CATALOG, subject_id="product_1"),
+            EvidenceRequirement(kind=EvidenceKind.CATALOG, subject_id="product_2"),
+        ),
+    )
+
+    assert result.answer == (
+        "Book Beta rẻ hơn Book Alpha (62.370đ so với 84.000đ). [C1] [C2]\n\n"
+        "Bạn muốn xem kỹ cuốn nào thì cứ nói mình nhé."
+    )
+
+
+def test_answer_opens_and_ends_with_advice_from_the_shown_facts() -> None:
+    def fact(book: str, field: str, value: object) -> StructuredFact:
+        return StructuredFact(
+            fact_id=f"fact_{book}_{field}",
+            subject_id=f"product_{book}",
+            field=field,
+            value=value,
+            unit="VND" if field.endswith("_vnd") else None,
+            data_version_id="catalog_v1",
+            evidence_ids=(f"evd_{book}",),
+        )
+
+    def reference(book: str, title: str) -> EvidenceReference:
+        return EvidenceReference(
+            evidence_id=f"evd_{book}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{book}",
+            span_id=f"span_{book}",
+            display_label="[C1]",
+            kind=EvidenceKind.CATALOG,
+            title=title,
+            observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        )
+
+    def claim(*facts: StructuredFact) -> CheckedClaim:
+        return CheckedClaim(
+            claim_id=f"claim_{facts[0].fact_id}",
+            text=facts[0].fact_id,
+            evidence_ids=facts[0].evidence_ids,
+            kind="fact",
+            fields=frozenset(f.field for f in facts),
+            fact_ids=tuple(f.fact_id for f in facts),
+        )
+
+    a = (
+        fact("a", "snapshot_price_vnd", 50000),
+        fact("a", "snapshot_rating", Decimal("4.2")),
+    )
+    b = (
+        fact("b", "snapshot_price_vnd", 90000),
+        fact("b", "snapshot_rating", Decimal("4.9")),
+    )
+    evidence = ToolEvidence(
+        facts=(*a, *b),
+        references=(reference("a", "Sách A"), reference("b", "Sách B")),
+    )
+
+    opening, advice = _answer_frame((claim(*a), claim(*b)), evidence)
+
+    assert opening == "Có 2 cuốn bạn có thể tham khảo:"
+    assert advice == (
+        "Nếu muốn tiết kiệm, bạn có thể chọn Sách A. "
+        "Nếu muốn cuốn được đánh giá cao nhất, hãy chọn Sách B. "
+        "Bạn muốn xem kỹ cuốn nào thì cứ nói mình nhé."
+    )
+    one = _answer_frame((claim(*b),), evidence)
+    assert one == (
+        "Đây là thông tin về cuốn sách này:",
+        "Cuốn này được bạn đọc đánh giá khá tốt, bạn có thể yên tâm tham khảo.",
+    )
+
+
+def test_advice_names_books_tied_on_score_and_the_one_more_people_rated() -> None:
+    def fact(book: str, field: str, value: object, unit: str | None) -> StructuredFact:
+        return StructuredFact(
+            fact_id=f"fact_{book}_{field}",
+            subject_id=f"product_{book}",
+            field=field,
+            value=value,
+            unit=unit,
+            data_version_id="catalog_v1",
+            evidence_ids=(f"evd_{book}",),
+        )
+
+    def reference(book: str, title: str) -> EvidenceReference:
+        return EvidenceReference(
+            evidence_id=f"evd_{book}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{book}",
+            span_id=f"span_{book}",
+            display_label="[C1]",
+            kind=EvidenceKind.CATALOG,
+            title=title,
+            observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        )
+
+    rows = {
+        "a": (Decimal("4.8"), 918),
+        "b": (Decimal("4.8"), 3213),
+        "c": (Decimal("4.7"), 1213),
+    }
+    facts = tuple(
+        item
+        for book, (rating, count) in rows.items()
+        for item in (
+            fact(book, "snapshot_rating", rating, "rating_5"),
+            fact(book, "snapshot_review_count", count, "review"),
+        )
+    )
+    claims = tuple(
+        CheckedClaim(
+            claim_id=f"claim_{book}",
+            text=book,
+            evidence_ids=(f"evd_{book}",),
+            kind="fact",
+            fields=frozenset({"snapshot_rating", "snapshot_review_count"}),
+            fact_ids=(
+                f"fact_{book}_snapshot_rating",
+                f"fact_{book}_snapshot_review_count",
+            ),
+        )
+        for book in rows
+    )
+    evidence = ToolEvidence(
+        facts=facts,
+        references=tuple(reference(book, f"Sách {book.upper()}") for book in rows),
+    )
+
+    _, advice = _answer_frame(claims, evidence)
+
+    assert advice is not None
+    assert advice.startswith(
+        "Sách A và Sách B cùng được chấm điểm cao nhất; "
+        "Sách B có nhiều lượt đánh giá hơn."
+    )
+
+
+def test_a_bare_book_name_moves_into_the_opening() -> None:
+    def fact(book: str, field: str, value: object, unit: str | None) -> StructuredFact:
+        return StructuredFact(
+            fact_id=f"fact_{book}_{field}",
+            subject_id=f"product_{book}",
+            field=field,
+            value=value,
+            unit=unit,
+            data_version_id="catalog_v1",
+            evidence_ids=(f"evd_{book}",),
+        )
+
+    def reference(book: str, title: str) -> EvidenceReference:
+        return EvidenceReference(
+            evidence_id=f"evd_{book}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{book}",
+            span_id=f"span_{book}",
+            display_label="[C1]",
+            kind=EvidenceKind.CATALOG,
+            title=title,
+            observed_at=datetime(2026, 9, 1, tzinfo=UTC),
+        )
+
+    def claim(*facts: StructuredFact) -> CheckedClaim:
+        return CheckedClaim(
+            claim_id=f"claim_{facts[0].fact_id}",
+            text=f"dòng {facts[0].fact_id}",
+            evidence_ids=tuple(dict.fromkeys(e for f in facts for e in f.evidence_ids)),
+            kind="fact",
+            fields=frozenset(f.field for f in facts),
+            fact_ids=tuple(f.fact_id for f in facts),
+        )
+
+    a_title = fact("a", "title", "Sách A", None)
+    b_price = fact("b", "snapshot_price_vnd", 50000, "VND")
+    c_price = fact("c", "snapshot_price_vnd", 90000, "VND")
+    evidence = ToolEvidence(
+        facts=(a_title, b_price, c_price),
+        references=(
+            reference("a", "Sách A"),
+            reference("b", "Sách B"),
+            reference("c", "Sách C"),
+        ),
+    )
+
+    result = _assemble_result(
+        (claim(a_title), claim(b_price, c_price)), evidence, draft_repairs=0
+    )
+
+    assert result.answer.startswith(
+        "Có 3 cuốn bạn có thể tham khảo: Sách A, Sách B và Sách C.\n\n"
+        "dòng fact_b_snapshot_price_vnd [C1] [C2]"
+    )
+    assert "dòng fact_a_title" not in result.answer
+
+
+@pytest.mark.asyncio
+async def test_a_long_note_reaches_the_model_whole_not_as_its_heading() -> None:
+    detail = (
+        "Hai nhân vật chính là Aomame, một nữ sát thủ, và Tengo, giáo viên "
+        "dạy toán. Tên sách là cách chơi chữ: chữ Q đọc giống số 9. "
+    ) * 10
+    text = (
+        "# 1Q84\n\n1Q84 là tiểu thuyết của Haruki Murakami.\n\n"
+        f"## Giới thiệu chi tiết\n\n{detail.strip()}"
+    )
+    assert 1_000 < len(text) <= 1_800
+    evidence, resolved = _knowledge_evidence(title="1Q84", text=text)
+    evidence_id = evidence.references[0].evidence_id
+    runtime = QueueRuntime(
+        [
+            _knowledge_draft("Tên sách là cách chơi chữ.", evidence_id),
+            _verdict("claim_model", True),
+        ]
+    )
+    producer = GroundedAnswerProducer(
+        runtime, runtime_mode="hybrid", model="model_snapshot"
+    )
+
+    with provider_budget_scope(_budget("answer_long_note_scope")):
+        await producer.produce(
+            user_request="1Q84 tên sách nghĩa là gì?",
+            evidence=evidence,
+            allowed_subject_ids=frozenset({"product_1"}),
+            resolve_knowledge=_resolver(resolved),
+        )
+
+    draft_input = json.loads(runtime.calls[0]["input_text"])
+    shown = draft_input["catalog"]["extracts"][0]["x"]
+    assert "chơi chữ" in shown
+    assert shown != "# 1Q84"
+
+
+def test_an_exact_extract_never_picks_a_bare_heading() -> None:
+    text = "# 1Q84\n\n" + "Câu rất dài về nội dung sách. " * 40 + "\nTác giả: Murakami."
+    assert safe_exact_extract(text, max_chars=200) == "Câu rất dài về nội dung sách."
+
+
+def test_a_repair_that_restates_a_kept_sentence_is_shown_once() -> None:
+    draft = (
+        CheckedClaim(
+            "claim_4",
+            "Truyện kể về Aomame và Tengo, hai nhân vật chính "
+            "có mạch truyện đan xen rồi dần gặp nhau.",
+            ("ev_1",),
+            "knowledge",
+        ),
+    )
+    repaired = (
+        CheckedClaim(
+            "claim_4",
+            "Truyện kể về Aomame và Tengo, hai nhân vật chính của tác phẩm.",
+            ("ev_1",),
+            "knowledge",
+        ),
+        CheckedClaim(
+            "claim_5", "Tên sách là cách chơi chữ với số 9.", ("ev_1",), "knowledge"
+        ),
+    )
+
+    merged = _keep_draft_claims(draft, repaired)
+
+    assert [claim.text for claim in merged] == [
+        draft[0].text,
+        "Tên sách là cách chơi chữ với số 9.",
+    ]
+
+
+def test_a_reworded_repair_on_the_same_note_is_shown_once() -> None:
+    kept = CheckedClaim(
+        "claim_1", "Truyện xoay quanh Aomame và Tengo.", ("ev_1",), "knowledge"
+    )
+    reworded = CheckedClaim(
+        "claim_2",
+        "Tác phẩm kể về hai nhân vật chính là Aomame và Tengo.",
+        ("ev_1",),
+        "knowledge",
+    )
+
+    assert _keep_draft_claims((kept,), (reworded,)) == (kept,)
+
+
+def test_a_shown_extract_skips_headings_source_lists_and_cut_initials() -> None:
+    note = (
+        "# Lincoln bàn về lãnh đạo\n\nSách quản trị của Donald T. Phillips rút "
+        "bài học lãnh đạo từ cách Lincoln dẫn dắt nước Mỹ qua Nội chiến.\n\n"
+        "Nguồn đã đọc: https://example.test/lincoln.\n"
+        "Giới hạn: không xác nhận bản dịch tiếng Việt đang bán."
+    )
+    sources_only = (
+        "Nguồn đã đọc: https://example.test/prince.\n"
+        "Giới hạn: không xác nhận bản dịch tiếng Việt đang bán."
+    )
+
+    assert readable_exact_extract(note) == (
+        "Phillips rút bài học lãnh đạo từ cách Lincoln dẫn dắt nước Mỹ qua Nội chiến."
+    )
+    assert readable_exact_extract(sources_only) is None

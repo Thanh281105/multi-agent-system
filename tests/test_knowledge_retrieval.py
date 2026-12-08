@@ -678,6 +678,23 @@ async def test_model_catalog_includes_all_small_corpus_sources() -> None:
 
 
 @pytest.mark.asyncio
+async def test_large_corpus_searches_every_source_even_when_model_is_required() -> None:
+    sources = tuple(_source(index) for index in range(1, 102))
+    runtime = FakePlanningRuntime((sources[0].source_id,))
+    planner = ModelRuntimeKnowledgeQueryPlanner(
+        runtime,  # type: ignore[arg-type]
+        fallback_on_model_error=False,
+    )
+
+    with provider_budget_scope(_budget_context()):
+        plan = await planner.plan("question naming no book", sources)
+
+    assert plan.fallback_reason == "model_catalog_too_large"
+    assert set(plan.source_ids) == {source.source_id for source in sources}
+    assert runtime.payload is None
+
+
+@pytest.mark.asyncio
 async def test_required_model_planner_rejects_out_of_allowlist_decision() -> None:
     sources = (_source(1), _source(2))
     runtime = FakePlanningRuntime(("src_not_authorized",))

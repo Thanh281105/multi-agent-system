@@ -1,0 +1,17 @@
+{
+ "sa_rag": {
+  "retention_rate": 0.872,
+  "reask_rate": 0.3274336283185841,
+  "wrongful_relaxation_count": 16
+ },
+ "ma_rag": {
+  "retention_rate": 0.88,
+  "reask_rate": 0.30265486725663715,
+  "wrongful_relaxation_count": 15
+ },
+ "hybrid_rag": {
+  "retention_rate": 0.88,
+  "reask_rate": 0.3345132743362832,
+  "wrongful_relaxation_count": 15
+ }
+}

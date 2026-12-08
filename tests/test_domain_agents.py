@@ -338,3 +338,29 @@ def test_dispatcher_can_build_a_validated_agent_ablation() -> None:
         build_default_dispatcher(gateway, enabled_agents=("unknown_agent",))
     with pytest.raises(ValueError, match="at least one agent"):
         build_default_dispatcher(gateway, enabled_agents=())
+
+
+def test_review_aspects_match_whole_words_and_reader_fit_themes() -> None:
+    result = extract_review_aspects(
+        [
+            {
+                "id": 1,
+                "rating": 3,
+                "content": "Truyện đúng là dành cho trẻ con, người lớn đọc k phù hợp lắm.",
+            },
+            {
+                "id": 2,
+                "rating": 4,
+                "content": "Quan điểm viết vào thời đại cũ, không còn phù hợp ngày nay.",
+            },
+            {"id": 3, "rating": 1, "content": "Sách bị đóng thiếu 30 trang."},
+            {"id": 4, "rating": 5, "content": "Bản phóng tác có cái riêng, đọc hay."},
+        ]
+    )
+    names = {item["name"] for item in result["aspects"]}
+
+    assert "giá" not in names  # "trẻ" must not count as "rẻ"
+    assert {"lứa tuổi phù hợp", "quan điểm/độ cập nhật", "phóng tác/nguyên tác"} <= names
+    assert "sai/thiếu sách hoặc tập" in result["negative_aspects"]
+    assert "lứa tuổi phù hợp" in result["negative_aspects"]
+    assert "phóng tác/nguyên tác" not in result["negative_aspects"]

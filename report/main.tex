@@ -1,0 +1,134 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper,oneside]{report}
+\input{preamble.tex}
+\begin{document}
+
+% ---------- Two cover pages (following the Faculty template) ----------
+% \bia{title size}{subject line size}{major line size}{show advisor: 1/0}
+\newcommand{\bia}[4]{%
+\clearpage\thispagestyle{empty}
+    \begingroup\centering
+    \fontsize{14}{20}\selectfont
+    VIETNAM GENERAL CONFEDERATION OF LABOUR\par
+    {\bfseries TON DUC THANG UNIVERSITY\par}
+    {\bfseries FACULTY OF INFORMATION TECHNOLOGY\par}
+    \vspace{0.8cm}
+    \includegraphics[width=4.13cm]{images/tdtu-logo.png}\par
+    \vspace{1.6cm}
+    {\bfseries HOÀNG XUÂN THÀNH - 523H0178\par}
+    {\bfseries TRẦN GIA LẠC - 523H0154\par}
+    \vspace{2cm}
+    {\bfseries\fontsize{#1}{1.3\dimexpr#1pt\relax}\selectfont
+    AGENTIC AI FOR\\BOOK PURCHASE ADVICE\par}
+    \vspace{1.4cm}
+    {\bfseries\fontsize{#2}{1.3\dimexpr#2pt\relax}\selectfont INFORMATION TECHNOLOGY PROJECT\par}
+    \vspace{0.3cm}
+    {\bfseries\fontsize{#3}{1.3\dimexpr#3pt\relax}\selectfont COMPUTER SCIENCE\par}
+    \ifnum#4=1
+    \vspace{1.4cm}
+    Advisor\par
+    {\bfseries\fontsize{13}{18}\selectfont Assoc. Prof. Dr. Lê Anh Cường\par}
+    \fi
+    \vfill
+    {\bfseries HO CHI MINH CITY, 2026\par}
+\endgroup\clearpage}
+
+% Main cover and inner cover: font sizes as in the template.
+\pagenumbering{alph}
+\bia{24}{22}{13}{0}
+\bia{22}{20}{20}{1}
+
+\pagenumbering{roman}
+
+% Signature block at the end of the Acknowledgements and Declaration pages
+\newcommand{\kyten}{%
+\par\vspace{0.6cm}
+\noindent\hfill\begin{minipage}{9cm}\centering
+\textbf{Ho Chi Minh City, 4 December 2026}\\
+Authors\\
+(Signature and full name)\\[2.2cm]
+Hoàng Xuân Thành \qquad\qquad Trần Gia Lạc
+\end{minipage}\par}
+
+% Line break inside unnumbered titles (titles are upper-cased automatically, so a robust command is needed)
+\DeclareRobustCommand{\xuongdong}{\\}
+\DeclareRobustCommand{\canhtieude}{\\[10pt]}
+
+% ---------- Acknowledgements ----------
+\chapter*{Acknowledgements}
+
+We would like to express our sincere gratitude to Assoc. Prof. Dr. Lê Anh Cường for his guidance, direction and feedback throughout the Information Technology Project course. His critical questions helped us see the limits of our model more clearly, adjust our experimental approach and present the results carefully, in line with what was actually measured.
+
+We also thank the authors of the public dataset, the technical documentation and the open-source software community that laid the foundation for this project. All references are listed at the end of the report so that readers can look them up and verify them.
+
+Despite our efforts, this report inevitably has shortcomings. We would greatly appreciate comments from the lecturers to improve the project in its next stages.
+
+\kyten
+
+% ---------- Declaration ----------
+\chapter*{This work was completed\xuongdong{}at Ton Duc Thang University}
+
+We hereby declare that this is our own research work, carried out under the scientific guidance of Assoc. Prof. Dr. Lê Anh Cường. The research content and results in this project are truthful and have not been published in any form before. The data in the tables used for analysis, comments and evaluation were collected by the authors from various sources, which are clearly stated in the references.
+
+The descriptions of the design, data, evaluation method and all result figures in this report are based on the source code and result files stored in the project repository. We did not use invented figures, nor simulated labels in place of real grading. Results that were not as hoped and the parts that were not completed are stated clearly.
+
+\textbf{In addition, the Project uses some comments, evaluations and data from other authors and organisations, all of which are cited with their sources.}
+
+\textbf{If any fraud is found, we take full responsibility for the content of our Project. Ton Duc Thang University is not involved in any copyright violations caused by us during the project (if any).}
+
+\kyten
+
+% ---------- Abstract ----------
+\chapter*{Agentic AI for book\xuongdong{}purchase advice\canhtieude{}Abstract}
+
+This project builds \textbf{Evidence Atlas}, an agentic chatbot that gives book purchase advice in Vietnamese. Users ask questions in natural language; the chatbot plans its own steps, calls tools to find and compare books and to summarise buyer reviews, remembers the shopper's conditions across turns, and answers with cited sources so that readers can verify every claim. It works on a cleaned public book dataset (200 titles, 1,773 reviews) and a knowledge base of authoritative sources (20 titles in the main evaluation, extended to 104 titles in a final round and then to 170).
+
+The chatbot has two ways to answer: a single agent that uses all the tools, and a team of four specialist agents (product, review, trust and market) coordinated by an orchestrator. A rule-based router chooses one of the two for each turn: simple requests go to the single agent, while requests that need several kinds of expertise, comparisons, review analysis or a change of conditions go to the team. Answers are grounded in evidence: catalogue facts and reviews come from tools, facts about works come from retrieval-augmented generation (RAG) over the knowledge base, and every claim is checked against its source before it reaches the user. When the evidence is insufficient, the chatbot says so or asks back instead of guessing. The language model proposes plans, selects evidence and writes explanations; access rights, step limits, catalogue figures and source attribution are enforced by the program.
+
+The team evaluated the chatbot in four rounds with a total of 3,904 answers, including an extra run without retrieval, and in a fifth round after fixing the main weaknesses. The main findings are:
+
+\begin{itemize}
+    \item \textbf{Retrieval helps when questions depend on the knowledge base.} In the development rounds, turning retrieval off lowered the task completion rate by 36.11 percentage points (95\% confidence interval from $-51.23$ to $-21.60$), and the drop was reproduced in a later round. An extra run on the main test set that showed no effect turned out to have had no working retrieval because of an account bug; after the fix, the fifth round measured a significant gain of 3.9--7.1 percentage points.
+    \item \textbf{The Hybrid chatbot balances accuracy and cost.} In the main evaluation (92 conversations, 1,575 graded turns), the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%). It used 13\% fewer tokens than MA and answered faster (median 3.66 s versus 4.28 s). The accuracy differences are within the margin of error, and the saving falls short of the 30\% target set in advance.
+    \item \textbf{The router sent 45\% of turns to the team of specialists}, but its choices were no better than chance, mainly because the two paths were usually right or wrong together on the same turn. In the fifth round a simpler router sent only comparisons of named books (about 9\%) to the team and stayed within 0.6 percentage points of MA with 18--21\% fewer tokens; since the team's wins did not repeat between runs, the final router sends every turn to the single agent.
+    \item \textbf{Natural questions remain hard.} The completion rate fell sharply when templated questions were replaced by naturally phrased ones, in every setup. Better title matching in the fifth round raised single-lookup completion on a new question set from 17\% to 53\%; on a second unseen set the setups reached 32--34\%, and two further fixes raised the hybrid chatbot to 47\% on a rerun of that set, which is optimistic because the fixes were chosen after seeing its failures; a third unseen set gave 30--32\%, 9.4 percentage points above the code before the fifth round on the same set, and a fourth gave 28--30\%. A last fix chosen from the fourth set's failures raised the hybrid chatbot to 39--43\% on the third and fourth sets. This is not a clean measure: a fifth unseen set, asked on the extended knowledge base, gave 28.3\%, so on new questions the level stays near 28--30\%.
+\end{itemize}
+
+The report also documents the data review process and the remaining limitations of the project.
+
+% ---------- Contents and lists ----------
+\tableofcontents
+
+\listoffigures
+\addcontentsline{toc}{chapter}{List of figures}
+
+\listoftables
+\addcontentsline{toc}{chapter}{List of tables}
+
+\input{thuat-ngu.tex}
+
+\clearpage
+\pagenumbering{arabic}
+
+% ---------- Main content ----------
+\input{chuong-1-gioi-thieu.tex}
+\input{chuong-2-co-so-ly-thuyet.tex}
+\input{chuong-3-du-lieu.tex}
+\input{chuong-4-thiet-ke.tex}
+\input{chuong-5-phuong-phap.tex}
+\input{chuong-6-ket-qua.tex}
+\input{chuong-7-ra-soat.tex}
+\input{chuong-8-ket-luan.tex}
+
+% ---------- References ----------
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+\input{sources.tex}
+
+% ---------- Appendices ----------
+\appendix
+\renewcommand{\tienochuong}{APPENDIX}
+\addtocontents{toc}{\protect\renewcommand{\protect\tienomucluc}{APPENDIX}}
+\input{phu-luc.tex}
+
+\end{document}

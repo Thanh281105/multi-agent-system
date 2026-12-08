@@ -10,7 +10,7 @@ from alembic.config import Config
 from app.core.config import settings
 from app.db.session import create_database_engine
 
-EXPECTED_DATABASE_REVISION = "20261013_0009"
+EXPECTED_DATABASE_REVISION = "20261202_0010"
 
 
 def _migration_root() -> Path:

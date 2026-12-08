@@ -1,0 +1,74 @@
+{
+  "variants": {
+    "sa_rag": {
+      "turns": 244,
+      "task_completion": 0.29918032786885246,
+      "mean_tokens": 4963.7786885245905,
+      "median_latency_ms": 5937.5,
+      "p95_latency_ms": 13841.60000000702
+    },
+    "ma_rag": {
+      "turns": 244,
+      "task_completion": 0.29918032786885246,
+      "mean_tokens": 7560.131147540984,
+      "median_latency_ms": 9687.500000014552,
+      "p95_latency_ms": 16094.000000011874
+    },
+    "hybrid_rag": {
+      "turns": 244,
+      "task_completion": 0.2786885245901639,
+      "mean_tokens": 5031.434426229508,
+      "median_latency_ms": 6156.499999997322,
+      "p95_latency_ms": 13368.099999999686
+    }
+  },
+  "h1_point": -2.0491803278688523,
+  "h1_ci": [
+    -6.048387096774194,
+    1.7543859649122806
+  ],
+  "h1_supported": false,
+  "h2_token_reduction": 0.33447789092044555,
+  "h2_median_latency_ms": [
+    6156.499999997322,
+    9687.500000014552
+  ],
+  "h2_supported": true,
+  "needs_ma_turns": 2,
+  "labelled_turns": 61,
+  "h3_status": "descriptive_only",
+  "routing_confusion": {
+    "tp": 0,
+    "fn": 8,
+    "fp": 0,
+    "tn": 234
+  },
+  "routing_balanced_accuracy": 0.5,
+  "routing_precision": null,
+  "routing_recall": 0.0,
+  "h3_ci": null,
+  "h3_supported": null,
+  "routing_instability_rate": 0.0,
+  "both_fail_turns": 33,
+  "sensitivity_balanced_accuracy": 0.5,
+  "oracle": {
+    "policies": {
+      "always_ma": {
+        "task_completion": 0.29918032786885246,
+        "mean_tokens": 7560.131147540984
+      },
+      "always_sa": {
+        "task_completion": 0.29918032786885246,
+        "mean_tokens": 4963.7786885245905
+      },
+      "hybrid": {
+        "task_completion": 0.2786885245901639,
+        "mean_tokens": 5031.434426229508
+      },
+      "oracle": {
+        "task_completion": 0.3155737704918033,
+        "mean_tokens": 4959.852459016393
+      }
+    }
+  }
+}

@@ -43,6 +43,7 @@ from app.v2.authorization import (
     bind_request_authorization,
 )
 from app.v2.contracts import ConversationMode, ConversationSummary
+from app.v2.conversation_state import ConversationStateStore
 from app.v2.execution import (
     DurableOperationExecutor,
     DurableReadTurnExecutor,
@@ -50,11 +51,13 @@ from app.v2.execution import (
 )
 from app.v2.history import V2HistoryService
 from app.v2.planning import BoundedV2Planner, PlanningContext, RuntimeDataVersions
+from app.v2.routing import build_router
 from app.v2.supervisor import (
     GroundedAnswerProducer as SupervisorAnswerProducer,
 )
 from app.v2.supervisor import V2ReadSupervisor
 from app.v2.tools import CatalogSnapshot, V2ReadTools, load_catalog_snapshot
+from app.v2.topic_match import model_topic_judge
 from app.v2.turn_service import V2TurnService
 
 SessionFactory: TypeAlias = Callable[[], Session]
@@ -419,12 +422,29 @@ class V2RuntimeFactory:
             knowledge_service=knowledge_service,
             knowledge_snapshot=knowledge_snapshot,
             action_service=action_service,
+            # Hashing vectors only repeat the keyword search; a model's vectors
+            # find books by meaning.
+            catalog_embedder=(
+                embedding_runtime
+                if getattr(embedding_runtime, "method", "").startswith("openai_")
+                else None
+            ),
+            catalog_topic_judge=(
+                model_topic_judge(
+                    self._model_runtime,
+                    model=self._config.openai_planning_model,
+                    reasoning_effort=self._config.openai_reasoning_effort,
+                )
+                if knowledge_planner is not None and self._model_runtime is not None
+                else None
+            ),
         )
         planner = BoundedV2Planner(
             model_runtime=self._model_runtime,
             runtime_mode=self._config.model_runtime_mode,
             model=self._config.openai_planning_model,
             reasoning_effort=self._config.openai_reasoning_effort,
+            message_understanding=self._config.v2_message_understanding,
         )
         expert_model = (
             self._config.openai_specialist_model
@@ -455,6 +475,11 @@ class V2RuntimeFactory:
             draft_max_output_tokens=self._config.openai_max_output_tokens,
             verifier_max_output_tokens=self._config.openai_max_output_tokens,
         )
+        state_ttl = self._config.v2_conversation_state_ttl_seconds
+
+        def state_store_factory(session: Session) -> ConversationStateStore:
+            return ConversationStateStore(session, ttl_seconds=state_ttl)
+
         supervisor = V2ReadSupervisor(
             session_factory,
             planner=planner,
@@ -462,6 +487,8 @@ class V2RuntimeFactory:
             answer_producer=cast(SupervisorAnswerProducer, answer_producer),
             knowledge_resolver=read_tools.reopen_knowledge,
             action_service=action_service,
+            state_store_factory=state_store_factory,
+            router=build_router(self._config.v2_routing_mode),
         )
         pricing_loader = (
             self._pricing_manifest_loader or _default_pricing_manifest_loader
@@ -474,6 +501,7 @@ class V2RuntimeFactory:
             session_factory,
             supervisor,
             budget_ledger=budget_ledger,
+            state_store_factory=state_store_factory,
         )
         turn_service = V2TurnService(executor)
         model_snapshot = V2ModelSnapshot(

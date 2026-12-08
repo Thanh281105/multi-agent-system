@@ -10,7 +10,10 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from collections.abc import Callable, Mapping
+import math
+import re
+import threading
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -33,9 +36,18 @@ from app.knowledge.v2_contracts import (
 )
 from app.models.dataset_source import DatasetSource
 from app.models.product import Product
+from app.models.review import Review
 from app.models.v2 import V2Offer
 from app.repositories.book_domain import book_product_filter, is_book_product
-from app.repositories.ecommerce import EcommerceRepository, product_comparison_fact
+from app.repositories.ecommerce import (
+    _FUZZY_STOPWORDS,
+    EcommerceRepository,
+    fold_text,
+    fuzzy_title_score,
+    product_comparison_fact,
+)
+from app.shared import EmbeddingRuntime, EmbeddingRuntimeError, ModelRuntimeError
+from app.shared.budget import BudgetError
 from app.v2.actions import ActionServiceError, V2ActionService
 from app.v2.authorization import (
     DEMO_STORE_ID,
@@ -81,10 +93,45 @@ from app.v2.runtime_contracts import (
     StructuredFact,
     ToolEvidence,
 )
+from app.v2.topic_match import MAX_SHORTLIST, CatalogTopicJudge
 
 SessionFactory: TypeAlias = Callable[[], Session]
 FactEntry: TypeAlias = tuple[str, str | int | Decimal | bool, str | None]
 REVIEW_SAMPLE_LIMIT = 20
+REVIEW_QUOTE_LIMIT = 4
+_REVIEW_QUOTE_CHARS = 220
+# Quotes are shown to shoppers: drop links, emails and phone numbers first.
+_PRIVATE_TEXT = re.compile(
+    r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?84|0)(?:[\s.-]?\d){8,10}"
+)
+
+
+def _review_quote_entries(
+    reviews: Sequence[Review], *, complaints_only: bool
+) -> list[FactEntry]:
+    """Pick a few real buyer reviews to quote word for word, with their stars.
+
+    Low-rated reviews come first (they say what can go wrong); the rest are the
+    most detailed high-rated ones. Very short reviews carry nothing to quote.
+    """
+
+    usable = [row for row in reviews if len((row.content or "").strip()) >= 20]
+    low = sorted((row for row in usable if row.rating <= 3), key=lambda row: row.rating)
+    high = sorted(
+        (row for row in usable if row.rating > 3),
+        key=lambda row: len(row.content),
+        reverse=True,
+    )
+    picked = low if complaints_only else low[:2] + high
+    entries: list[FactEntry] = []
+    for row in picked[: REVIEW_QUOTE_LIMIT - (1 if complaints_only else 0)]:
+        text = " ".join(_PRIVATE_TEXT.sub("…", row.content).split())
+        if len(text) > _REVIEW_QUOTE_CHARS:
+            text = text[:_REVIEW_QUOTE_CHARS].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+        entries.append(
+            (f"review_quote_{len(entries) + 1}", f"{row.rating}/5: “{text}”", None)
+        )
+    return entries
 MARKET_EVIDENCE_BUCKET_LIMIT = 8
 
 
@@ -148,6 +195,8 @@ class V2ReadTools:
         knowledge_snapshot: PublishedKnowledgeSnapshot | None = None,
         action_service: V2ActionService | None = None,
         registry: V2CapabilityRegistry | None = None,
+        catalog_embedder: EmbeddingRuntime | None = None,
+        catalog_topic_judge: CatalogTopicJudge | None = None,
     ) -> None:
         if (knowledge_service is None) != (knowledge_snapshot is None):
             raise ValueError(
@@ -159,6 +208,12 @@ class V2ReadTools:
         self.knowledge_snapshot = knowledge_snapshot
         self.action_service = action_service
         self.registry = registry or build_default_v2_registry()
+        # Finds books by meaning when no book has the topic's words.
+        self.catalog_embedder = catalog_embedder
+        self.catalog_topic_judge = catalog_topic_judge
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._book_vectors: dict[int, tuple[float, ...]] = {}
+        self._book_vectors_lock = threading.Lock()
 
     def data_version_ids(self, capability: str) -> tuple[str, ...]:
         if capability == "knowledge.retrieve":
@@ -202,6 +257,7 @@ class V2ReadTools:
             if isinstance(request, KnowledgeRetrieveInput):
                 output, evidence = await self._knowledge(request, access)
             else:
+                self._loop = asyncio.get_running_loop()
                 output, evidence = await asyncio.to_thread(
                     self._read, operation.capability, request, access
                 )
@@ -294,9 +350,11 @@ class V2ReadTools:
                     max_rating=request.max_rating,
                     min_page_count=request.min_page_count,
                     max_page_count=request.max_page_count,
+                    min_review_count=request.min_review_count,
                     books_only=True,
                     source_ids=self.catalog_snapshot.source_ids,
                     limit=request.candidate_limit,
+                    exclude_ids=request.exclude_product_ids,
                 )
                 product_ids = tuple(int(str(row["id"])) for row in rows)
                 products = self._products(repository, product_ids)
@@ -401,7 +459,12 @@ class V2ReadTools:
                 exact = [
                     row for row in matches if query.casefold() == row[0].name.casefold()
                 ]
-                matches = exact or matches
+                matches = (
+                    exact
+                    or matches
+                    or _fuzzy_title_rows(query, filtered)
+                    or _single_topic_row(query, filtered)
+                )
                 if len(matches) != 1 or matches[0] in selected:
                     raise ReadToolError(
                         "catalog_entity_ambiguous"
@@ -410,11 +473,71 @@ class V2ReadTools:
                     )
                 selected.extend(matches)
         else:
+            if not filtered and request.query:
+                # The phrase is not written as is in any book: a paraphrased
+                # title, or a category named with extra words.
+                loose = [
+                    (product, offer)
+                    for product, offer in rows
+                    if _matches_sandbox_catalog(product, offer, request, topic=False)
+                ]
+                loose.sort(key=_sandbox_catalog_sort_key)
+                filtered = _relaxed_topic_rows(request.query, loose)
+                if not filtered:
+                    # "stress" when the books say "căng thẳng", "áp lực".
+                    filtered = self._similar_topic_rows(request.query, loose)
             selected = filtered[: request.candidate_limit]
         return (
             [product for product, _ in selected],
             {product.id: offer.demo_price_vnd for product, offer in selected},
         )
+
+    def _similar_topic_rows(
+        self, query: str, rows: list[tuple[Product, V2Offer]]
+    ) -> list[tuple[Product, V2Offer]]:
+        """Books about the topic by meaning: embeddings shortlist the closest
+        books and a model keeps those that fit. None when either is missing,
+        a provider fails, or no shortlisted book fits."""
+
+        embedder = self.catalog_embedder
+        judge = self.catalog_topic_judge
+        loop = self._loop
+        if embedder is None or judge is None or loop is None or not rows:
+            return []
+        try:
+            with self._book_vectors_lock:
+                known = self._book_vectors
+                missing = [product for product, _ in rows if product.id not in known]
+                for start in range(0, len(missing), _BOOK_EMBEDDING_BATCH):
+                    batch = missing[start : start + _BOOK_EMBEDDING_BATCH]
+                    vectors = embedder.embed_many(
+                        [_book_profile(product) for product in batch]
+                    )
+                    for product, vector in zip(batch, vectors, strict=True):
+                        self._book_vectors[product.id] = tuple(vector)
+            query_vector = embedder.embed(query)
+        except (EmbeddingRuntimeError, BudgetError, ValueError):
+            return []
+        shortlist = [
+            row
+            for _negative, _index, row in sorted(
+                (
+                    (-_cosine(query_vector, self._book_vectors[row[0].id]), index, row)
+                    for index, row in enumerate(rows)
+                ),
+                key=lambda item: (item[0], item[1]),
+            )[:MAX_SHORTLIST]
+        ]
+        books = tuple((row[0].id, row[0].name, row[0].category) for row in shortlist)
+        # The model client belongs to the running event loop, not this thread.
+        future = asyncio.run_coroutine_threadsafe(judge(query, books), loop)
+        try:
+            chosen = future.result(timeout=_TOPIC_JUDGE_TIMEOUT_SECONDS)
+        except (ModelRuntimeError, BudgetError, TimeoutError):
+            future.cancel()
+            return []
+        by_id = {row[0].id: row for row in shortlist}
+        return [by_id[book_id] for book_id in chosen if book_id in by_id]
 
     def _sandbox_action_evidence(
         self,
@@ -427,7 +550,7 @@ class V2ReadTools:
             if not output.offers:
                 builder.add(
                     source_id="sandbox_inventory",
-                    title="Demo inventory",
+                    title="Kho cửa hàng",
                     kind=EvidenceKind.SANDBOX,
                     entries=[("demo_offer_count", 0, "offer")],
                 )
@@ -435,7 +558,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_inventory_{offer.offer_id}",
                     subject_id=f"offer_{offer.offer_id}",
-                    title=f"Demo inventory — offer {offer.offer_id}",
+                    title="Kho cửa hàng",
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", offer.price_vnd, "VND"),
@@ -457,7 +580,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"sandbox_cart_{output.cart_id}",
                 subject_id=output.cart_id,
-                title=f"Demo cart — {output.cart_id}",
+                title="Giỏ hàng",
                 kind=EvidenceKind.SANDBOX,
                 entries=summary_entries,
             )
@@ -465,10 +588,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_cart_{output.cart_id}_{item.product_id}",
                     subject_id=f"product_{item.product_id}",
-                    title=(
-                        f"Demo cart item — product {item.product_id} "
-                        f"in {output.cart_id}"
-                    ),
+                    title=item.title,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", item.unit_price_vnd, "VND"),
@@ -485,7 +605,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"sandbox_checkout_{cart.cart_id}",
                 subject_id=cart.cart_id,
-                title=f"Demo checkout preview — {cart.cart_id}",
+                title="Xem trước đơn hàng",
                 kind=EvidenceKind.SANDBOX,
                 entries=[
                     ("demo_checkout_can_checkout", output.can_checkout, None),
@@ -498,10 +618,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_checkout_{cart.cart_id}_{item.product_id}",
                     subject_id=f"product_{item.product_id}",
-                    title=(
-                        f"Demo checkout item — product {item.product_id} "
-                        f"in {cart.cart_id}"
-                    ),
+                    title=item.title,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", item.unit_price_vnd, "VND"),
@@ -545,6 +662,7 @@ class V2ReadTools:
                 max_rating=request.max_rating,
                 min_page_count=request.min_page_count,
                 max_page_count=request.max_page_count,
+                min_review_count=request.min_review_count,
                 limit=6,
             )
             exact = [
@@ -618,7 +736,7 @@ class V2ReadTools:
             builder.add(
                 source_id=f"catalog_product_{product.id}",
                 subject_id=f"product_{product.id}",
-                title=f"{product.name} — dữ liệu catalog lịch sử",
+                title=product.name,
                 kind=EvidenceKind.CATALOG,
                 entries=entries,
                 observed_at=_product_observed_at(product),
@@ -627,7 +745,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"sandbox_offer_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=f"{product.name} — demo price",
+                    title=product.name,
                     kind=EvidenceKind.SANDBOX,
                     entries=[
                         ("demo_price_vnd", sandbox_prices[product.id], "VND"),
@@ -638,9 +756,7 @@ class V2ReadTools:
                 builder.add(
                     source_id=f"rank_{product.id}_{candidate_scope[-24:]}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — điểm xếp hạng snapshot trong nhóm ứng viên"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.CATALOG,
                     entries=[("ranking_score", ranking[product.id], "score")],
                 )
@@ -682,13 +798,13 @@ class V2ReadTools:
                         ("trust_limitation", limitation, None),
                     ]
                 )
+                quote_ids = _add_review_quotes(
+                    builder, product, reviews, complaints_only=True
+                )
                 evidence_id = builder.add(
                     source_id=f"trust_sample_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — heuristic trên tối đa "
-                        f"{REVIEW_SAMPLE_LIMIT} review snapshot"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.TRUST,
                     entries=entries,
                     observed_at=_product_observed_at(product),
@@ -702,7 +818,7 @@ class V2ReadTools:
                             f"trong mẫu {len(sample)} review. "
                             f"{limitation}"
                         ),
-                        evidence_ids=(evidence_id,),
+                        evidence_ids=(evidence_id, *quote_ids),
                     )
                 )
             else:
@@ -718,19 +834,23 @@ class V2ReadTools:
                     entries.append(("sampled_average_rating", average, "rating_5"))
                 aspects = extract_review_aspects(sample)["aspects"]
                 if aspects:
-                    aspect_text = "; ".join(
-                        f"{item['name']}: {item['mentions']} lượt đề cập, "
-                        f"{item['negative_mentions']} tín hiệu tiêu cực"
-                        for item in aspects[:4]
+                    aspect_text = ", ".join(
+                        f"{item['name']} {item['mentions']} lần ("
+                        + (
+                            f"{item['negative_mentions']} lần chê)"
+                            if item["negative_mentions"]
+                            else "không chê)"
+                        )
+                        for item in aspects[:8]
                     )
                     entries.append(("review_aspects", aspect_text, None))
+                quote_ids = _add_review_quotes(
+                    builder, product, reviews, complaints_only=False
+                )
                 evidence_id = builder.add(
                     source_id=f"review_sample_{product.id}",
                     subject_id=f"product_{product.id}",
-                    title=(
-                        f"{product.name} — mẫu tối đa "
-                        f"{REVIEW_SAMPLE_LIMIT} review lịch sử"
-                    ),
+                    title=product.name,
                     kind=EvidenceKind.REVIEW,
                     entries=entries,
                     observed_at=_product_observed_at(product),
@@ -744,7 +864,7 @@ class V2ReadTools:
                             f"Mẫu {len(sample)} review lịch sử; "
                             "thống kê không đại diện cho mọi người mua."
                         ),
-                        evidence_ids=(evidence_id,),
+                        evidence_ids=(evidence_id, *quote_ids),
                     )
                 )
         result: V2Contract = (
@@ -775,7 +895,7 @@ class V2ReadTools:
         scope = _tool_id("mkt", request.model_dump(mode="json"))[-24:]
         builder.add(
             source_id=f"market_{scope}",
-            title="Catalog lịch sử — thống kê tại một thời điểm theo bộ lọc đã chọn",
+            title="Thống kê danh mục theo bộ lọc đã chọn",
             kind=EvidenceKind.MARKET,
             entries=[("snapshot_product_count", product_count, "product")],
         )
@@ -792,10 +912,7 @@ class V2ReadTools:
             bucket_id = _tool_id("bucket", {"label": metric.label})[-24:]
             builder.add(
                 source_id=f"market_{scope}_{bucket_id}",
-                title=(
-                    f"Mục “{metric.label}” trong phân bố "
-                    f"{dimension_label} của catalog lịch sử"
-                ),
+                title=(f"Nhóm “{metric.label}” theo {dimension_label}"),
                 kind=EvidenceKind.MARKET,
                 entries=[
                     (f"market_{request.dimension.value}_count", metric.count, "product")
@@ -954,6 +1071,28 @@ class _EvidenceBuilder:
         )
 
 
+def _add_review_quotes(
+    builder: _EvidenceBuilder,
+    product: Product,
+    reviews: Sequence[Review],
+    *,
+    complaints_only: bool,
+) -> tuple[str, ...]:
+    entries = _review_quote_entries(reviews, complaints_only=complaints_only)
+    if not entries:
+        return ()
+    return (
+        builder.add(
+            source_id=f"review_quotes_{product.id}",
+            subject_id=f"product_{product.id}",
+            title=product.name,
+            kind=EvidenceKind.TRUST if complaints_only else EvidenceKind.REVIEW,
+            entries=entries,
+            observed_at=_product_observed_at(product),
+        ),
+    )
+
+
 def _aware(value: datetime) -> datetime:
     return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
@@ -964,22 +1103,160 @@ def _product_observed_at(product: Product) -> datetime:
     return _aware(product.dataset_source.retrieved_at)
 
 
+def _fuzzy_title_rows(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """Rows whose title best matches the query without accents, punctuation or
+    question words; only the top score is kept so a clear title stays single."""
+
+    scored = [(fuzzy_title_score(query, row[0]), row) for row in rows]
+    scored = [item for item in scored if item[0] > 0]
+    if not scored:
+        return []
+    top = max(score for score, _row in scored)
+    return [row for score, row in scored if score >= top - 1e-9]
+
+
+def _single_topic_row(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """A named "book" that is really a topic ("truyện trinh thám") resolves only
+    when exactly one filtered book is about it; otherwise it stays not found."""
+
+    topical = [row for row in rows if _mentions_topic(query, row[0])]
+    return topical if len(topical) == 1 else []
+
+
+def _relaxed_topic_rows(
+    query: str, rows: list[tuple[Product, V2Offer]]
+) -> list[tuple[Product, V2Offer]]:
+    """Books for a phrase no book contains as written: a title written in full
+    inside it, else every book whose title and authors hold all its words, best
+    first ("Kẻ thù không đội trời chung tập 1+2"; "Donald Trump" keeps both of
+    his books), else books whose whole category, of two or more words, is
+    named inside it ("truyện ma kinh dị")."""
+
+    scored = [(fuzzy_title_score(query, row[0]), row) for row in rows]
+    named_titles = [row for score, row in scored if score >= 1.0]
+    if named_titles:
+        return named_titles
+    worded = sorted(
+        ((score, index, row) for index, (score, row) in enumerate(scored) if score > 0),
+        key=lambda item: (-item[0], item[1]),
+    )
+    if worded:
+        return [row for _score, _index, row in worded]
+    words = set(fold_text(query).split()) - _FUZZY_STOPWORDS
+
+    def named(category: str) -> bool:
+        held = [w for w in fold_text(category).split() if w not in _FUZZY_STOPWORDS]
+        return len(held) >= 2 and all(word in words for word in held)
+
+    return [row for row in rows if named(row[0].category)]
+
+
+_BOOK_EMBEDDING_BATCH = 256
+_TOPIC_JUDGE_TIMEOUT_SECONDS = 30.0
+
+
+def _book_profile(product: Product) -> str:
+    """What a book is about, in the words of its catalogue entry."""
+
+    description = " ".join(product.description.split())[:800]
+    return f"{product.name}. Thể loại: {product.category}. {description}".strip()
+
+
+def _cosine(left: Sequence[float], right: Sequence[float]) -> float:
+    norm = math.sqrt(sum(value * value for value in left)) * math.sqrt(
+        sum(value * value for value in right)
+    )
+    if norm == 0:
+        return 0.0
+    return sum(a * b for a, b in zip(left, right, strict=True)) / norm
+
+
+# Everyday shopper words for a topic that the catalogue files under a
+# differently worded category (folded text on both sides).
+_KIDS_CATEGORIES = (
+    "truyen tranh thieu nhi",
+    "van hoc thieu nhi",
+    "truyen ke cho be",
+    "sach kien thuc ky nang cho tre",
+    "truyen tranh ehon",
+)
+_PARENTING_CATEGORIES = ("sach lam cha me", "sach thai giao")
+_TOPIC_CATEGORY_ALIASES: dict[str, tuple[str, ...]] = {
+    "nuoi day con": _PARENTING_CATEGORIES,
+    "day con": _PARENTING_CATEGORIES,
+    "nuoi con": _PARENTING_CATEGORIES,
+    "cha me": _PARENTING_CATEGORIES,
+    "bo me": _PARENTING_CATEGORIES,
+    "thieu nhi": _KIDS_CATEGORIES,
+    "tre em": _KIDS_CATEGORIES,
+    "tre nho": _KIDS_CATEGORIES,
+    "cho be": _KIDS_CATEGORIES,
+    "em be": _KIDS_CATEGORIES,
+    "tarot": ("sach chiem tinh horoscope",),
+    "cung hoang dao": ("sach chiem tinh horoscope",),
+    "tap tho": ("tho",),
+    "tho ca": ("tho",),
+    "hoc ve": ("my thuat kien truc",),
+    "huong dan ve": ("my thuat kien truc",),
+    "day ve": ("my thuat kien truc",),
+}
+_TOPIC_ALTERNATIVES = re.compile(r"\s*(?:,|/|;|\bhoặc\b|\bhay\b)\s*", re.IGNORECASE)
+
+
+def _mentions_topic(query: str, product: Product) -> bool:
+    """A topic matches when any of its alternatives ("chiêm tinh, tarot") is
+    written in the book's details or names the book's category."""
+
+    values = (
+        product.name,
+        product.category,
+        product.publisher or "",
+        product.description,
+        *(str(author) for author in product.authors),
+    )
+    category = fold_text(product.category)
+    alternatives = [
+        part
+        for part in _TOPIC_ALTERNATIVES.split(query.strip())
+        if len(fold_text(part)) >= 3
+    ]
+    for alternative in alternatives or [query.strip()]:
+        lowered = alternative.casefold()
+        folded = fold_text(lowered)
+        if any(
+            lowered in value.casefold() or (folded and folded in fold_text(value))
+            for value in values
+        ):
+            return True
+        padded = f" {folded} "
+        if any(
+            f" {phrase} " in padded and category in categories
+            for phrase, categories in _TOPIC_CATEGORY_ALIASES.items()
+        ):
+            return True
+    return False
+
+
 def _matches_sandbox_catalog(
     product: Product,
     offer: V2Offer,
     request: CatalogSearchInput,
+    *,
+    topic: bool = True,
 ) -> bool:
-    if request.query and not request.entity_queries:
-        query = request.query.strip().casefold()
-        values = (
-            product.name,
-            product.category,
-            product.publisher or "",
-            product.description,
-            *(str(author) for author in product.authors),
-        )
-        if not any(query in value.casefold() for value in values):
-            return False
+    if product.id in request.exclude_product_ids:
+        return False
+    if (
+        topic
+        and request.query
+        and not request.entity_queries
+        and not _mentions_topic(request.query, product)
+    ):
+        return False
     if request.author:
         author = request.author.strip().casefold()
         if not any(author in str(item).casefold() for item in product.authors):
@@ -1012,6 +1289,11 @@ def _matches_sandbox_catalog(
             return False
         if maximum is not None and (value is None or value > maximum):
             return False
+    if (
+        request.min_review_count is not None
+        and product.source_review_count < request.min_review_count
+    ):
+        return False
     return True
 
 

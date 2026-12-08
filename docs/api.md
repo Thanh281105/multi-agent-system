@@ -94,6 +94,17 @@ giữ operation/evidence/usage metadata và trả lại kết quả đã settle 
 retry cùng identity. `Idempotency-Key` bắt buộc cho confirm action; scope, role
 và confirmation state được kiểm tra từ PostgreSQL.
 
+`TurnResult` của lượt shopper có thêm hai trường tùy chọn (có thể `null` với
+lượt cũ hoặc mode khác):
+
+| Trường | Nội dung |
+| --- | --- |
+| `routing` | `topology` (`single`/`multi`), `rule_id`, `reason_vi` (lý do bằng tiếng Việt cho giao diện), `router_version`, `features` (đặc trưng kế hoạch đã dùng) |
+| `memory` | Điều assistant đang nhớ sau lượt: `hard_constraints`, `soft_preferences`, `pending_clarification` |
+
+Giao diện chỉ hiển thị `reason_vi` và điều kiện đã định dạng, không hiển thị
+`rule_id` hay ID kỹ thuật.
+
 ### SSE
 
 `POST /api/v2/chat/stream` nhận cùng request/auth với JSON chat và trả

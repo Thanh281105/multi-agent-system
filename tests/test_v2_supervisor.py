@@ -278,8 +278,9 @@ class _FakeOperationExecutor:
         access: object,
         operations: tuple[RuntimeOperation, ...],
         plan_revision: int,
+        expert_reasoning: bool = True,
     ) -> OperationBatch:
-        del turn_id, lease_owner, access, plan_revision
+        del turn_id, lease_owner, access, plan_revision, expert_reasoning
         self.calls.append(tuple(operation.capability for operation in operations))
         results = tuple(self._result(operation) for operation in operations)
         return OperationBatch(
@@ -632,7 +633,7 @@ async def test_current_products_and_one_sided_price_override_historical_context(
             "model_context": ModelContext(
                 active_constraints=(
                     ContextConstraint(key="min_price_vnd", value=50_000),
-                    ContextConstraint(key="max_price_vnd", value=100_000),
+                    ContextConstraint(key="max_price_vnd", value=400_000),
                 ),
                 referenced_product_ids=(41, 42),
             )
@@ -642,8 +643,10 @@ async def test_current_products_and_one_sided_price_override_historical_context(
         "So sánh 2 cuốn trên 300 nghìn",
         context,
     )
+    # The mentioned bound replaces the old one; the unmentioned ceiling is kept
+    # (spec 2026-12-02 §5.2 rule 3: never relax a hard constraint silently).
     assert planned.min_price_vnd == 300_000
-    assert planned.max_price_vnd is None
+    assert planned.max_price_vnd == 400_000
     comparison = next(
         operation
         for operation in planned.initial_operations
@@ -2454,3 +2457,262 @@ def _operation_product_ids(operation: RuntimeOperation) -> tuple[int, ...]:
 
 def _unused_session_factory() -> Any:
     raise AssertionError("off-mode supervisor must not query a provider budget scope")
+
+
+def test_expert_payload_preflight_accounts_for_bound_id_enums() -> None:
+    """The real request lists every allowed ID in its schema; it must still fit."""
+
+    from app.shared.model_runtime import structured_generation_payload_token_bound
+    from app.v2.execution import (
+        _EXPERT_MODEL_INPUT_BOUND,
+        _EXPERT_MODEL_INSTRUCTIONS,
+        _bounded_expert_selection_schema,
+    )
+
+    operation = (
+        __import__("asyncio")
+        .run(
+            BoundedV2Planner(runtime_mode="off").plan(
+                "Tìm sách Sapiens", _context(resolved_product_ids=(1,))
+            )
+        )
+        .initial_operations[0]
+    )
+    base = _product_result(operation, (1,))
+    reference = base.evidence.references[0]
+    references = tuple(
+        reference.model_copy(
+            update={
+                "evidence_id": f"evidence_{index:04d}_{'x' * 40}",
+                "span_id": f"span_{index:04d}_{'y' * 40}",
+            }
+        )
+        for index in range(600)
+    )
+    deterministic = base.model_copy(
+        update={"evidence": base.evidence.model_copy(update={"references": references})}
+    )
+    input_text, fact_ids, evidence_ids = _expert_model_input(deterministic)
+
+    assert fact_ids
+    assert (
+        structured_generation_payload_token_bound(
+            instructions=_EXPERT_MODEL_INSTRUCTIONS,
+            input_text=input_text,
+            schema=_bounded_expert_selection_schema(fact_ids, evidence_ids),
+        )
+        <= _EXPERT_MODEL_INPUT_BOUND
+    )
+
+
+def test_compared_shown_books_over_the_budget_are_left_out() -> None:
+    from types import SimpleNamespace
+
+    from app.v2.supervisor import _shown_books_outside_price
+
+    def planned(low: int | None, high: int | None, kind: str = "comparison"):
+        return SimpleNamespace(
+            min_price_vnd=low,
+            max_price_vnd=high,
+            obligations=(
+                SimpleNamespace(
+                    kind=EvidenceObligationKind(kind), product_ids=(1, 2, 3)
+                ),
+            ),
+        )
+
+    evidence = SimpleNamespace(
+        facts=tuple(
+            SimpleNamespace(
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=price,
+            )
+            for product_id, price in ((1, 103_000), (2, 261_300), (3, 40_800))
+        )
+    )
+    assert _shown_books_outside_price(planned(None, 200_000), evidence) == {"product_2"}
+    assert _shown_books_outside_price(planned(None, None), evidence) == set()
+    # Reading reviews of shown books is not a choice under a budget.
+    assert _shown_books_outside_price(planned(None, 200_000, "review"), evidence) == (
+        set()
+    )
+    # When no shown book fits, all stay so the answer can say so.
+    assert _shown_books_outside_price(planned(None, 10_000), evidence) == set()
+
+
+def test_evidence_about_books_over_the_budget_is_dropped_before_the_answer() -> None:
+    from app.knowledge.grounding import GroundingEvidenceError, _prepare_evidence
+    from app.v2.supervisor import _without_subjects
+
+    facts, excerpts, references = [], [], []
+    for product_id, price in ((1, 103_000), (2, 261_300), (3, 40_800)):
+        reference = EvidenceReference(
+            evidence_id=f"evd_price_{product_id}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{product_id}",
+            span_id=f"span_price_{product_id}",
+            display_label=f"[C{product_id}]",
+            kind=EvidenceKind.CATALOG,
+            title=f"Book {product_id}",
+            observed_at=datetime.now(UTC),
+        )
+        references.append(reference)
+        excerpts.append(
+            EvidenceExcerpt(
+                evidence_id=reference.evidence_id,
+                source_id=reference.source_id,
+                source_version_id=reference.source_version_id,
+                chunk_id=reference.chunk_id,
+                span_id=reference.span_id,
+                subject_ids=(f"product_{product_id}",),
+                exact_text=f"Book {product_id} costs {price} VND.",
+            )
+        )
+        facts.append(
+            StructuredFact(
+                fact_id=f"fact_price_{product_id}",
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=price,
+                unit="VND",
+                data_version_id="catalog_v1",
+                evidence_ids=(reference.evidence_id,),
+            )
+        )
+    evidence = ToolEvidence(
+        facts=tuple(facts), excerpts=tuple(excerpts), references=tuple(references)
+    )
+    allowed = frozenset({"product_1", "product_3"})
+    with pytest.raises(GroundingEvidenceError):
+        _prepare_evidence(evidence, allowed)
+
+    kept = _without_subjects(evidence, frozenset({"product_2"}))
+
+    _prepare_evidence(kept, allowed)
+    assert {fact.subject_id for fact in kept.facts} == {"product_1", "product_3"}
+    assert len(kept.references) == 2
+    assert _without_subjects(evidence, frozenset()) is evidence
+
+
+def test_facts_about_other_search_books_are_left_out_for_a_named_book() -> None:
+    """"Cuốn thứ hai giá bao nhiêu?" runs beside a search that also finds 1 and 3."""
+    from app.knowledge.grounding import GroundingEvidenceError, _prepare_evidence
+    from app.v2.supervisor import _product_subjects, _without_subjects
+
+    facts, excerpts, references = [], [], []
+    for product_id in (1, 2, 3):
+        reference = EvidenceReference(
+            evidence_id=f"evd_price_{product_id}",
+            source_id="src_catalog",
+            source_version_id="catalog_v1",
+            chunk_id=f"chunk_{product_id}",
+            span_id=f"span_price_{product_id}",
+            display_label=f"[C{product_id}]",
+            kind=EvidenceKind.CATALOG,
+            title=f"Book {product_id}",
+            observed_at=datetime.now(UTC),
+        )
+        references.append(reference)
+        excerpts.append(
+            EvidenceExcerpt(
+                evidence_id=reference.evidence_id,
+                source_id=reference.source_id,
+                source_version_id=reference.source_version_id,
+                chunk_id=reference.chunk_id,
+                span_id=reference.span_id,
+                subject_ids=(f"product_{product_id}",),
+                exact_text=f"Book {product_id} costs 100000 VND.",
+            )
+        )
+        facts.append(
+            StructuredFact(
+                fact_id=f"fact_price_{product_id}",
+                subject_id=f"product_{product_id}",
+                field="snapshot_price_vnd",
+                value=100_000,
+                unit="VND",
+                data_version_id="catalog_v1",
+                evidence_ids=(reference.evidence_id,),
+            )
+        )
+    evidence = ToolEvidence(
+        facts=tuple(facts), excerpts=tuple(excerpts), references=tuple(references)
+    )
+    allowed = frozenset({"product_2"})
+    with pytest.raises(GroundingEvidenceError):
+        _prepare_evidence(evidence, allowed)
+
+    kept = _without_subjects(evidence, _product_subjects(evidence) - allowed)
+
+    _prepare_evidence(kept, allowed)
+    assert [fact.subject_id for fact in kept.facts] == ["product_2"]
+    assert len(kept.references) == 1
+
+
+@pytest.mark.asyncio
+async def test_the_second_shown_book_is_read_by_its_id() -> None:
+    """"Cuốn thứ hai giá bao nhiêu?" when a topic search would not return it."""
+    from app.v2.supervisor import _BudgetRemaining, assess_evidence
+
+    base = _context()
+    context = base.model_copy(
+        update={
+            "model_context": ModelContext(
+                referenced_product_ids=(175, 197, 17),
+                shown_product_ids=(175, 197, 17),
+                active_constraints=(
+                    ContextConstraint(key="catalog_query", value="kỹ năng học tập"),
+                ),
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Cuốn thứ hai giá bao nhiêu, được đánh giá mấy sao?", context
+    )
+    read, review = planned.initial_operations[:2]
+    assert read.capability == "product.compare"
+    assert tuple(read.parameters["product_ids"]) == (197,)
+    assessment = assess_evidence(
+        planned.obligations,
+        (_product_result(read, (197,)), _review_result(review, (197,))),
+        remaining=_BudgetRemaining(60, 10, 16, Decimal("0.25")),
+        plan_revisions_used=0,
+        added_reads_used=0,
+        draft_repairs_used=0,
+    )
+    assert assessment.missing_obligation_ids == ()
+
+
+@pytest.mark.asyncio
+async def test_reviews_of_the_one_book_asked_about_are_enough() -> None:
+    """"Người mua nhận xét cuốn đó thế nào?" after a topic search of 3 books."""
+    from app.v2.supervisor import _BudgetRemaining, assess_evidence
+
+    base = _context()
+    context = base.model_copy(
+        update={
+            "model_context": ModelContext(
+                referenced_product_ids=(102, 186, 103),
+                focus_product_id=102,
+                active_constraints=(
+                    ContextConstraint(key="catalog_query", value="lịch sử"),
+                ),
+            )
+        }
+    )
+    planned = await BoundedV2Planner(runtime_mode="off").plan(
+        "Người mua nhận xét cuốn đó thế nào?", context
+    )
+    search, review = planned.initial_operations[:2]
+    assert review.capability == "review.retrieve"
+    assessment = assess_evidence(
+        planned.obligations,
+        (_product_result(search, (103, 186, 102)), _review_result(review, (102,))),
+        remaining=_BudgetRemaining(60, 10, 16, Decimal("0.25")),
+        plan_revisions_used=0,
+        added_reads_used=0,
+        draft_repairs_used=0,
+    )
+    assert assessment.missing_obligation_ids == ()

@@ -360,10 +360,16 @@ def test_timeout_migration_preserves_attempts_and_refuses_unsafe_downgrade(
                     connection.execute(text("SELECT * FROM v2_provider_attempts")).all()
                     == before
                 )
-                assert (
-                    connection.scalar(text("SELECT version_num FROM alembic_version"))
-                    == EXPECTED_DATABASE_REVISION
+                # PostgreSQL rolls the whole downgrade back. SQLite commits the
+                # steps above 0009 before the 0009 step refuses.
+                assert connection.scalar(
+                    text("SELECT version_num FROM alembic_version")
+                ) == (
+                    EXPECTED_DATABASE_REVISION
+                    if url.startswith("postgresql")
+                    else "20261013_0009"
                 )
+            upgrade_database(url)
             check_database_schema(url)
             with engine.begin() as connection:
                 connection.execute(

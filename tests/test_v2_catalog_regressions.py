@@ -75,9 +75,9 @@ async def test_constrained_catalog_answer_preserves_all_numeric_fields(
     assert answer.outcome == DialogueOutcome.ANSWERED
     for candidate in candidates:
         assert candidate.title in answer.answer
-        assert str(candidate.price_vnd) in answer.answer
-    assert answer.answer.count("Điểm đánh giá trong snapshot") >= 2
-    assert answer.answer.count("Số trang") >= 2
+        assert f"{candidate.price_vnd:,}đ".replace(",", ".") in answer.answer
+    assert answer.answer.count("được chấm") >= 2
+    assert answer.answer.count(" trang") >= 2
 
 
 @pytest.fixture(
@@ -437,6 +437,19 @@ async def test_work_authorship_question_requests_knowledge(message: str) -> None
             {"product.catalog.search", "review.compare", "knowledge.retrieve"},
         ),
         (
+            'Tìm sách "Ruột Ơi Là Ruột". Nội dung nói về gì, giọng văn đọc có '
+            "khó không, sách khổ to hay nhỏ?",
+            {"product.catalog.search", "review.compare", "knowledge.retrieve"},
+        ),
+        (
+            'Sách "Nhà Giả Kim" nói về gì?',
+            {"product.catalog.search", "knowledge.retrieve"},
+        ),
+        (
+            "thien ac va smart phone doc co nang ne ko, giay in sao",
+            {"product.catalog.search", "review.compare"},
+        ),
+        (
             "Nội dung của Tiểu Sử Steve Jobs là gì?",
             {"knowledge.retrieve"},
         ),
@@ -706,3 +719,23 @@ def test_invalid_typed_catalog_bounds_are_rejected(
 ) -> None:
     with pytest.raises(ValidationError):
         CatalogSearchInput.model_validate(parameters)
+
+
+@pytest.mark.asyncio
+async def test_rating_count_bound_reaches_actual_catalog(
+    actual_catalog_sessions: sessionmaker[Session],
+) -> None:
+    tools = read_tools(actual_catalog_sessions)
+    planned = await BoundedV2Planner().plan(
+        "Tìm 3 sách trên 1.000 lượt đánh giá", planning_context(tools)
+    )
+    assert planned.clarification_code is None
+    assert planned.min_review_count == 1_000 and planned.min_price_vnd is None
+    result = await tools.execute(planned.initial_operations[0], tool_access())
+    assert result.status == TaskStatus.SUCCESS
+    candidates = ProductResult.model_validate(result.output).products
+    assert candidates
+    with actual_catalog_sessions() as session:
+        for row in candidates:
+            product = session.get(Product, row.product_id)
+            assert product is not None and product.source_review_count >= 1_000

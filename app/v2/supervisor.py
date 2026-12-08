@@ -10,11 +10,14 @@ from decimal import Decimal
 from time import monotonic
 from typing import Protocol
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.contracts import AuthorizationContext, TaskStatus
 from app.knowledge.v2_contracts import ResolvedKnowledgeEvidence
 from app.models.budget import ProviderBudgetScope
+from app.models.product import Product
+from app.repositories.ecommerce import fold_text, titles_named_in
 from app.shared.budget import (
     DEFAULT_MAX_GENERATION_CALLS,
     DEFAULT_MAX_PROVIDER_ATTEMPTS,
@@ -43,17 +46,36 @@ from app.v2.contracts import (
     EvidenceKind,
     EvidenceReference,
     ExecutionRecord,
+    MemorySnapshot,
     PlanRevision,
     PlanStep,
     PlanTrace,
+    RoutingDecision,
+    Topology,
     TurnResult,
 )
+from app.v2.conversation_state import (
+    ConversationState,
+    ConversationStateStore,
+    StateRevisionConflictError,
+    approximate_price_target,
+    reconcile_constraints,
+    record_suggestions,
+    removal_keys_from_message,
+    restore_topic,
+)
 from app.v2.execution import (
+    DurableExecutionError,
     DurableOperationExecutor,
     OperationBatch,
     TurnComputation,
 )
-from app.v2.planning import BoundedV2Planner, PlannedTurn, PlanningContext
+from app.v2.planning import (
+    BoundedV2Planner,
+    PlannedTurn,
+    PlanningContext,
+    context_constraints_from_message,
+)
 from app.v2.registry import (
     CartReadInput,
     CheckoutInput,
@@ -61,6 +83,7 @@ from app.v2.registry import (
     MerchantReadInput,
     MerchantReadResult,
 )
+from app.v2.routing import FixedRouter, TurnRouter
 from app.v2.runtime_contracts import (
     EvidenceAssessment,
     EvidenceExcerpt,
@@ -81,6 +104,9 @@ KnowledgeResolver = Callable[
     [EvidenceReference, ResourceAuthorization],
     Awaitable[ResolvedKnowledgeEvidence],
 ]
+
+
+MEMORY_PURGE_INTERVAL_SECONDS = 3600.0
 
 
 class GroundedAnswerProducer(Protocol):
@@ -117,6 +143,8 @@ class V2ReadSupervisor:
         knowledge_resolver: KnowledgeResolver | None = None,
         action_service: V2ActionService | None = None,
         continuation_enabled: bool = True,
+        state_store_factory: Callable[[Session], ConversationStateStore] | None = None,
+        router: TurnRouter | None = None,
     ) -> None:
         if type(continuation_enabled) is not bool:
             raise TypeError("continuation_enabled must be a bool")
@@ -127,6 +155,10 @@ class V2ReadSupervisor:
         self.knowledge_resolver = knowledge_resolver
         self.action_service = action_service
         self.continuation_enabled = continuation_enabled
+        self.state_store_factory = state_store_factory
+        self._next_purge_at = 0.0
+        # Without a router every turn keeps the legacy multi-agent behaviour.
+        self.router: TurnRouter = router or FixedRouter(Topology.MULTI)
 
     def read_turn_proposal(
         self,
@@ -180,7 +212,256 @@ class V2ReadSupervisor:
         context: PlanningContext,
         deadline_monotonic: float,
     ) -> TurnComputation:
+        named = (
+            await asyncio.to_thread(self._titles_in_message, message)
+            if self.planner.reads_messages_with_model
+            else ()
+        )
+        if named:
+            context = context.model_copy(update={"named_titles": named})
         planned = await self.planner.plan(message, context)
+        if self.state_store_factory is None:
+            decision = self.router.route(planned, None, turn_id=turn_id)
+            planned = await self._widened_for_multi_agent(
+                planned, decision, message, context, turn_id, deadline_monotonic
+            )
+            computation = await self._run_planned(
+                planned,
+                decision,
+                conversation_id=conversation_id,
+                turn_id=turn_id,
+                lease_owner=lease_owner,
+                message=message,
+                context=context,
+                deadline_monotonic=deadline_monotonic,
+            )
+            return replace(
+                computation,
+                result=computation.result.model_copy(update={"routing": decision}),
+            )
+        current = {
+            item.key: item.value for item in context_constraints_from_message(message)
+        }
+        # Remember the topic as the planner understood it ("light novel"),
+        # not the raw sentence ("light novel nào dưới 100 nghìn không shop").
+        if (
+            "catalog_query" in current
+            and planned.catalog_query
+            and planned.clarification_code is None
+        ):
+            current["catalog_query"] = planned.catalog_query[:300]
+        removals = removal_keys_from_message(message)
+        target = approximate_price_target(message)
+
+        def merge_turn(state: ConversationState) -> ConversationState:
+            return reconcile_constraints(
+                state,
+                current,
+                removals=removals,
+                target_price_vnd=target,
+                turn_id=turn_id,
+            ).state
+
+        # Memory is committed before any tool runs, so a failed or retried
+        # turn never loses what the shopper already said.
+        memory = await asyncio.to_thread(
+            self._update_memory, conversation_id, context, merge_turn
+        )
+        decision = self.router.route(planned, memory, turn_id=turn_id)
+        planned = await self._widened_for_multi_agent(
+            planned, decision, message, context, turn_id, deadline_monotonic
+        )
+        computation = await self._run_planned(
+            planned,
+            decision,
+            conversation_id=conversation_id,
+            turn_id=turn_id,
+            lease_owner=lease_owner,
+            message=message,
+            context=context,
+            deadline_monotonic=deadline_monotonic,
+        )
+        suggested = computation.candidate_product_ids
+        if suggested:
+            # "Cuốn Thao Túng Tâm Lý giá bao nhiêu?" picks a book; it is not a
+            # topic to search again, so the earlier topic stays remembered.
+            picked = (
+                planned.intent != "recommendation"
+                and isinstance(current.get("catalog_query"), str)
+                and await asyncio.to_thread(
+                    self._titles_name, suggested, str(current["catalog_query"])
+                )
+            )
+            earlier_topic = next(
+                (
+                    item.value
+                    for item in context.model_context.active_constraints
+                    if item.key == "catalog_query"
+                ),
+                None,
+            )
+            # The one book this answer was about, so "cuốn đó" next means it.
+            planned_ids = tuple(
+                dict.fromkeys(
+                    product_id
+                    for obligation in planned.obligations
+                    for product_id in obligation.product_ids
+                )
+            )
+            focus = (
+                suggested[0]
+                if picked and len(suggested) == 1
+                else planned_ids[0]
+                if len(planned_ids) == 1
+                else None
+            )
+
+            def finish_turn(state: ConversationState) -> ConversationState:
+                state = record_suggestions(
+                    state,
+                    suggested,
+                    selected=suggested if picked else (),
+                    turn_id=turn_id,
+                    focus=focus,
+                    # What "cuốn thứ hai" counts next: a new list, or the books
+                    # just compared; an answer about one book keeps the list.
+                    shown=(
+                        suggested
+                        if not planned_ids
+                        else planned_ids
+                        if len(planned_ids) >= 2
+                        else None
+                    ),
+                )
+                return restore_topic(state, earlier_topic) if picked else state
+
+            try:
+                memory = await asyncio.to_thread(
+                    self._update_memory, conversation_id, context, finish_turn
+                )
+            except DurableExecutionError:
+                # The answer is already grounded; losing the suggestion list
+                # only means "cuốn khác" may repeat a book next turn.
+                pass
+        snapshot = MemorySnapshot(
+            hard_constraints=dict(memory.hard_constraints),
+            soft_preferences=dict(memory.soft_preferences),
+            pending_clarification=memory.pending_clarification,
+        )
+        return replace(
+            computation,
+            result=computation.result.model_copy(
+                update={"memory": snapshot, "routing": decision}
+            ),
+        )
+
+    def _titles_in_message(self, message: str) -> tuple[str, ...]:
+        """Catalog titles typed without accents or quotes in the message."""
+
+        if any(mark in message for mark in '"“”'):
+            return ()
+        with self.session_factory() as session:
+            names = session.scalars(select(Product.name).distinct()).all()
+        return titles_named_in(message, names)
+
+    def _titles_name(self, product_ids: tuple[int, ...], query: str) -> bool:
+        """Whether every found book has the whole query in its title."""
+
+        folded = fold_text(query)
+        if not folded:
+            return False
+        with self.session_factory() as session:
+            titles = session.scalars(
+                select(Product.name).where(Product.id.in_(product_ids))
+            ).all()
+        return bool(titles) and all(folded in fold_text(title) for title in titles)
+
+    def _update_memory(
+        self,
+        conversation_id: str,
+        context: PlanningContext,
+        change: Callable[[ConversationState], ConversationState],
+    ) -> ConversationState:
+        assert self.state_store_factory is not None
+        binding = context.access.binding
+        authorization = AuthorizationContext(
+            tenant_id=binding.tenant_id,
+            principal_id=binding.principal_id,
+            scopes=context.access.scopes,
+        )
+        self._purge_expired_memory()
+        for _attempt in range(2):
+            with self.session_factory() as session:
+                store = self.state_store_factory(session)
+                loaded = store.load(authorization, conversation_id)
+                updated = change(loaded.state)
+                try:
+                    store.compare_and_set(
+                        authorization,
+                        conversation_id,
+                        expected_revision=loaded.revision,
+                        state=updated,
+                    )
+                except StateRevisionConflictError:
+                    continue
+                return updated
+        raise DurableExecutionError("conversation_state_conflict")
+
+    def _purge_expired_memory(self) -> None:
+        """Delete expired memory of all conversations, at most once an hour."""
+
+        assert self.state_store_factory is not None
+        if monotonic() < self._next_purge_at:
+            return
+        self._next_purge_at = monotonic() + MEMORY_PURGE_INTERVAL_SECONDS
+        try:
+            with self.session_factory() as session:
+                self.state_store_factory(session).purge_expired()
+        except Exception:  # noqa: BLE001 - cleanup must never fail a turn
+            pass
+
+    async def _widened_for_multi_agent(
+        self,
+        planned: PlannedTurn,
+        decision: RoutingDecision,
+        message: str,
+        context: PlanningContext,
+        turn_id: str,
+        deadline_monotonic: float,
+    ) -> PlannedTurn:
+        """On the multi-agent path, check the plan covers the whole message.
+
+        The check is one more model call out of the turn's fixed allowance, so
+        it runs only when what follows still fits: one expert call per read
+        plus one for a read it may add, the knowledge query, the draft and a
+        repair (two calls). A plan that already reads many services rarely
+        misses one, so skipping it there costs little.
+        """
+        if decision.topology is not Topology.MULTI or not self.continuation_enabled:
+            return planned
+        reads = len(planned.initial_operations) + len(planned.deferred_capabilities)
+        needed = 1 + reads + 1 + 1 + 1 + 2
+        remaining = await asyncio.to_thread(
+            self._budget_remaining, turn_id, deadline_monotonic
+        )
+        if remaining.generation_calls < needed:
+            return planned
+        widened = await self.planner.widen_plan(message, planned, context)
+        return planned if widened is None else widened
+
+    async def _run_planned(
+        self,
+        planned: PlannedTurn,
+        decision: RoutingDecision,
+        *,
+        conversation_id: str,
+        turn_id: str,
+        lease_owner: str,
+        message: str,
+        context: PlanningContext,
+        deadline_monotonic: float,
+    ) -> TurnComputation:
+        multi_agent = decision.topology is Topology.MULTI
         fallback_reasons = (
             (planned.fallback_reason,) if planned.fallback_reason is not None else ()
         )
@@ -189,6 +470,30 @@ class V2ReadSupervisor:
                 outcome=DialogueOutcome.ANSWERED,
                 answer="Được, mình sẽ giữ cuốn sách vừa nêu làm ngữ cảnh cho lượt "
                 "tiếp theo.",
+                plan=_plan_trace(planned, (), None, None),
+            )
+            return TurnComputation(
+                result=result,
+                fallback_reasons=fallback_reasons,
+            )
+        if planned.intent == "conversation.thanks":
+            result = TurnResult(
+                outcome=DialogueOutcome.ANSWERED,
+                answer="Không có gì! Khi cần tìm thêm sách, bạn cứ nhắn mình nhé.",
+                plan=_plan_trace(planned, (), None, None),
+            )
+            return TurnComputation(
+                result=result,
+                fallback_reasons=fallback_reasons,
+            )
+        if planned.intent == "conversation.greeting":
+            result = TurnResult(
+                outcome=DialogueOutcome.ANSWERED,
+                answer=(
+                    "Chào bạn! Mình là Evidence Atlas, trợ lý tư vấn sách. Bạn có "
+                    "thể nhờ mình gợi ý sách theo chủ đề, tác giả hoặc khoảng giá, "
+                    "so sánh hai cuốn, hay xem người mua nhận xét một cuốn thế nào."
+                ),
                 plan=_plan_trace(planned, (), None, None),
             )
             return TurnComputation(
@@ -215,6 +520,7 @@ class V2ReadSupervisor:
         if planned.proposal is not None:
             if planned.initial_operations:
                 return await self._read_and_create_proposal(
+                    expert_reasoning=multi_agent,
                     conversation_id=conversation_id,
                     turn_id=turn_id,
                     lease_owner=lease_owner,
@@ -239,6 +545,7 @@ class V2ReadSupervisor:
             access=context.access,
             operations=planned.initial_operations,
             plan_revision=0,
+            expert_reasoning=multi_agent,
         )
         all_operations = planned.initial_operations
         initial_candidates = _candidate_product_ids(initial.results)
@@ -255,6 +562,7 @@ class V2ReadSupervisor:
                 access=context.access,
                 operations=bound_initial_operations,
                 plan_revision=0,
+                expert_reasoning=multi_agent,
             )
             all_operations = (*all_operations, *bound_initial_operations)
             initial = OperationBatch(
@@ -301,7 +609,7 @@ class V2ReadSupervisor:
                 context,
                 all_operations,
             )
-            if self.continuation_enabled
+            if self.continuation_enabled and multi_agent
             else ()
         )
         continuation: OperationBatch | None = None
@@ -312,6 +620,7 @@ class V2ReadSupervisor:
                 access=context.access,
                 operations=continuation_operations,
                 plan_revision=1,
+                expert_reasoning=multi_agent,
             )
             all_operations = (*all_operations, *continuation_operations)
             all_results = (*all_results, *continuation.results)
@@ -375,7 +684,10 @@ class V2ReadSupervisor:
                 fallback_reasons=fallback_reasons,
                 knowledge_retrievals=assessment.knowledge_retrievals_used,
             )
-        if assessment.missing_obligation_ids:
+        knowledge_unavailable = _only_knowledge_unavailable(
+            planned, assessment, all_results
+        )
+        if assessment.missing_obligation_ids and not knowledge_unavailable:
             outcome = (
                 DialogueOutcome.NEEDS_CLARIFICATION
                 if _needs_entity_clarification(planned, assessment)
@@ -409,19 +721,47 @@ class V2ReadSupervisor:
                 knowledge_retrievals=assessment.knowledge_retrievals_used,
             )
 
-        allowed_subject_ids = frozenset(
-            f"product_{product_id}"
-            for product_id in (
-                *context.resolved_product_ids,
-                *assessment.candidate_product_ids,
+        # "Chỉ có 200 nghìn thì nên mua cuốn nào trong mấy cuốn đó?": shown
+        # books outside the price range are neither required nor offered.
+        outside_price = _shown_books_outside_price(planned, evidence)
+        # Books the question names ("cuốn thứ hai", "cuốn đó") are the answer's
+        # subject; the topic search run beside them is not.
+        named_product_ids = tuple(
+            dict.fromkeys(
+                product_id
+                for obligation in planned.obligations
+                for product_id in obligation.product_ids
             )
         )
+        allowed_subject_ids = (
+            frozenset(
+                f"product_{product_id}"
+                for product_id in (
+                    *context.resolved_product_ids,
+                    *(named_product_ids or assessment.candidate_product_ids),
+                )
+            )
+            - outside_price
+        )
         resolver = self._bound_resolver(context.access)
-        requirements = _grounding_requirements(planned, assessment)
-        grounding_evidence = select_grounding_evidence(
-            all_results,
-            planned.obligations,
-            merged=evidence,
+        requirements = tuple(
+            requirement
+            for requirement in _grounding_requirements(planned, assessment)
+            if requirement.subject_id not in outside_price
+        )
+        # Facts about the other books of that search are left out with them.
+        unasked = (
+            _product_subjects(evidence) - allowed_subject_ids
+            if named_product_ids
+            else frozenset()
+        )
+        grounding_evidence = _without_subjects(
+            select_grounding_evidence(
+                all_results,
+                planned.obligations,
+                merged=evidence,
+            ),
+            outside_price | unasked,
         )
         repair_checked = False
         repair_authorized = False
@@ -462,9 +802,13 @@ class V2ReadSupervisor:
         )
         if grounded.draft_repairs > 0 and not repair_authorized:
             raise ValueError("grounding exceeded the allowed draft repair count")
+        answer = grounded.answer
+        if knowledge_unavailable and grounded.outcome == DialogueOutcome.ANSWERED:
+            answer = f"{answer}\n\n{_KNOWLEDGE_UNAVAILABLE_NOTE}"
+            warnings = (*warnings, "knowledge_unavailable")
         result = TurnResult(
             outcome=grounded.outcome,
-            answer=grounded.answer,
+            answer=answer,
             claims=grounded.claims,
             citations=grounded.citations,
             evidence=grounded.evidence,
@@ -477,11 +821,13 @@ class V2ReadSupervisor:
             fallback_reasons=fallback_reasons,
             knowledge_retrievals=assessment.knowledge_retrievals_used,
             draft_repairs=grounded.draft_repairs,
+            candidate_product_ids=tuple(assessment.candidate_product_ids),
         )
 
     async def _read_and_create_proposal(
         self,
         *,
+        expert_reasoning: bool = True,
         conversation_id: str,
         turn_id: str,
         lease_owner: str,
@@ -496,6 +842,7 @@ class V2ReadSupervisor:
             access=context.access,
             operations=planned.initial_operations,
             plan_revision=0,
+            expert_reasoning=expert_reasoning,
         )
         trace = _plan_trace(planned, planned.initial_operations, batch, None)
         records = _execution_records(batch.results, set(batch.reused_step_ids))
@@ -1021,6 +1368,94 @@ def select_grounding_evidence(
     )
 
 
+def _shown_books_outside_price(
+    planned: PlannedTurn,
+    evidence: ToolEvidence,
+) -> frozenset[str]:
+    """Compared shown books whose every known price is outside the range.
+
+    Empty unless the turn compares books already shown under a price range,
+    and when no shown book fits, so the answer can still say so.
+    """
+
+    low, high = planned.min_price_vnd, planned.max_price_vnd
+    if low is None and high is None:
+        return frozenset()
+    shown = {
+        f"product_{product_id}"
+        for obligation in planned.obligations
+        if obligation.kind == EvidenceObligationKind.COMPARISON
+        for product_id in obligation.product_ids
+    }
+    prices: dict[str, list[int | Decimal]] = {}
+    for fact in evidence.facts:
+        if (
+            fact.subject_id in shown
+            and fact.field in {"snapshot_price_vnd", "demo_price_vnd"}
+            and isinstance(fact.value, (int, Decimal))
+            and not isinstance(fact.value, bool)
+        ):
+            prices.setdefault(fact.subject_id, []).append(fact.value)
+    outside = frozenset(
+        subject
+        for subject, values in prices.items()
+        if all(
+            (low is not None and value < low) or (high is not None and value > high)
+            for value in values
+        )
+    )
+    return outside if outside < shown else frozenset()
+
+
+def _product_subjects(evidence: ToolEvidence) -> frozenset[str]:
+    """Every book the facts and excerpts are about."""
+
+    return frozenset(
+        subject_id
+        for subject_id in (
+            *(fact.subject_id for fact in evidence.facts),
+            *(
+                subject_id
+                for excerpt in evidence.excerpts
+                for subject_id in excerpt.subject_ids
+            ),
+        )
+        if subject_id is not None and subject_id.startswith("product_")
+    )
+
+
+def _without_subjects(evidence: ToolEvidence, subjects: frozenset[str]) -> ToolEvidence:
+    """Drop the facts and excerpts about the given books, and their sources."""
+
+    if not subjects:
+        return evidence
+    facts = tuple(fact for fact in evidence.facts if fact.subject_id not in subjects)
+    excerpts = tuple(
+        excerpt
+        for excerpt in evidence.excerpts
+        if not set(excerpt.subject_ids) & subjects
+    )
+    used = {evidence_id for fact in facts for evidence_id in fact.evidence_ids}
+    used.update(excerpt.evidence_id for excerpt in excerpts)
+    dropped = {
+        evidence_id
+        for fact in evidence.facts
+        if fact.subject_id in subjects
+        for evidence_id in fact.evidence_ids
+    }
+    dropped.update(
+        excerpt.evidence_id
+        for excerpt in evidence.excerpts
+        if set(excerpt.subject_ids) & subjects
+    )
+    references = tuple(
+        reference
+        for reference in evidence.references
+        if reference.evidence_id in used or reference.evidence_id not in dropped
+    )
+    return ToolEvidence(facts=facts, excerpts=excerpts, references=references)
+
+
 def _grounding_requirements(
     planned: PlannedTurn,
     assessment: EvidenceAssessment,
@@ -1079,6 +1514,8 @@ def _grounding_requirements(
                 required_fields.append("snapshot_rating")
             if planned.min_page_count is not None or planned.max_page_count is not None:
                 required_fields.append("page_count")
+            if planned.min_review_count is not None:
+                required_fields.append("snapshot_review_count")
             requirements.extend(
                 EvidenceRequirement(kind=kind, subject_id=subject, field=required_field)
                 for subject in subjects
@@ -1111,6 +1548,15 @@ def _candidate_product_ids(results: tuple[ExpertResult, ...]) -> tuple[int, ...]
     return tuple(candidates)
 
 
+def _findings_needed(
+    obligation: EvidenceObligation,
+    candidates: tuple[int, ...],
+) -> int:
+    # "Người mua nhận xét cuốn đó thế nào?": one named book needs one finding,
+    # however many books the topic search also returned.
+    return len(obligation.product_ids) or max(1, len(candidates))
+
+
 def _obligation_satisfied(
     obligation: EvidenceObligation,
     results: tuple[ExpertResult, ...],
@@ -1118,17 +1564,29 @@ def _obligation_satisfied(
 ) -> bool:
     usable = tuple(result for result in results if result.status != TaskStatus.FAILED)
     if obligation.kind == EvidenceObligationKind.CATALOG:
+        # Books already shown are read again by comparing them, not by a search.
+        catalog_capabilities = {
+            "product.catalog.search",
+            "product.rank",
+            "merchant.catalog.read",
+            *(("product.compare",) if obligation.product_ids else ()),
+        }
         catalog_results = tuple(
             result
             for result in usable
-            if result.operation.capability
-            in {"product.catalog.search", "product.rank", "merchant.catalog.read"}
+            if result.operation.capability in catalog_capabilities
         )
         if not candidates or not catalog_results:
             return False
         if not obligation.product_ids:
             return True
-        catalog_candidates = _candidate_product_ids(catalog_results)
+        # Counted per result: a full search must not crowd out the books the
+        # comparison read ("So sánh cuốn đầu tiên và cuốn thứ hai").
+        catalog_candidates = {
+            product_id
+            for result in catalog_results
+            for product_id in _candidate_product_ids((result,))
+        }
         catalog_subjects = {
             fact.subject_id
             for result in catalog_results
@@ -1144,9 +1602,19 @@ def _obligation_satisfied(
             for product_id in obligation.product_ids
         )
     if obligation.kind == EvidenceObligationKind.COMPARISON:
-        return len(candidates) >= 2 and any(
-            result.operation.capability in {"product.compare", "product.rank"}
-            and _output_count(result, "products") >= 2
+        if len(candidates) >= 2:
+            return any(
+                result.operation.capability in {"product.compare", "product.rank"}
+                and _output_count(result, "products") >= 2
+                for result in usable
+            )
+        # A suggestion whose filters leave a single book has nothing to compare
+        # it with: the complete search result is the answer, not a failure.
+        return len(candidates) == 1 and any(
+            result.operation.capability in {"product.catalog.search", "product.rank"}
+            and not result.operation.parameters.get("entity_queries")
+            and _output_count(result, "products") == 1
+            and int(result.operation.parameters.get("candidate_limit") or 0) > 1
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.PRICE:
@@ -1156,13 +1624,15 @@ def _obligation_satisfied(
     if obligation.kind == EvidenceObligationKind.REVIEW:
         return any(
             result.operation.capability in {"review.retrieve", "review.compare"}
-            and _output_count(result, "findings") >= max(1, len(candidates))
+            and _output_count(result, "findings")
+            >= _findings_needed(obligation, candidates)
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.TRUST:
         return any(
             result.operation.capability in {"trust.analyze", "trust.compare"}
-            and _output_count(result, "findings") >= max(1, len(candidates))
+            and _output_count(result, "findings")
+            >= _findings_needed(obligation, candidates)
             for result in usable
         )
     if obligation.kind == EvidenceObligationKind.KNOWLEDGE:
@@ -1314,6 +1784,41 @@ def _execution_records(
     return tuple(records)
 
 
+_KNOWLEDGE_UNAVAILABLE_NOTE = (
+    "Hiện mình chưa có nguồn đã xác minh về nội dung hoặc bối cảnh của cuốn này, "
+    "nên chỉ trả lời được phần thông tin trong catalog."
+)
+
+
+def _only_knowledge_unavailable(
+    planned: PlannedTurn,
+    assessment: EvidenceAssessment,
+    results: tuple[ExpertResult, ...],
+) -> bool:
+    """True when the books were found and only background knowledge is missing
+    because no source covers them (not because a read failed): the catalog part
+    can still be answered, with the gap stated."""
+
+    missing = set(assessment.missing_obligation_ids)
+    if not missing or not assessment.candidate_product_ids or assessment.errors:
+        return False
+    if any(
+        obligation.kind != EvidenceObligationKind.KNOWLEDGE
+        for obligation in planned.obligations
+        if obligation.obligation_id in missing
+    ):
+        return False
+    knowledge = [
+        result
+        for result in results
+        if result.operation.capability == "knowledge.retrieve"
+    ]
+    return bool(knowledge) and all(
+        result.status == TaskStatus.SUCCESS and result.output is not None
+        for result in knowledge
+    )
+
+
 def _needs_entity_clarification(
     planned: PlannedTurn,
     assessment: EvidenceAssessment,
@@ -1333,6 +1838,11 @@ def _needs_entity_clarification(
 
 
 def _clarification_answer(code: str) -> str:
+    if code == "constraint_conflict":
+        return (
+            "Hai điều kiện về khoảng giá (hoặc điểm, số trang) đang mâu thuẫn "
+            "nhau. Bạn muốn giữ điều kiện nào?"
+        )
     if code == "book_domain_unsupported":
         return "Hiện tôi chỉ hỗ trợ tìm và phân tích sách trong catalog lịch sử."
     if code == "catalog_constraint_invalid":

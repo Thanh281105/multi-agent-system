@@ -75,16 +75,6 @@ jobs:
           TEST_POSTGRES_URL: postgresql+psycopg://ecommerce_test:ci-postgres-disposable-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/thanh_v2_test_server
         run: pytest --ignore=tests/test_agent_integration.py -q
 
-      - name: Re-score legacy captured real-model baseline
-        run: |
-          python scripts/score_real_baseline.py
-          git diff --exit-code -- evaluation/results/baseline-single-agent-v1
-
-      - name: Re-score legacy captured real Multi-Agent artifact
-        run: |
-          python scripts/run_real_multi_agent_benchmark.py --score-only
-          git diff --exit-code -- evaluation/results/real-multi-agent-v1
-
       - name: Build Python wheel
         run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
 

@@ -26,3 +26,7 @@ output/tmp/
 output/pytest_temp/
 output/review-remediation/
 .local-pg-p6/
+.pytest-tmp*/
+.pytest_temp/
+.playwright-mcp/
+.superpowers/

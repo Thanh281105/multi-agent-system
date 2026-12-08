@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
@@ -18,6 +19,8 @@ from app.knowledge.grounding import (
     GroundingContractError,
     GroundingEvidenceError,
     GroundingVerifier,
+    render_comparison_fact_claim,
+    render_fact_claim,
 )
 from app.knowledge.v2_contracts import (
     ResolvedKnowledgeEvidence,
@@ -793,7 +796,7 @@ async def test_fact_value_is_canonical_and_bound_to_exact_subject_field_unit() -
 
     assert result.grounded
     assert "Book Beta" in result.claims[0].text
-    assert "Số trang: 100 trang" in result.claims[0].text
+    assert result.claims[0].text.endswith(": 100 trang.")
     assert "price" not in result.claims[0].text
 
 
@@ -909,3 +912,108 @@ async def test_comparative_knowledge_claim_uses_request_only_as_criterion(
     assert result.grounded is entailed
     if not entailed:
         assert result.rejections[0].code == "unsupported_claim"
+
+
+def _catalog_fact(subject: str, field: str, value: object, unit: str | None) -> StructuredFact:
+    return StructuredFact(
+        fact_id=f"fact_{subject}_{field}",
+        subject_id=subject,
+        field=field,
+        value=value,
+        unit=unit,
+        data_version_id="catalog_v1",
+        evidence_ids=(f"evd_{subject}",),
+    )
+
+
+def _catalog_reference(subject: str, title: str) -> EvidenceReference:
+    return EvidenceReference(
+        evidence_id=f"evd_{subject}",
+        source_id="src_catalog",
+        source_version_id="catalog_v1",
+        chunk_id=f"chunk_{subject}",
+        span_id=f"span_{subject}",
+        display_label="[C1]",
+        kind=EvidenceKind.CATALOG,
+        title=title,
+        observed_at=_OBSERVED_AT,
+    )
+
+
+def test_facts_read_as_a_short_vietnamese_sentence() -> None:
+    references = {
+        "evd_product_1": _catalog_reference("product_1", "Nhà Giả Kim"),
+        "evd_product_2": _catalog_reference("product_2", "Đắc Nhân Tâm"),
+    }
+    facts = (
+        _catalog_fact("product_1", "title", "Nhà Giả Kim", None),
+        _catalog_fact("product_1", "author", "Paulo Coelho", None),
+        _catalog_fact("product_1", "snapshot_price_vnd", 149000, "VND"),
+        _catalog_fact("product_1", "snapshot_rating", Decimal("4.8"), "rating_5"),
+    )
+
+    assert render_fact_claim(facts, references) == (
+        "Nhà Giả Kim: tác giả Paulo Coelho, giá tham khảo 149.000đ, được chấm 4,8/5."
+    )
+    cheaper = _catalog_fact("product_2", "snapshot_price_vnd", 86000, "VND")
+    assert render_comparison_fact_claim((facts[2], cheaper), references) == (
+        "Đắc Nhân Tâm rẻ hơn Nhà Giả Kim (86.000đ so với 149.000đ)."
+    )
+
+
+def test_review_sample_reads_as_what_buyers_said() -> None:
+    reference = _catalog_reference(
+        "product_5", "Bạch Dạ Hành — mẫu tối đa 20 review lịch sử"
+    ).model_copy(update={"kind": EvidenceKind.REVIEW})
+    facts = (
+        _catalog_fact("product_5", "sampled_review_count", 10, "review"),
+        _catalog_fact("product_5", "sampled_average_rating", Decimal("3"), "rating_5"),
+        _catalog_fact(
+            "product_5",
+            "review_aspects",
+            "bìa/đóng gáy 6 lần (6 lần chê), nội dung 3 lần (không chê)",
+            None,
+        ),
+    )
+
+    assert render_fact_claim(facts, {"evd_product_5": reference}) == (
+        "Nhận xét về Bạch Dạ Hành: đã đọc 10 nhận xét, chấm trung bình 3/5, "
+        "người mua nhắc tới bìa/đóng gáy 6 lần (6 lần chê), nội dung 3 lần "
+        "(không chê)."
+    )
+
+
+def test_comparing_review_scores_names_only_the_books() -> None:
+    references = {
+        f"evd_{product}": _catalog_reference(
+            product, title
+        ).model_copy(update={"kind": EvidenceKind.REVIEW})
+        for product, title in (("product_5", "Bạch Dạ Hành"), ("product_7", "Thú Tội"))
+    }
+    facts = tuple(
+        _catalog_fact(product, "sampled_average_rating", Decimal("3"), "rating_5")
+        for product in ("product_5", "product_7")
+    )
+
+    assert render_comparison_fact_claim(facts, references) == (
+        "Bạch Dạ Hành và Thú Tội có điểm trung bình nhận xét bằng nhau (3/5)."
+    )
+
+
+def test_buyer_quotes_keep_their_stars_and_words() -> None:
+    references = {
+        "evd_product_5": _catalog_reference("product_5", "Bạch Dạ Hành").model_copy(
+            update={"kind": EvidenceKind.REVIEW}
+        )
+    }
+    facts = (
+        _catalog_fact(
+            "product_5", "review_quote_1", "1/5: “Giấy mỏng, chữ nhòe”", None
+        ),
+        _catalog_fact("product_5", "review_quote_2", "5/5: “Truyện cuốn”", None),
+    )
+
+    assert render_fact_claim(facts, references) == (
+        "Nhận xét về Bạch Dạ Hành: một người mua chấm 1/5: “Giấy mỏng, chữ nhòe”, "
+        "một người mua chấm 5/5: “Truyện cuốn”."
+    )

@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from app.agents.review.skills import ASPECT_TERMS, NEGATIVE_TERMS
+from app.agents.review.skills import ASPECT_TERMS, NEGATIVE_TERMS, mentions_term
 
 
 def _normalize(content: str) -> str:
@@ -105,7 +105,7 @@ def detect_complaints(reviews: list[dict[str, Any]]) -> dict[str, Any]:
         aspects = sorted(
             aspect
             for aspect, terms in ASPECT_TERMS.items()
-            if any(term in content for term in terms)
+            if any(mentions_term(content, term) for term in terms)
         )
         aspect_counts.update(aspects)
         complaint_items.append(

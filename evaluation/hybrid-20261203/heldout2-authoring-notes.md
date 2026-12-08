@@ -1,0 +1,22 @@
+# Ghi chú soạn bộ held-out 2 — benchmark định tuyến lai (2026-12-04)
+
+- File câu hỏi: `evaluation/hybrid-20261203/heldout2-cases.json` (48 câu, 59 lượt, 59 lượt chấm điểm; 21 câu tác giả kỳ vọng cần nhiều chuyên gia = 43.8%). `split` = `test` (giống `heldout-cases.json`).
+- SHA-256 của `CaseSet` (`CaseSet.sha256()`) khi soạn: `359778fd64aa99fce6079db4a2e51daa7c083f190551772bd721a5b2d80a509b`.
+- Số câu theo nhóm: single_lookup 7, constrained_suggestion 7, multi_constraint 7, comparison 5, review_trust 5, multi_expert 6, multi_turn_memory 7, insufficient_conflict 4.
+- Chế độ trả lời ở lượt chấm điểm: direct_answer 53, answer_with_limitation 3, abstain 2, ask_clarification 1.
+
+## Phương pháp
+
+- Giống bộ held-out trước (`authoring-notes.md`, phần "Các truy vấn dùng chung"): mọi fact lấy từ truy vấn chạy thật, offline, bằng `.venv/Scripts/python.exe` trên dữ liệu đã ghim: `data/snapshots/tiki-books-v4-eval/products.jsonl` (dòng N = `product_N`), `reviews.jsonl`, `data/knowledge/books-v3/sources.json` + `mappings.json`. Không dùng trí nhớ của model về sách, không gọi API trả phí, không truy cập mạng, không commit.
+- Giá ghi đúng `price_vnd` theo quy ước cũ (ví dụ 85800 → "85.800 đồng"); sao là `rating`, số lượt là `source_review_count`; nhận xét người mua trích từ `reviews.jsonl` (mẫu 10 đánh giá/sách).
+- Fact tri thức (`src_v3_…`) chỉ lấy từ `content_markdown` của nguồn books-v3, chỉ với sách `exact_work` (34, 45, 55, 63, 64, 72, 75, 79, 89, 106, 145, 152, 188). Câu về sách `unmatched` (84 Ủ Một Miền Thơm) yêu cầu trả lời kèm giới hạn.
+- Fact được sinh từ dữ liệu bằng script dựng, rồi một script kiểm tra riêng đối chiếu lại: mọi số giá/trang/sao/lượt trong câu fact khớp với sản phẩm được dẫn; mọi đoạn trích nguồn có trong `content_markdown`; mọi đoạn trích đánh giá có trong `reviews.jsonl`; phân bố sao mẫu (151: 1★×3, 2★×1; 75: chỉ 4–5★); mọi `evidence_ref` tồn tại. Kết quả: 0 lỗi. Tệp nạp được bằng `CaseSet` trong `app/evaluation/hybrid/models.py`.
+- Câu gợi ý có điều kiện: đã lọc trên toàn bộ 200 sản phẩm và tập kết quả trùng đúng tập trong fact, ví dụ: thơ < 60k → {128}; tên chứa "kiến trúc" < 200k → {117}; "tố tụng" < 120k → {93}; chiêm tinh < 150k, ≥ 4.5★ → {6}; sách vẽ (không phải tô màu) 5★ < 150k → {72}; kinh điển > 450 trang < 200k → {106}; phong tục > 400 trang < 100k → {131}; hôn nhân–giới tính > 300 trang < 100k → {19}; ngôn tình > 800 trang ≥ 4.8★ → {107}; làm cha mẹ ≥ 4.8★ < 80k ≥ 200 trang → {197}; tiếng Hàn < 130k → {139, 161}; khởi nghiệp < 200k → {40, 179}, thêm < 200 trang → {40}; làm cha mẹ < 250k → {44, 149, 197}, thêm ≥ 300 trang → {44}; thơ < 100k → {34, 53, 128}, thêm 5★ → {34, 53}; đam mỹ < 150k → {77, 119}, nới ≤ 170k → {77, 119, 127}. Truyện tranh về mèo < 100k: chỉ 55 (nguồn tri thức nói về hai chú mèo hoang).
+- `expected_memory` theo quy ước cũ: chỉ ở lượt của câu `multi_turn_memory` có điều kiện; "dưới/tối đa X" → `max_*`, "từ/trên X" → `min_*`; câu không có điều kiện thì bỏ trống.
+- Lời hỏi viết như người mua thật: có câu không dấu, viết tắt ("ko", "z", "nhiu", "b ơi", "hông"), giá nói miệng ("dưới 2 trăm", "trăm rưỡi", "dưới 120k", "chưa tới 30 ngàn"), trang ("dày hơn 450 trang", "dưới 200 trang"), sao ("từ 4.5 sao trở lên"), hỏi theo chủ đề và câu dài kể hoàn cảnh.
+- Tránh trùng 3 bộ cũ (`dev-cases.json`, `test-cases.json`, `heldout-cases.json`): 55 sản phẩm được dùng, 48 sản phẩm chưa xuất hiện trong bộ nào; 7 sản phẩm đã có (68, 77, 82, 119, 139, 149, 179) chỉ xuất hiện với câu hỏi khác (giá/trang trong danh sách lọc hoặc so sánh mới). Không dùng lại nguồn tri thức nào đã làm fact trước đây. Đã so độ giống câu chữ (difflib) với mọi lượt của 3 bộ cũ và viết lại các lượt ≥ 0.6; độ giống cao nhất còn lại < 0.6.
+- Câu cần thận trọng: 129 Mật Mã Thần Số Học (danh mục 0 lượt nhưng vẫn có nhận xét), 95 Tớ đã từng sợ hãi (5★ chỉ 1 lượt → trả lời kèm giới hạn), 106 hỏi người dịch/lần in (không có trong dữ liệu → từ chối), "Cây Cam Ngọt Của Tôi" (không có trong danh mục → từ chối), tiếng Hàn < 30k (không có, nêu cuốn rẻ nhất 42.250 đồng → trả lời kèm giới hạn), giá vừa ≤ 80k vừa ≥ 150k (mâu thuẫn → hỏi lại).
+
+## Cách ly
+
+Người soạn **không** đọc bất kỳ file nào trong `app/v2/`, `app/repositories/`, `tests/`, `output/`, `graphify-out/`, `.superpowers/`, thư mục `results/`, file `*.log`, lịch sử/diff git, và không chạy `graphify`. File mã duy nhất được đọc là `app/evaluation/hybrid/models.py`. Ba bộ câu cũ chỉ được đọc để chép định dạng và tránh trùng; `authoring-notes.md` đọc để theo cùng phương pháp. Không chạy benchmark.

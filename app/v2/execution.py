@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -74,7 +74,13 @@ from app.v2.contracts import (
     UsageSummary,
     V2Contract,
 )
-from app.v2.history import ModelContext, V2HistoryService
+from app.v2.conversation_state import (
+    ConversationStateStore,
+    excluded_product_ids,
+    removal_keys_from_message,
+    state_constraints,
+)
+from app.v2.history import MAX_CONTEXT_PRODUCTS, ModelContext, V2HistoryService
 from app.v2.planning import (
     PlanningContext,
     PlanningError,
@@ -287,6 +293,7 @@ class TurnComputation:
     fallback_reasons: tuple[str, ...] = ()
     knowledge_retrievals: int = 0
     draft_repairs: int = 0
+    candidate_product_ids: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if not 0 <= self.knowledge_retrievals <= MAX_KNOWLEDGE_RETRIEVALS:
@@ -402,6 +409,7 @@ class DurableOperationExecutor:
         access: ResourceAuthorization,
         operations: tuple[RuntimeOperation, ...],
         plan_revision: int,
+        expert_reasoning: bool = True,
     ) -> OperationBatch:
         if not 0 <= plan_revision <= 1:
             raise ValueError("plan revision must be zero or one")
@@ -525,7 +533,8 @@ class DurableOperationExecutor:
                     )
                 result = self._validate_result(operation, result)
                 if (
-                    self.expert_reasoner is not None
+                    expert_reasoning
+                    and self.expert_reasoner is not None
                     and result.status != TaskStatus.FAILED
                 ):
                     deterministic_result = result
@@ -891,6 +900,7 @@ class DurableReadTurnExecutor:
         budget_ledger: SQLProviderBudgetLedger | None = None,
         model_call_observer: FinalizedModelCallObserver | None = None,
         allowed_budget_purposes: frozenset[BudgetPurpose] = frozenset({"chat"}),
+        state_store_factory: Callable[[Session], ConversationStateStore] | None = None,
     ) -> None:
         if not allowed_budget_purposes or not allowed_budget_purposes <= {
             "chat",
@@ -909,6 +919,7 @@ class DurableReadTurnExecutor:
         self.budget_ledger = budget_ledger
         self.model_call_observer = model_call_observer
         self.allowed_budget_purposes = allowed_budget_purposes
+        self.state_store_factory = state_store_factory
 
     async def execute(
         self,
@@ -1431,14 +1442,56 @@ class DurableReadTurnExecutor:
     def _build_model_context(
         self, request: DurableTurnRequest, context: PlanningContext
     ) -> ModelContext:
+        authorization = _authorization(context.access)
         with self.session_factory() as session:
-            return V2HistoryService(session).build_model_context(
-                _authorization(context.access),
+            remembered = None
+            excluded: tuple[int, ...] = ()
+            focus: int | None = None
+            shown: tuple[int, ...] = ()
+            if self.state_store_factory is not None:
+                loaded = self.state_store_factory(session).load(
+                    authorization, request.conversation_id
+                )
+                # Memory is the only source of remembered conditions: an
+                # expired state stays empty instead of re-reading old turns.
+                removals = removal_keys_from_message(request.message)
+                remembered = tuple(
+                    item
+                    for item in state_constraints(loaded.state)
+                    if item.key not in removals
+                )
+                excluded = excluded_product_ids(loaded.state, request.turn_id)
+                # A retried turn must not read the book it chose itself.
+                if loaded.state.suggestion_turn_id != request.turn_id:
+                    focus = loaded.state.focus_product_id
+                    shown = loaded.state.shown_product_ids[:MAX_CONTEXT_PRODUCTS]
+            model_context = V2HistoryService(session).build_model_context(
+                authorization,
                 request.conversation_id,
-                current_constraints=context_constraints_from_message(request.message),
+                # The raw sentence of this turn is not a remembered topic; the
+                # planner reads the topic from the message itself.
+                current_constraints=tuple(
+                    item
+                    for item in context_constraints_from_message(request.message)
+                    if item.key != "catalog_query"
+                ),
                 current_referenced_product_ids=context.resolved_product_ids,
                 constraint_parser=context_constraints_from_message,
+                state_constraints=remembered,
             )
+        if excluded:
+            model_context = model_context.model_copy(
+                update={"excluded_product_ids": excluded}
+            )
+        if focus is not None:
+            model_context = model_context.model_copy(
+                update={"focus_product_id": focus}
+            )
+        if shown:
+            model_context = model_context.model_copy(
+                update={"shown_product_ids": shown}
+            )
+        return model_context
 
     def _complete_turn(
         self,
@@ -1981,7 +2034,7 @@ def _expert_model_input(
         "fact_catalog": [],
         "evidence_catalog": [],
     }
-    if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+    if _expert_model_payload_bound(payload, (), ()) > _EXPERT_MODEL_INPUT_BOUND:
         payload.pop("operation_parameters")
     fact_catalog = payload["fact_catalog"]
     evidence_catalog = payload["evidence_catalog"]
@@ -2009,7 +2062,14 @@ def _expert_model_input(
             ],
         }
         fact_catalog.append(item)
-        if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+        if (
+            _expert_model_payload_bound(
+                payload,
+                (*included_fact_ids, representative.fact_id),
+                included_evidence_ids,
+            )
+            > _EXPERT_MODEL_INPUT_BOUND
+        ):
             fact_catalog.pop()
             continue
         included_fact_ids.add(representative.fact_id)
@@ -2030,7 +2090,14 @@ def _expert_model_input(
             # complete checked span.  A prefix keeps this model input bounded.
             reference_item["checked_text_prefix"] = excerpt.exact_text[:600]
         evidence_catalog.append(reference_item)
-        if _expert_model_payload_bound(payload) > _EXPERT_MODEL_INPUT_BOUND:
+        if (
+            _expert_model_payload_bound(
+                payload,
+                included_fact_ids,
+                (*included_evidence_ids, reference.evidence_id),
+            )
+            > _EXPERT_MODEL_INPUT_BOUND
+        ):
             evidence_catalog.pop()
             continue
         included_evidence_ids.add(reference.evidence_id)
@@ -2048,7 +2115,12 @@ def _expert_model_input(
     )
 
 
-def _expert_model_payload_bound(payload: object) -> int:
+def _expert_model_payload_bound(
+    payload: object,
+    fact_ids: Iterable[str],
+    evidence_ids: Iterable[str],
+) -> int:
+    # The dispatched schema enumerates every allowed ID, so measure that one.
     return structured_generation_payload_token_bound(
         instructions=_EXPERT_MODEL_INSTRUCTIONS,
         input_text=json.dumps(
@@ -2058,7 +2130,9 @@ def _expert_model_payload_bound(payload: object) -> int:
             sort_keys=True,
             separators=(",", ":"),
         ),
-        schema=ExpertEvidenceSelection,
+        schema=_bounded_expert_selection_schema(
+            frozenset(fact_ids), frozenset(evidence_ids)
+        ),
     )
 
 

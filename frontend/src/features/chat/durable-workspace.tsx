@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import {
   AlertCircle,
   Ban,
@@ -55,13 +55,19 @@ import { Textarea } from "@/components/ui/textarea"
 import {
   actionStatusLabels,
   formatArtifactLabel,
+  formatShortDateTime,
+  formatTurnStats,
   formatVnd,
+  friendlyTurnError,
+  friendlyWarnings,
   projectActionCard,
+  selectActiveConditions,
   selectConversationTurnViews,
   type ActionCardView,
   type ArtifactView,
   type CitationTargetView,
   type ConversationTurnView,
+  type MemoryView,
 } from "@/features/chat/presentation"
 import type { ChatController } from "@/features/chat/use-chat-controller"
 import { cn } from "@/lib/utils"
@@ -103,6 +109,7 @@ export function DurableWorkspace({
   const [busy, setBusy] = useState(false)
   const [action, setAction] = useState<ActionCardView | null>(null)
   const turns = selectConversationTurnViews(state)
+  const conditions = selectActiveConditions(state)
   const activeBusy = Boolean(
     state.durable.activeTurn && !state.durable.activeTurn.serverSettled &&
       state.durable.activeTurn.status !== "cancelled" && !state.durable.failure,
@@ -252,6 +259,7 @@ export function DurableWorkspace({
             </Empty>
           )}
 
+          <ConditionsPanel conditions={conditions} />
           <MemoryPanel controller={controller} turns={turns} disabled={busy || activeBusy} />
         </div>
       </ScrollArea>
@@ -372,7 +380,7 @@ function DurableHeader({
               {!conversation ? <option value="">Chọn hội thoại</option> : null}
               {durable.conversations.map((item) => (
                 <option key={item.conversationId} value={item.conversationId}>
-                  {item.title ?? item.conversationId}
+                  {item.title ?? `Hội thoại lúc ${formatShortDateTime(item.createdAt)}`}
                 </option>
               ))}
             </select>
@@ -393,6 +401,11 @@ function LoadingPanel() {
   )
 }
 
+function turnLabel(turn: ConversationTurnView | undefined): string {
+  if (!turn) return "câu hỏi trước đây"
+  return turn.createdAt ? `Câu hỏi lúc ${formatShortDateTime(turn.createdAt)}` : "Câu hỏi mới"
+}
+
 function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
   turn: ConversationTurnView
   selected: boolean
@@ -402,11 +415,15 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
   onRetry(): void
 }) {
   const turnId = turn.turnId ?? turn.clientTurnId
+  const itemRef = useRef<HTMLLIElement>(null)
+  useEffect(() => {
+    if (turn.isStreaming) itemRef.current?.scrollIntoView({ block: "end", behavior: "smooth" })
+  }, [turn.isStreaming])
   return (
-    <li>
+    <li ref={itemRef}>
       <article className={cn("rounded-xl border bg-card p-3 transition-colors", selected && "border-accent/50 bg-accent/5")}>
         <button type="button" className="mb-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40" onClick={() => turnId && onSelect(turnId)} disabled={!turnId}>
-          <span className="font-mono text-xs text-muted-foreground">{turn.turnId ?? turn.clientTurnId}</span>
+          <span className="text-xs font-medium text-muted-foreground">{turnLabel(turn)}</span>
           <span className="flex items-center gap-2">
             {turn.outcomeLabel ? <Badge variant="outline">{turn.outcomeLabel}</Badge> : null}
             <Badge variant={turn.status === "completed" ? "success" : turn.status === "failed" || turn.status === "cancelled" ? "destructive" : "accent"}>{turn.statusLabel}</Badge>
@@ -418,20 +435,48 @@ function TurnCard({ turn, selected, onSelect, onEvidence, onAction, onRetry }: {
         {turn.assistant ? (
           <div className="mt-4 space-y-3">
             <Message><MessageContent><MessageHeader>Evidence Atlas · câu trả lời có nguồn</MessageHeader><Bubble variant="outline" className="w-full max-w-full"><BubbleContent className="whitespace-pre-wrap leading-7">{renderCitedAnswer(turn.assistant.text, turn.assistant.citations, onEvidence)}</BubbleContent></Bubble></MessageContent></Message>
-            {turn.assistant.warnings.length ? <Alert><CircleAlert /><AlertTitle>Lưu ý</AlertTitle><AlertDescription>{turn.assistant.warnings.join(" · ")}</AlertDescription></Alert> : null}
+            <ProcessLine turn={turn} />
+            {friendlyWarnings(turn.assistant.warnings).length ? <Alert><CircleAlert /><AlertTitle>Lưu ý</AlertTitle><AlertDescription>{friendlyWarnings(turn.assistant.warnings).join(" ")}</AlertDescription></Alert> : null}
             {turn.assistant.artifacts.length ? <ArtifactGrid artifacts={turn.assistant.artifacts} /> : null}
             {turn.assistant.actions.length ? <div className="grid gap-2">{turn.assistant.actions.map((item) => <ActionSummary key={item.actionId} action={item} onOpen={onAction} />)}</div> : null}
           </div>
         ) : turn.isStreaming ? (
-          <div className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="size-4 animate-spin text-accent" />Đang xử lý; tiến trình sẽ được nối lại nếu mất kết nối.</div>
+          <div className="mt-4"><Message><MessageContent><MessageHeader>Evidence Atlas</MessageHeader><Bubble variant="outline"><BubbleContent className="flex items-center gap-3" role="status" aria-live="polite"><span className="flex gap-1" aria-hidden="true"><span className="size-2 animate-bounce rounded-full bg-accent [animation-delay:-0.3s]" /><span className="size-2 animate-bounce rounded-full bg-accent [animation-delay:-0.15s]" /><span className="size-2 animate-bounce rounded-full bg-accent" /></span><span className="text-sm">{turn.waitingLabel ?? "Đang trả lời…"}</span></BubbleContent></Bubble></MessageContent></Message></div>
         ) : null}
         {turn.error ? (
-          <Alert variant="destructive" className="mt-3"><AlertCircle /><AlertTitle>{turn.error.code}</AlertTitle><AlertDescription>{turn.error.message}</AlertDescription>{turn.error.retryable ? <AlertAction><Button type="button" size="sm" variant="outline" onClick={onRetry}><RotateCcw />Thử nối lại</Button></AlertAction> : null}</Alert>
+          <Alert variant="destructive" className="mt-3"><AlertCircle /><AlertTitle>Chưa trả lời được câu này</AlertTitle><AlertDescription>{friendlyTurnError(turn.error)}</AlertDescription>{turn.error.retryable ? <AlertAction><Button type="button" size="sm" variant="outline" onClick={onRetry}><RotateCcw />Thử nối lại</Button></AlertAction> : null}</Alert>
         ) : turn.status === "interrupted" ? (
           <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}><RotateCcw />Nối lại turn</Button>
         ) : null}
       </article>
     </li>
+  )
+}
+
+function ProcessLine({ turn }: { turn: ConversationTurnView }) {
+  if (!turn.routing) return null
+  const stats = formatTurnStats(turn)
+  return (
+    <p className="flex flex-wrap gap-x-3 gap-y-1 px-1 text-xs text-muted-foreground">
+      <span>Cách xử lý: {turn.routing.label} · Lý do: {turn.routing.reason}</span>
+      {stats ? <span className="tabular-nums">{stats}</span> : null}
+    </p>
+  )
+}
+
+function ConditionsPanel({ conditions }: { conditions: MemoryView }) {
+  if (!conditions.items.length) return null
+  return (
+    <section aria-label="Điều kiện đang áp dụng" className="rounded-xl border bg-card p-3">
+      <h2 className="text-sm font-semibold">Điều kiện đang áp dụng</h2>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {conditions.items.map((item) => (
+          <li key={`${item.kind}-${item.label}-${item.value}`} className="rounded-lg border border-accent/25 bg-accent/5 px-2.5 py-1 text-xs">
+            {item.label}: {item.value}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -509,10 +554,10 @@ function MemoryPanel({ controller, turns, disabled }: { controller: DurableWorks
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"><span className="flex items-center gap-2 text-sm font-semibold"><MemoryStick className="size-4 text-accent" />Memory minh bạch</span><Badge variant="outline">{preferences.length}</Badge></summary>
       <div className="mt-3 space-y-3 border-t pt-3">
         <div className="flex items-center justify-between gap-3"><p className="text-xs leading-5 text-muted-foreground">Mỗi preference phải chỉ rõ turn đã hoàn tất làm nguồn.</p><Button type="button" variant="ghost" size="icon-sm" onClick={() => void durable.listPreferences()} disabled={disabled} aria-label="Làm mới memory"><RefreshCw /></Button></div>
-        {preferences.length ? <ul className="space-y-2">{preferences.map((record) => <li key={record.preferenceId} className="flex items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2"><div><p className="text-xs font-semibold">{preferenceLabels[record.preference.kind]} · {String(record.preference.value)}</p><p className="mt-1 font-mono text-xs text-muted-foreground">nguồn · {record.sourceTurnId}</p></div><Button type="button" variant="ghost" size="icon-sm" onClick={() => void durable.deletePreference(record.preferenceId)} disabled={disabled} aria-label={`Xoá memory ${record.preferenceId}`}><Trash2 /></Button></li>)}</ul> : <p className="text-xs text-muted-foreground">Chưa lưu preference nào.</p>}
+        {preferences.length ? <ul className="space-y-2">{preferences.map((record) => <li key={record.preferenceId} className="flex items-center justify-between gap-2 rounded-lg border bg-muted/20 p-2"><div><p className="text-xs font-semibold">{preferenceLabels[record.preference.kind]} · {String(record.preference.value)}</p><p className="mt-1 text-xs text-muted-foreground">nguồn · {turnLabel(turns.find((turn) => turn.turnId === record.sourceTurnId))}</p></div><Button type="button" variant="ghost" size="icon-sm" onClick={() => void durable.deletePreference(record.preferenceId)} disabled={disabled} aria-label={`Xoá memory ${record.preferenceId}`}><Trash2 /></Button></li>)}</ul> : <p className="text-xs text-muted-foreground">Chưa lưu preference nào.</p>}
         <form onSubmit={submit} className="grid gap-2 sm:grid-cols-[8rem_minmax(0,1fr)]">
           <label className="text-xs font-semibold text-muted-foreground">Loại<select value={kind} onChange={(event) => setKind(event.target.value as PreferenceKind)} className="mt-1 h-11 w-full rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40">{Object.entries(preferenceLabels).map(([entry, label]) => <option key={entry} value={entry}>{label}</option>)}</select></label>
-          <label className="text-xs font-semibold text-muted-foreground">Turn nguồn<select value={sourceTurnId} onChange={(event) => setSourceTurnId(event.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"><option value="">Chọn turn đã hoàn tất</option>{completedTurns.map((turn) => <option key={turn.turnId!} value={turn.turnId!}>{turn.turnId}</option>)}</select></label>
+          <label className="text-xs font-semibold text-muted-foreground">Câu hỏi nguồn<select value={sourceTurnId} onChange={(event) => setSourceTurnId(event.target.value)} className="mt-1 h-11 w-full rounded-lg border bg-background px-2 text-sm text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"><option value="">Chọn câu hỏi đã trả lời</option>{completedTurns.map((turn) => <option key={turn.turnId!} value={turn.turnId!}>{turnLabel(turn)}</option>)}</select></label>
           <div className="sm:col-span-2 flex items-end gap-2"><label className="min-w-0 flex-1 text-xs font-semibold text-muted-foreground">Giá trị<Input value={value} onChange={(event) => setValue(event.target.value)} type={kind === "max_budget_vnd" ? "number" : "text"} min={kind === "max_budget_vnd" ? 0 : undefined} className="mt-1" /></label><Button type="submit" disabled={disabled || !sourceTurnId || !value.trim()}><Plus />Lưu</Button></div>
         </form>
       </div>

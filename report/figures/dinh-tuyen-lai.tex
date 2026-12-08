@@ -1,0 +1,18 @@
+% Per-turn hybrid routing between the single-agent and multi-agent paths
+\begin{tikzpicture}[baocao]
+  \node[hop, text width=2.0cm] (q) at (0.9,0) {Question\\(this turn)};
+  \node[hop, text width=2.6cm] (p) at (4.2,0) {Understand and plan\\(shared)};
+  \node[hop, text width=2.6cm] (mem) at (4.2,-2.2) {Conversation memory\\(conditions, books shown)};
+  \node[hopxam, text width=2.4cm] (r) at (7.9,0) {\textbf{Router}\\rules-v1};
+  \node[hop, text width=3.0cm] (sa) at (11.8,1.3) {\textbf{Single agent}\\simple questions};
+  \node[hop, text width=3.0cm] (ma) at (11.8,-1.3) {\textbf{Team of specialists}\\several experts, comparison, reviews, corrections};
+  \node[hopxam, text width=1.9cm] (v) at (15.3,0) {Verify and answer\\(shared)};
+  \draw[mui] (q) -- (p);
+  \draw[mui] (p) -- (r);
+  \draw[haichieu] (mem) -- (p);
+  \draw[mui] (mem.east) -| (r.south);
+  \draw[mui] (r.east) -- ++(0.4,0) |- (sa.west);
+  \draw[mui] (r.east) -- ++(0.4,0) |- (ma.west);
+  \draw[mui] (sa.east) -- ++(0.3,0) |- ([yshift=2.5mm]v.west);
+  \draw[mui] (ma.east) -- ++(0.3,0) |- ([yshift=-2.5mm]v.west);
+\end{tikzpicture}

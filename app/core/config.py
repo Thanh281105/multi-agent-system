@@ -198,6 +198,19 @@ class Settings(BaseSettings):
         le=3_072,
         validation_alias="OPENAI_EMBEDDING_DIMENSIONS",
     )
+    v2_message_understanding: bool = Field(
+        default=False,
+        validation_alias="V2_MESSAGE_UNDERSTANDING",
+    )
+    v2_conversation_state_ttl_seconds: int = Field(
+        default=2_592_000,
+        ge=60,
+        validation_alias="V2_CONVERSATION_STATE_TTL_SECONDS",
+    )
+    v2_routing_mode: Literal["hybrid", "single", "multi"] = Field(
+        default="hybrid",
+        validation_alias="V2_ROUTING_MODE",
+    )
     v2_catalog_version_id: str | None = Field(
         default=None,
         pattern=r"^[a-z][a-z0-9_-]{2,127}$",

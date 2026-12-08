@@ -11,6 +11,7 @@ from typing import Annotated, Callable, overload
 from pydantic import (
     Field,
     StrictBool,
+    StrictFloat,
     StrictInt,
     StrictStr,
     TypeAdapter,
@@ -25,6 +26,7 @@ from app.contracts import AuthorizationContext, TaskStatus
 from app.db.base import utc_now
 from app.models.v2 import (
     V2Conversation,
+    V2ConversationState,
     V2Preference,
     V2Proposal,
     V2StepResult,
@@ -61,10 +63,11 @@ MAX_CONTEXT_TURNS = 8
 MAX_CONTEXT_CONSTRAINTS = 16
 MAX_CONTEXT_PRODUCTS = 8
 MAX_CONTEXT_PREFERENCES = 4
+MAX_EXCLUDED_PRODUCTS = 50
 _PRODUCT_SUBJECT_PATTERN = re.compile(r"^product_(?P<product_id>[1-9][0-9]*)$")
 
 ContextValue = Annotated[
-    StrictStr | StrictInt | StrictBool,
+    StrictStr | StrictInt | StrictBool | StrictFloat,
     Field(union_mode="left_to_right"),
 ]
 ConstraintParser = Callable[[str], Collection["ContextConstraint"]]
@@ -109,6 +112,15 @@ class ModelContext(V2Contract):
     )
     preferences: tuple[PreferenceRecord, ...] = Field(
         default=(), max_length=MAX_CONTEXT_PREFERENCES
+    )
+    excluded_product_ids: tuple[ProductId, ...] = Field(
+        default=(), max_length=MAX_EXCLUDED_PRODUCTS
+    )
+    # The one book the last answer was about, if any.
+    focus_product_id: ProductId | None = None
+    # The books the last list showed, in the order shown.
+    shown_product_ids: tuple[ProductId, ...] = Field(
+        default=(), max_length=MAX_CONTEXT_PRODUCTS
     )
 
     @model_validator(mode="after")
@@ -342,8 +354,13 @@ class V2HistoryService:
         relevant_preference_keys: Collection[PreferenceKind] | None = None,
         turn_limit: int = MAX_CONTEXT_TURNS,
         constraint_parser: ConstraintParser | None = None,
+        state_constraints: Collection[ContextConstraint] | None = None,
     ) -> ModelContext:
-        """Build bounded context, overlaying validated current request data last."""
+        """Build bounded context, overlaying validated current request data last.
+
+        When ``state_constraints`` is given (durable conversation memory), it
+        replaces constraints re-parsed from the bounded recent-turn window.
+        """
 
         _validate_limit(turn_limit, MAX_CONTEXT_TURNS, "context turn limit")
         conversation = self._live_conversation(authorization, conversation_id)
@@ -377,7 +394,10 @@ class V2HistoryService:
         )
         recent_turns = tuple(_history_turn(row) for row in reversed(rows))
         historical_constraints: tuple[ContextConstraint, ...] = ()
-        if constraint_parser is not None:
+        if state_constraints is not None:
+            historical_constraints = tuple(state_constraints)
+            _validate_unique_constraint_keys(historical_constraints)
+        elif constraint_parser is not None:
             for turn in recent_turns:
                 if turn.user_message is None:
                     continue
@@ -512,6 +532,11 @@ class V2HistoryService:
                     V2Preference.principal_id == conversation.principal_id,
                     V2Preference.mode == conversation.mode,
                     V2Preference.store_id == conversation.store_id,
+                )
+            )
+            self._session.execute(
+                delete(V2ConversationState).where(
+                    V2ConversationState.conversation_id == conversation.id
                 )
             )
             conversation.deleted_at = now
