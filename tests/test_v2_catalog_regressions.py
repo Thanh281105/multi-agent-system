@@ -437,6 +437,19 @@ async def test_work_authorship_question_requests_knowledge(message: str) -> None
             {"product.catalog.search", "review.compare", "knowledge.retrieve"},
         ),
         (
+            'Tìm sách "Ruột Ơi Là Ruột". Nội dung nói về gì, giọng văn đọc có '
+            "khó không, sách khổ to hay nhỏ?",
+            {"product.catalog.search", "review.compare", "knowledge.retrieve"},
+        ),
+        (
+            'Sách "Nhà Giả Kim" nói về gì?',
+            {"product.catalog.search", "knowledge.retrieve"},
+        ),
+        (
+            "thien ac va smart phone doc co nang ne ko, giay in sao",
+            {"product.catalog.search", "review.compare"},
+        ),
+        (
             "Nội dung của Tiểu Sử Steve Jobs là gì?",
             {"knowledge.retrieve"},
         ),

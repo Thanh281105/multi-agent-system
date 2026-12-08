@@ -543,7 +543,16 @@ original title, awards, who compiled it, how many lessons or stories, what \
 period it covers) becomes "nội dung nói về gì" plus the question itself, e.g. \
 Tìm sách "Bạch Dạ Hành". Nội dung nói về gì, tên gốc là gì? Questions about \
 what buyers praised or complained about become "khách hàng đánh giá thế nào, \
-có phàn nàn gì không".
+có phàn nàn gì không". So do questions only a buyer holding the book can \
+answer, keeping the question itself: the translation (dịch dở không), the \
+writing (giọng văn, đọc có khó, có nặng nề không), paper and printing, size \
+(khổ to hay nhỏ), whether the copy arrived new, gifts inside (có postcard \
+không), worth the money (có đáng tiền, hơi mắc), close to the exam (sát đề), \
+e.g. Tìm sách "Ruột Ơi Là Ruột". Khách hàng đánh giá thế nào, có phàn nàn gì \
+không? Giọng văn đọc có khó không?
+- "trên N người/lượt đánh giá" or "N người chấm" counts ratings; it is never \
+a rating score: write "trên N lượt đánh giá", never "rating ít nhất N". \
+"1 xị" is 100.000 đồng ("dưới 2 xị" -> dưới 200.000 đồng).
 - A follow-up about books already shown ("cuốn đó", "trong đó", "cuốn nào rẻ \
 nhất", "người mua"): keep the reference words without quotes and do not \
 repeat the old topic, e.g. "Trong mấy cuốn đó cuốn nào rẻ nhất?", "Khách hàng \
@@ -1601,7 +1610,9 @@ def _deterministic_request(
         "nên chọn",
         "nên lấy",
     )
-    has_review = _contains(review_text, *_REVIEW_WORDS)
+    has_review = _contains(review_text, *_REVIEW_WORDS) or _contains(
+        _fold_accents(review_text), *_FOLDED_REVIEW_WORDS
+    )
     has_catalog_field = _contains(intent_text, *_CATALOG_FIELD_WORDS) or _contains(
         _fold_accents(intent_text), *_FOLDED_CATALOG_FIELD_WORDS
     )
@@ -1654,6 +1665,11 @@ def _deterministic_request(
         or max_price is not None
     )
 
+    # A quoted book or topic in a shop is also looked up in the catalogue, so a
+    # content question about it shows its price and pages too.
+    names_book = (
+        bool(parsed_context.entity_queries) or parsed_context.catalog_query is not None
+    ) and _QUOTED_QUERY_PATTERN.search(cleaned) is not None
     mode = context.access.binding.mode
     clarification = count_error or price_error
     if memory_conflict:
@@ -1706,7 +1722,8 @@ def _deterministic_request(
         template_id = "merchant_read"
         capabilities_list.extend(("merchant.catalog.read", "merchant.inventory.read"))
     elif has_knowledge and (
-        has_compare
+        names_book
+        or has_compare
         or has_recommendation
         or has_review
         or has_trust
@@ -1734,6 +1751,7 @@ def _deterministic_request(
     if not has_market and not (has_inventory and mode == ConversationMode.MERCHANT):
         needs_candidates = (
             not has_knowledge
+            or names_book
             or has_compare
             or has_recommendation
             or has_review
@@ -3375,6 +3393,61 @@ _REVIEW_WORDS = (
     "người mua thấy",
     "người đọc thấy",
     "đóng gói",
+    # What only a buyer holding the book can say: the writing, the paper, the
+    # copy that arrived, whether it was worth the money.
+    "giọng văn",
+    "văn phong",
+    "lời văn",
+    "khó đọc",
+    "dễ đọc",
+    "đọc có khó",
+    "đọc có nặng",
+    "nặng nề",
+    "đọc có nổi",
+    "giấy",
+    "chất lượng in",
+    "in có đẹp",
+    "in sao",
+    "bản dịch",
+    "dịch dở",
+    "dịch tệ",
+    "dịch chán",
+    "đáng tiền",
+    "hơi đắt",
+    "hơi mắc",
+    "sát đề",
+    "có mới",
+    "sách mới",
+    "sách cũ",
+    "khổ to",
+    "khổ nhỏ",
+    "to hay nhỏ",
+    "postcard",
+    "nghe nói",
+)
+# Accent-free forms that cannot be read as other words.
+_FOLDED_REVIEW_WORDS = (
+    "review",
+    "nhan xet",
+    "co ai che",
+    "giong van",
+    "van phong",
+    "kho doc",
+    "de doc",
+    "nang ne",
+    "chat luong in",
+    "giay in",
+    "giay mong",
+    "ban dich",
+    "dich do",
+    "dang tien",
+    "sat de",
+    "sach moi",
+    "sach cu",
+    "kho to",
+    "kho nho",
+    "postcard",
+    "nghe noi",
 )
 _TRUST_WORDS = (
     "complaint",
