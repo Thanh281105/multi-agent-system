@@ -13,6 +13,7 @@ import {
   formatEvidenceLabel,
   formatConstraint,
   formatVnd,
+  friendlyCapability,
   projectActionCard,
   projectArtifact,
   projectMemory,
@@ -615,5 +616,13 @@ describe("short date and time", () => {
     const label = formatShortDateTime("2026-12-07T14:16:35Z")
     expect(label).toMatch(/\d{2}:\d{2}/)
     expect(label).toMatch(/\d{2}\/12/)
+  })
+})
+
+describe("friendlyCapability", () => {
+  it("names the steps the shopper sees in plain Vietnamese", () => {
+    expect(friendlyCapability("product.compare")).toBe("So sánh sách")
+    expect(friendlyCapability("review.compare")).toBe("So sánh nhận xét")
+    expect(friendlyCapability("product.catalog.search")).toBe("Tìm sách")
   })
 })

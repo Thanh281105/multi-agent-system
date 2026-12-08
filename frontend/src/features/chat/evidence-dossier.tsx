@@ -131,8 +131,8 @@ export function EvidenceDossier({
       <footer className="border-t bg-muted/40 px-4 py-3">
         <div className="flex items-center gap-2 text-xs leading-5 text-muted-foreground">
           <FileSearch aria-hidden="true" className="size-3.5 shrink-0" />
-          Không hiển thị nội dung gửi cho model, suy luận ẩn, payload thô hoặc
-          thông tin xác thực.
+          Chỉ hiện các bước đã làm và nguồn dữ liệu, không hiện thông tin
+          riêng tư.
         </div>
       </footer>
     </section>
@@ -152,7 +152,7 @@ function DurableDossier({
     <div className="flex flex-col gap-5 px-4 py-4">
       <DossierSection
         icon={GitFork}
-        title="Kế hoạch thực thi (DAG)"
+        title="Các bước đã làm"
         count={dossier.route.length}
       >
         <DurableRoute route={dossier.route} />
@@ -160,7 +160,7 @@ function DurableDossier({
 
       <Separator />
 
-      <DossierSection icon={Microchip} title="Mức sử dụng runtime">
+      <DossierSection icon={Microchip} title="Chi phí lượt này">
         <DurableUsage usage={dossier.usage} />
       </DossierSection>
 
@@ -217,11 +217,12 @@ function DurableRoute({ route }: { route: RouteStepView[] }) {
     return (
       <EmptyDossier
         icon={Route}
-        title="Chưa có tuyến"
-        detail="Tuyến chỉ hiện khi runtime công bố các bước đã quan sát."
+        title="Chưa có bước nào"
+        detail="Các bước sẽ hiện khi chatbot bắt đầu trả lời."
       />
     )
   }
+  const stepNumber = new Map(route.map((step, index) => [step.stepId, index + 1]))
   return (
     <ol className="flex flex-col gap-2">
       {route.map((step, index) => (
@@ -229,28 +230,27 @@ function DurableRoute({ route }: { route: RouteStepView[] }) {
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs font-bold">
-                <span className="mr-1.5 font-mono text-accent">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
+                <span className="mr-1.5 text-accent">{index + 1}.</span>
                 {step.label}
-              </p>
-              <p className="mt-1 truncate font-mono text-xs text-muted-foreground">
-                {step.stepId}
               </p>
             </div>
             <StatusDot status={step.status} />
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="truncate">
-              phụ thuộc · {step.dependsOn.length ? step.dependsOn.join(", ") : "bắt đầu"}
+              {dependsOnText(step.dependsOn, stepNumber)}
             </span>
-            <span className="shrink-0 font-mono tabular-nums">
-              {step.durationMs === null ? "—" : formatDuration(step.durationMs)}
+            <span className="shrink-0 tabular-nums">
+              {step.durationMs === null
+                ? "—"
+                : step.durationMs < 1_000
+                  ? "dưới 1 giây"
+                  : `${(step.durationMs / 1_000).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} giây`}
             </span>
           </div>
           {step.reused || step.errorMessage ? (
             <p className={cn("mt-2 text-xs leading-5", step.errorMessage ? "text-destructive" : "text-accent")}>
-              {step.errorMessage ?? "Đã dùng lại kết quả bền vững."}
+              {step.errorMessage ?? "Dùng lại kết quả đã có."}
             </p>
           ) : null}
         </li>
@@ -259,34 +259,44 @@ function DurableRoute({ route }: { route: RouteStepView[] }) {
   )
 }
 
+function dependsOnText(dependsOn: string[], stepNumber: Map<string, number>): string {
+  const numbers = dependsOn
+    .map((stepId) => stepNumber.get(stepId))
+    .filter((value): value is number => value !== undefined)
+  return numbers.length ? `Làm sau bước ${numbers.join(", ")}` : "Làm ngay từ đầu"
+}
+
 function DurableUsage({ usage }: { usage: UsageView | null }) {
   if (!usage) {
     return (
       <EmptyDossier
         icon={Microchip}
-        title="Chưa có ledger"
-        detail="Số liệu chỉ hiện khi terminal event cung cấp usage đã xác thực."
+        title="Chưa có số liệu"
+        detail="Số liệu sẽ hiện khi chatbot trả lời xong."
       />
     )
   }
   const entries = [
-    ["tổng token", usage.totalTokens.toLocaleString("vi-VN")],
-    ["input / output", `${usage.inputTokens.toLocaleString("vi-VN")} / ${usage.outputTokens.toLocaleString("vi-VN")}`],
-    ["lần sinh / provider", `${usage.generationCalls} / ${usage.providerAttempts}`],
-    ["truy xuất tri thức", usage.knowledgeRetrievals.toLocaleString("vi-VN")],
-    ["chi phí ước tính", `$${usage.estimatedCostUsd}`],
+    [
+      "Chi phí ước tính",
+      `${Number(usage.estimatedCostUsd).toLocaleString("vi-VN", { minimumFractionDigits: 4, maximumFractionDigits: 4 })} USD`,
+    ],
+    ["Lượng chữ xử lý", `${usage.totalTokens.toLocaleString("vi-VN")} token`],
+    ["Số lần gọi AI", usage.generationCalls.toLocaleString("vi-VN")],
+    ["Lần đọc nội dung sách", usage.knowledgeRetrievals.toLocaleString("vi-VN")],
   ] as const
   return (
     <dl className="grid grid-cols-2 gap-2">
       {entries.map(([label, value]) => (
         <div key={label} className="rounded-lg border bg-card px-2.5 py-2">
           <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="mt-1 font-mono text-xs font-semibold tabular-nums">{value}</dd>
+          <dd className="mt-1 text-xs font-semibold tabular-nums">{value}</dd>
         </div>
       ))}
       {usage.fallbackUsed ? (
         <div className="col-span-2 rounded-lg border border-accent/30 bg-accent/5 px-2.5 py-2 text-xs text-accent">
-          Runtime đã dùng fallback và vẫn ghi đủ usage.
+          Có bước phải dùng cách dự phòng; câu trả lời vẫn chỉ lấy từ dữ liệu
+          đã kiểm tra.
         </div>
       ) : null}
     </dl>
@@ -307,7 +317,7 @@ function DurableEvidenceIndex({
       <EmptyDossier
         icon={Database}
         title="Chưa có nguồn"
-        detail="Nguồn chỉ hiện khi kết quả chứa evidence reference hợp lệ."
+        detail="Nguồn sẽ hiện khi câu trả lời dùng dữ liệu cụ thể."
       />
     )
   }
