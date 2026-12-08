@@ -97,6 +97,38 @@ from app.v2.topic_match import MAX_SHORTLIST, CatalogTopicJudge
 SessionFactory: TypeAlias = Callable[[], Session]
 FactEntry: TypeAlias = tuple[str, str | int | Decimal | bool, str | None]
 REVIEW_SAMPLE_LIMIT = 20
+REVIEW_QUOTE_LIMIT = 4
+_REVIEW_QUOTE_CHARS = 220
+# Quotes are shown to shoppers: drop links, emails and phone numbers first.
+_PRIVATE_TEXT = re.compile(
+    r"https?://\S+|www\.\S+|[\w.+-]+@[\w-]+\.[\w.]+|(?:\+?84|0)(?:[\s.-]?\d){8,10}"
+)
+
+
+def _review_quote_entries(reviews: Sequence, *, complaints_only: bool) -> list[FactEntry]:
+    """Pick a few real buyer reviews to quote word for word, with their stars.
+
+    Low-rated reviews come first (they say what can go wrong); the rest are the
+    most detailed high-rated ones. Very short reviews carry nothing to quote.
+    """
+
+    usable = [row for row in reviews if len((row.content or "").strip()) >= 20]
+    low = sorted((row for row in usable if row.rating <= 3), key=lambda row: row.rating)
+    high = sorted(
+        (row for row in usable if row.rating > 3),
+        key=lambda row: len(row.content),
+        reverse=True,
+    )
+    picked = low if complaints_only else low[:2] + high
+    entries: list[FactEntry] = []
+    for row in picked[: REVIEW_QUOTE_LIMIT - (1 if complaints_only else 0)]:
+        text = " ".join(_PRIVATE_TEXT.sub("…", row.content).split())
+        if len(text) > _REVIEW_QUOTE_CHARS:
+            text = text[:_REVIEW_QUOTE_CHARS].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+        entries.append(
+            (f"review_quote_{len(entries) + 1}", f"{row.rating}/5: “{text}”", None)
+        )
+    return entries
 MARKET_EVIDENCE_BUCKET_LIMIT = 8
 
 
@@ -761,6 +793,9 @@ class V2ReadTools:
                         ("trust_limitation", limitation, None),
                     ]
                 )
+                quote_ids = _add_review_quotes(
+                    builder, product, reviews, complaints_only=True
+                )
                 evidence_id = builder.add(
                     source_id=f"trust_sample_{product.id}",
                     subject_id=f"product_{product.id}",
@@ -778,7 +813,7 @@ class V2ReadTools:
                             f"trong mẫu {len(sample)} review. "
                             f"{limitation}"
                         ),
-                        evidence_ids=(evidence_id,),
+                        evidence_ids=(evidence_id, *quote_ids),
                     )
                 )
             else:
@@ -804,6 +839,9 @@ class V2ReadTools:
                         for item in aspects[:8]
                     )
                     entries.append(("review_aspects", aspect_text, None))
+                quote_ids = _add_review_quotes(
+                    builder, product, reviews, complaints_only=False
+                )
                 evidence_id = builder.add(
                     source_id=f"review_sample_{product.id}",
                     subject_id=f"product_{product.id}",
@@ -821,7 +859,7 @@ class V2ReadTools:
                             f"Mẫu {len(sample)} review lịch sử; "
                             "thống kê không đại diện cho mọi người mua."
                         ),
-                        evidence_ids=(evidence_id,),
+                        evidence_ids=(evidence_id, *quote_ids),
                     )
                 )
         result: V2Contract = (
@@ -1026,6 +1064,28 @@ class _EvidenceBuilder:
             excerpts=tuple(self.excerpts),
             references=tuple(self.references),
         )
+
+
+def _add_review_quotes(
+    builder: _EvidenceBuilder,
+    product: Product,
+    reviews: Sequence,
+    *,
+    complaints_only: bool,
+) -> tuple[str, ...]:
+    entries = _review_quote_entries(reviews, complaints_only=complaints_only)
+    if not entries:
+        return ()
+    return (
+        builder.add(
+            source_id=f"review_quotes_{product.id}",
+            subject_id=f"product_{product.id}",
+            title=product.name,
+            kind=EvidenceKind.TRUST if complaints_only else EvidenceKind.REVIEW,
+            entries=entries,
+            observed_at=_product_observed_at(product),
+        ),
+    )
 
 
 def _aware(value: datetime) -> datetime:

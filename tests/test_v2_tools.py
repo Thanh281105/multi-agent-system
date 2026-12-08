@@ -522,7 +522,25 @@ async def test_review_and_trust_use_same_bounded_sample_without_authenticity_cla
     assert review_facts["sampled_average_rating"] == Decimal("3.500")
     assert trust_facts["complaint_count"] == 10
     assert "không xác định review giả" in str(trust_facts["trust_limitation"])
-    assert "RAW_REVIEW_MARKER" not in review.model_dump_json() + trust.model_dump_json()
+    # Buyer words appear only as short quotes the tool picked, never elsewhere.
+    quotes = [
+        fact
+        for result in (review, trust)
+        for fact in result.evidence.facts
+        if fact.field.startswith("review_quote_")
+    ]
+    assert quotes and all(len(str(fact.value)) < 300 for fact in quotes)
+    assert any(str(fact.value).startswith("2/5: “bìa bị móp") for fact in quotes)
+    assert all(
+        str(fact.value).startswith("2/5:")
+        for fact in trust.evidence.facts
+        if fact.field.startswith("review_quote_")
+    )
+    others = [
+        fact for result in (review, trust) for fact in result.evidence.facts
+        if not fact.field.startswith("review_quote_")
+    ]
+    assert "RAW_REVIEW_MARKER" not in str([fact.value for fact in others])
     assert all(
         reference.kind == EvidenceKind.REVIEW
         for reference in review.evidence.references

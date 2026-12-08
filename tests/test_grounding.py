@@ -998,3 +998,20 @@ def test_comparing_review_scores_names_only_the_books() -> None:
     assert render_comparison_fact_claim(facts, references) == (
         "Bạch Dạ Hành và Thú Tội có điểm trung bình nhận xét bằng nhau (3/5)."
     )
+
+
+def test_buyer_quotes_keep_their_stars_and_words() -> None:
+    references = {
+        "evd_product_5": _catalog_reference("product_5", "Bạch Dạ Hành").model_copy(
+            update={"kind": EvidenceKind.REVIEW}
+        )
+    }
+    facts = (
+        _catalog_fact("product_5", "review_quote_1", "1/5: “Giấy mỏng, chữ nhòe”", None),
+        _catalog_fact("product_5", "review_quote_2", "5/5: “Truyện cuốn”", None),
+    )
+
+    assert render_fact_claim(facts, references) == (
+        "Nhận xét về Bạch Dạ Hành: một người mua chấm 1/5: “Giấy mỏng, chữ nhòe”, "
+        "một người mua chấm 5/5: “Truyện cuốn”."
+    )

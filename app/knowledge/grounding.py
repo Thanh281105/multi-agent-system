@@ -38,6 +38,7 @@ _NUMBER_PATTERN = re.compile(
 )
 _WORD_PATTERN = re.compile(r"[\w'-]+", flags=re.UNICODE)
 _SENTENCE_SPLIT_PATTERN = re.compile(r"(?<=[.!?])\s+|\n+")
+_REVIEW_QUOTE_PATTERN = re.compile(r"^review_quote_[1-4]$")
 _MARKET_COUNT_PATTERN = re.compile(
     r"^market_(?:category|author|publisher|price|rating)_count$"
 )
@@ -770,7 +771,7 @@ def _validate_fact_shape(fact: StructuredFact) -> None:
         "category",
         "review_aspects",
         "trust_limitation",
-    }:
+    } or _REVIEW_QUOTE_PATTERN.fullmatch(field):
         _require_fact(fact, value_type=str, unit=None)
         return
     if field == "page_count":
@@ -884,6 +885,9 @@ _NATURAL_FACT_PHRASES = {
 
 def _render_fact_value(fact: StructuredFact) -> str:
     value = _natural_fact_value(fact)
+    if _REVIEW_QUOTE_PATTERN.fullmatch(fact.field):
+        # A buyer's own words, quoted as the tool stored them.
+        return f"một người mua chấm {value}"
     phrase = _NATURAL_FACT_PHRASES.get(fact.field)
     if phrase is not None:
         return phrase.format(value=value)
@@ -1020,6 +1024,8 @@ def _fact_field_label(field: str) -> str:
         return labels[field]
     if _MARKET_COUNT_PATTERN.fullmatch(field):
         return "Số sản phẩm"
+    if _REVIEW_QUOTE_PATTERN.fullmatch(field):
+        return "Trích nhận xét"
     raise GroundingEvidenceError("fact_field_unsupported")
 
 

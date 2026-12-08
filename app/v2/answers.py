@@ -1488,12 +1488,15 @@ def _model_item_field_priority(
         ),
         EvidenceKind.REVIEW: (
             "review_aspects",
+            "review_quote_1",
+            "review_quote_2",
             "sampled_average_rating",
             "sampled_review_count",
         ),
         EvidenceKind.TRUST: (
             "trust_limitation",
             "complaint_count",
+            "review_quote_1",
             "flagged_review_count",
             "sampled_review_count",
         ),
