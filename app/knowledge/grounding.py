@@ -665,6 +665,30 @@ def safe_exact_extract(
     return None
 
 
+_NOTE_ASIDES = ("#", "Nguồn", "Giới hạn", "http")
+_ENDS_WITH_INITIAL = re.compile(r"\b\w\.$")
+
+
+def readable_exact_extract(
+    text: str, *, max_chars: int = _MAX_PUBLIC_CLAIM_TEXT
+) -> str | None:
+    """Return the first whole sentence worth showing a shopper on its own.
+
+    Skips headings, source lists and limit notes, fragments under six words,
+    and pieces cut at an initial ("Donald T.").
+    """
+
+    for sentence in _sentence_segments(text.strip()):
+        if (
+            len(sentence) <= max_chars
+            and not sentence.startswith(_NOTE_ASIDES)
+            and len(sentence.split()) >= 6
+            and not _ENDS_WITH_INITIAL.search(sentence)
+        ):
+            return sentence
+    return None
+
+
 def _is_complete_extract(claim_text: str, source_text: str) -> bool:
     claim = claim_text.strip()
     source = source_text.strip()

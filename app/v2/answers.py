@@ -21,6 +21,7 @@ from app.knowledge.grounding import (
     GroundingEvidenceError,
     GroundingVerifier,
     KnowledgeEvidenceResolver,
+    readable_exact_extract,
     render_comparison_fact_claim,
     render_fact_claim,
     safe_exact_extract,
@@ -78,7 +79,10 @@ _MODEL_INSTRUCTIONS = (
     "explicit user criterion. Other knowledge claims are one "
     "sentence under 25 words and state a concrete request-relevant fact "
     "supported by the cited "
-    "excerpt, or its limitation; do not only restate a title. Keep essential "
+    "excerpt, or its limitation when nothing in it answers; do not only "
+    "restate a title, and do not restate a note's source list or limits "
+    "('Nguồn', 'Giới hạn') unless asked about the edition or translation. "
+    "Keep essential "
     "claims only (max 8). "
     "Required tuples (kind, subject, field) each need a matching supplied "
     "selector; do not leave them "
@@ -1081,7 +1085,7 @@ def _deterministic_draft(
     for index, excerpt in enumerate(evidence.excerpts, start=1):
         if excerpt.evidence_id in fact_evidence_ids:
             continue
-        extract = safe_exact_extract(excerpt.exact_text)
+        extract = readable_exact_extract(excerpt.exact_text)
         if extract is None:
             continue
         reference = references[excerpt.evidence_id]
@@ -1662,7 +1666,9 @@ def _keep_draft_claims(
     seen: set[tuple[object, ...]] = set()
     used_ids: set[str] = set()
     for claim in (*draft, *repaired):
-        if key(claim) in seen:
+        if key(claim) in seen or any(
+            _restates(claim, earlier) for earlier in merged
+        ):
             continue
         seen.add(key(claim))
         if claim.claim_id in used_ids:
@@ -1670,6 +1676,17 @@ def _keep_draft_claims(
         used_ids.add(claim.claim_id)
         merged.append(claim)
     return tuple(merged[:_MAX_PUBLIC_CLAIMS])
+
+
+def _restates(claim: CheckedClaim, earlier: CheckedClaim) -> bool:
+    """A source sentence said again in other words, on the same evidence."""
+
+    if claim.fact_ids or earlier.fact_ids or claim.evidence_ids != earlier.evidence_ids:
+        return False
+    words = set(re.findall(r"\w+", claim.text.casefold()))
+    other = set(re.findall(r"\w+", earlier.text.casefold()))
+    shared = len(words & other)
+    return shared >= 0.5 * min(len(words), len(other))
 
 
 def _tidy_fact_claims(

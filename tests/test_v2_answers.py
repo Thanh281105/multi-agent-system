@@ -18,6 +18,7 @@ from app.knowledge.grounding import (
     CheckedClaim,
     GroundingContractError,
     GroundingEvidenceError,
+    readable_exact_extract,
     safe_exact_extract,
 )
 from app.knowledge.v2_contracts import (
@@ -41,6 +42,7 @@ from app.v2.answers import (
     GroundedAnswerProducer,
     _answer_frame,
     _assemble_result,
+    _keep_draft_claims,
     _repair_fallback_reason,
     _tidy_fact_claims,
 )
@@ -1777,3 +1779,65 @@ async def test_a_long_note_reaches_the_model_whole_not_as_its_heading() -> None:
 def test_an_exact_extract_never_picks_a_bare_heading() -> None:
     text = "# 1Q84\n\n" + "Câu rất dài về nội dung sách. " * 40 + "\nTác giả: Murakami."
     assert safe_exact_extract(text, max_chars=200) == "Câu rất dài về nội dung sách."
+
+
+def test_a_repair_that_restates_a_kept_sentence_is_shown_once() -> None:
+    draft = (
+        CheckedClaim(
+            "claim_4",
+            "Truyện kể về Aomame và Tengo, hai nhân vật chính "
+            "có mạch truyện đan xen rồi dần gặp nhau.",
+            ("ev_1",),
+            "knowledge",
+        ),
+    )
+    repaired = (
+        CheckedClaim(
+            "claim_4",
+            "Truyện kể về Aomame và Tengo, hai nhân vật chính của tác phẩm.",
+            ("ev_1",),
+            "knowledge",
+        ),
+        CheckedClaim(
+            "claim_5", "Tên sách là cách chơi chữ với số 9.", ("ev_1",), "knowledge"
+        ),
+    )
+
+    merged = _keep_draft_claims(draft, repaired)
+
+    assert [claim.text for claim in merged] == [
+        draft[0].text,
+        "Tên sách là cách chơi chữ với số 9.",
+    ]
+
+
+def test_a_reworded_repair_on_the_same_note_is_shown_once() -> None:
+    kept = CheckedClaim(
+        "claim_1", "Truyện xoay quanh Aomame và Tengo.", ("ev_1",), "knowledge"
+    )
+    reworded = CheckedClaim(
+        "claim_2",
+        "Tác phẩm kể về hai nhân vật chính là Aomame và Tengo.",
+        ("ev_1",),
+        "knowledge",
+    )
+
+    assert _keep_draft_claims((kept,), (reworded,)) == (kept,)
+
+
+def test_a_shown_extract_skips_headings_source_lists_and_cut_initials() -> None:
+    note = (
+        "# Lincoln bàn về lãnh đạo\n\nSách quản trị của Donald T. Phillips rút "
+        "bài học lãnh đạo từ cách Lincoln dẫn dắt nước Mỹ qua Nội chiến.\n\n"
+        "Nguồn đã đọc: https://example.test/lincoln.\n"
+        "Giới hạn: không xác nhận bản dịch tiếng Việt đang bán."
+    )
+    sources_only = (
+        "Nguồn đã đọc: https://example.test/prince.\n"
+        "Giới hạn: không xác nhận bản dịch tiếng Việt đang bán."
+    )
+
+    assert readable_exact_extract(note) == (
+        "Phillips rút bài học lãnh đạo từ cách Lincoln dẫn dắt nước Mỹ qua Nội chiến."
+    )
+    assert readable_exact_extract(sources_only) is None
