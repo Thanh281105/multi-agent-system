@@ -45,7 +45,7 @@ CORPUS_V5 = (
     "cor_0d6288ba55d3ba8d972de158ac01d35803d5c03cca9f9f426afdfcd2ebe5",
     "idx_80fce3d9da6d288868d8f0ed7c9b9e9bf74cd5b140873fd5061f4d248128",
 )
-SPLIT_CORPUS = {"heldout8": CORPUS_V5, "heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
+SPLIT_CORPUS = {"heldout8": CORPUS_V5, "heldout8-r2": CORPUS_V5, "heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -130,6 +130,13 @@ SPLITS = {
     # Eighth held-out set, written blind after rules-v4 and the coverage check,
     # with knowledge facts only from the new books-v5 sections.
     "heldout8": (
+        HERE / "heldout8-cases.json",
+        "56c0de299085e44d30c09ca646b0cdfe1a2118675a6aa912fa08642a92cfa0c5",
+    ),
+    # heldout8 rerun after 7817e41: the first run was stopped at 210 of 480
+    # cells because the coverage check used the call a draft repair needed.
+    # Only error counts and the failing turns' messages were read.
+    "heldout8-r2": (
         HERE / "heldout8-cases.json",
         "56c0de299085e44d30c09ca646b0cdfe1a2118675a6aa912fa08642a92cfa0c5",
     ),
