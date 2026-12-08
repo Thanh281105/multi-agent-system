@@ -437,6 +437,9 @@ class PlanningContext(V2Contract):
     allowed_source_ids: frozenset[StableId] = frozenset()
     model_context: ModelContext = Field(default_factory=ModelContext)
     merchant_target: ResolvedMerchantTarget | None = None
+    # Catalog titles the latest message names without accents or quotes,
+    # found by the server so the model can restore the exact title.
+    named_titles: tuple[str, ...] = Field(default=(), max_length=3)
 
     @model_validator(mode="after")
     def validate_merchant_target(self) -> PlanningContext:
@@ -520,7 +523,8 @@ Wording for restated_request (combine as needed, one or two sentences):
 - A named book: put its title in double quotes as the shopper wrote it, \
 adding back Vietnamese accents if they were left out (giet con chim nhai -> \
 "Giết Con Chim Nhại"). Leave words like "cuốn", "sách", "bản bìa cứng" and \
-the question itself out of the quotes.
+the question itself out of the quotes. When the input lists catalog titles \
+the message names, the shopper means that book: quote that title exactly.
 - Otherwise a topic, genre or author name in double quotes, using the \
 shortest Vietnamese keyword ("lịch sử", "kinh tế", "thiếu nhi", "Nguyễn Nhật \
 Ánh"). Only one quoted keyword, except when comparing. A gift's receiver \
@@ -2622,7 +2626,8 @@ def _understanding_input(message: str, context: PlanningContext) -> str:
         for item in context.model_context.active_constraints
         if item.key in _REMEMBERED_LABELS and own.get(item.key) != item.value
     ]
-    if not earlier and not remembered:
+    titles = "; ".join(f'"{title[:200]}"' for title in context.named_titles)
+    if not earlier and not remembered and not titles:
         return current
     lines: list[str] = []
     if earlier:
@@ -2630,6 +2635,8 @@ def _understanding_input(message: str, context: PlanningContext) -> str:
         lines.extend(f"- {text}" for text in earlier)
     if remembered:
         lines.append("Điều kiện đang nhớ: " + "; ".join(remembered))
+    if titles:
+        lines.append(f"Tên sách trong danh mục mà tin nhắn nhắc tới: {titles}")
     lines.append(f"Tin nhắn mới nhất: {current}")
     return "\n".join(lines)
 

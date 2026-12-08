@@ -88,6 +88,38 @@ def _word_in(word: str, haystack: set[str]) -> bool:
     )
 
 
+def titles_named_in(message: str, names: Sequence[str]) -> tuple[str, ...]:
+    """Catalog titles a message names, accents and case ignored.
+
+    A title counts when one of its cores of three words or more appears as a
+    phrase in the message ("lu tre hu nhat qua dat 2"). A match inside a
+    longer match ("... Quả Đất" inside "... Quả Đất 2") is dropped.
+    """
+
+    padded = f" {fold_text(message)} "
+    matched: dict[str, str] = {}
+    for name in names:
+        cores = [
+            core
+            for core in _title_cores(name)
+            if len(core.split()) >= 3 and f" {core} " in padded
+        ]
+        if cores:
+            matched[name] = max(cores, key=len)
+    kept = [
+        name
+        for name, core in matched.items()
+        if not any(
+            core != other and f" {core} " in f" {other} "
+            for other in matched.values()
+        )
+    ]
+    kept.sort(key=lambda name: -len(matched[name]))
+    # "Bạch Dạ Hành (Tái Bản)" is shown as "Bạch Dạ Hành".
+    bare = (" ".join(_PARENTHETICAL.sub(" ", name).split()) for name in kept)
+    return tuple(dict.fromkeys(bare))[:3]
+
+
 def fuzzy_title_score(query: str, product: Product) -> float:
     """Score how well a free-text query names this product; 0 means no match.
 

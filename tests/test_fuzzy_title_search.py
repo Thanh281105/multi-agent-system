@@ -93,3 +93,19 @@ def test_a_topic_word_missing_from_the_category_does_not_match(
     from app.repositories.ecommerce import category_words_match
 
     assert not category_words_match(query, category)
+
+
+def test_titles_typed_without_accents_are_found_in_a_message() -> None:
+    from app.repositories.ecommerce import titles_named_in
+
+    names = [
+        "Lũ Trẻ Hư Nhất Quả Đất",
+        "Lũ Trẻ Hư Nhất Quả Đất 2",
+        "Bạch Dạ Hành (Tái Bản)",
+        "Tô Màu",
+    ]
+    message = "lu tre hu nhat qua dat 2 mua cho be lop 4 co dang tien ko"
+    assert titles_named_in(message, names) == ("Lũ Trẻ Hư Nhất Quả Đất 2",)
+    assert titles_named_in("bach da hanh noi ve gi", names) == ("Bạch Dạ Hành",)
+    # A two-word title ("Tô Màu") is too common to count as a named book.
+    assert titles_named_in("sach to mau cho be lop 1", names) == ()

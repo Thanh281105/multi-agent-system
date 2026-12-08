@@ -17,7 +17,7 @@ from app.contracts import AuthorizationContext, TaskStatus
 from app.knowledge.v2_contracts import ResolvedKnowledgeEvidence
 from app.models.budget import ProviderBudgetScope
 from app.models.product import Product
-from app.repositories.ecommerce import fold_text
+from app.repositories.ecommerce import fold_text, titles_named_in
 from app.shared.budget import (
     DEFAULT_MAX_GENERATION_CALLS,
     DEFAULT_MAX_PROVIDER_ATTEMPTS,
@@ -212,6 +212,9 @@ class V2ReadSupervisor:
         context: PlanningContext,
         deadline_monotonic: float,
     ) -> TurnComputation:
+        named = await asyncio.to_thread(self._titles_in_message, message)
+        if named:
+            context = context.model_copy(update={"named_titles": named})
         planned = await self.planner.plan(message, context)
         if self.state_store_factory is None:
             decision = self.router.route(planned, None, turn_id=turn_id)
@@ -347,6 +350,15 @@ class V2ReadSupervisor:
                 update={"memory": snapshot, "routing": decision}
             ),
         )
+
+    def _titles_in_message(self, message: str) -> tuple[str, ...]:
+        """Catalog titles typed without accents or quotes in the message."""
+
+        if any(mark in message for mark in '"“”'):
+            return ()
+        with self.session_factory() as session:
+            names = session.scalars(select(Product.name).distinct()).all()
+        return titles_named_in(message, names)
 
     def _titles_name(self, product_ids: tuple[int, ...], query: str) -> bool:
         """Whether every found book has the whole query in its title."""

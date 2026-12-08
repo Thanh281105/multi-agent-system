@@ -1129,3 +1129,14 @@ async def test_coverage_check_keeps_the_plan_when_nothing_is_missing() -> None:
     with provider_budget_scope(_budget_context()):
         planned = await planner.plan(message, _context())
         assert await planner.widen_plan(message, planned, _context()) is None
+
+
+def test_titles_found_by_the_server_are_shown_to_the_model() -> None:
+    from app.v2.planning import _understanding_input
+
+    context = _context().model_copy(
+        update={"named_titles": ("Lũ Trẻ Hư Nhất Quả Đất 2",)}
+    )
+    text = _understanding_input("lu tre hu nhat qua dat 2 co dang tien ko", context)
+    assert '"Lũ Trẻ Hư Nhất Quả Đất 2"' in text
+    assert text.endswith("Tin nhắn mới nhất: lu tre hu nhat qua dat 2 co dang tien ko")
