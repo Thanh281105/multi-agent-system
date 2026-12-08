@@ -10,6 +10,7 @@ Hai bộ câu hỏi:
 - ``heldout4-after-fix``: cùng bộ thứ tư, chạy lại sau các sửa lỗi chọn từ lỗi của chính bộ này (không sạch).
 - ``heldout3-after-fix``: bộ thứ ba chạy lại sau a0106f2 (sửa chọn từ lỗi bộ thứ tư; bộ thứ ba đã được đọc cho ad99bdd).
 - ``heldout5``: bộ held-out thứ năm, soạn mù sau a0106f2 và 1e183e7, hỏi trên kho books-v4.
+- ``heldout8``: bộ held-out thứ tám, soạn mù sau rules-v4, hỏi trên kho books-v5.
 - ``test-rerun``: bộ kiểm tra cũ của 2026-12-02, chạy lại để so trước/sau trên
   cùng câu hỏi (bộ này đã được xem khi sửa lỗi nên không còn là held-out).
 
@@ -39,7 +40,12 @@ CORPUS_V4 = (
     "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
     "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
 )
-SPLIT_CORPUS = {"heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
+# books-v5 corpus (same 170/200 titles, fuller notes) published on 2026-12-08.
+CORPUS_V5 = (
+    "cor_0d6288ba55d3ba8d972de158ac01d35803d5c03cca9f9f426afdfcd2ebe5",
+    "idx_80fce3d9da6d288868d8f0ed7c9b9e9bf74cd5b140873fd5061f4d248128",
+)
+SPLIT_CORPUS = {"heldout8": CORPUS_V5, "heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -120,6 +126,12 @@ SPLITS = {
     "heldout6-latest": (
         HERE / "heldout6-cases.json",
         "23d7e1cfa0eedcc4d15fa8973c51e9993ad8ea0dc849d52d25c08538fb21724e",
+    ),
+    # Eighth held-out set, written blind after rules-v4 and the coverage check,
+    # with knowledge facts only from the new books-v5 sections.
+    "heldout8": (
+        HERE / "heldout8-cases.json",
+        "56c0de299085e44d30c09ca646b0cdfe1a2118675a6aa912fa08642a92cfa0c5",
     ),
     "test-rerun": (
         ROOT / "evaluation" / "hybrid-20261202" / "test-cases.json",
