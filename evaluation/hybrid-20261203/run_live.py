@@ -45,7 +45,7 @@ CORPUS_V5 = (
     "cor_0d6288ba55d3ba8d972de158ac01d35803d5c03cca9f9f426afdfcd2ebe5",
     "idx_80fce3d9da6d288868d8f0ed7c9b9e9bf74cd5b140873fd5061f4d248128",
 )
-SPLIT_CORPUS = {"heldout8": CORPUS_V5, "heldout8-r2": CORPUS_V5, "heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
+SPLIT_CORPUS = {"heldout8": CORPUS_V5, "heldout8-r2": CORPUS_V5, "heldout8-r3": CORPUS_V5, "heldout5": CORPUS_V4, "heldout6": CORPUS_V4, "heldout7": CORPUS_V4, "heldout6-fix": CORPUS_V4, "heldout7-fix": CORPUS_V4, "heldout6-latest": CORPUS_V4}
 SPLITS = {
     "heldout": (
         HERE / "heldout-cases.json",
@@ -137,6 +137,13 @@ SPLITS = {
     # cells because the coverage check used the call a draft repair needed.
     # Only error counts and the failing turns' messages were read.
     "heldout8-r2": (
+        HERE / "heldout8-cases.json",
+        "56c0de299085e44d30c09ca646b0cdfe1a2118675a6aa912fa08642a92cfa0c5",
+    ),
+    # heldout8 rerun after e21d1e4 (long notes reached the model as their
+    # heading only). One repetition. The r2 answers and gold facts of about 10
+    # failing cases were read while finding that bug, so this is no longer blind.
+    "heldout8-r3": (
         HERE / "heldout8-cases.json",
         "56c0de299085e44d30c09ca646b0cdfe1a2118675a6aa912fa08642a92cfa0c5",
     ),
