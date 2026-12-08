@@ -34,6 +34,11 @@ CORPORA = {
         "cor_213413af248260df767b1e1dd5d993b668c1155c47702f253a6cc9a76cf9",
         "idx_d33e113a319731aeb7f585e7cd8e8f61da0325f8736227a21338e3cf48d4",
     ),
+    # books-v5: the same sources with fuller notes, published 2026-12-08.
+    "books-v5": (
+        "cor_0d6288ba55d3ba8d972de158ac01d35803d5c03cca9f9f426afdfcd2ebe5",
+        "idx_80fce3d9da6d288868d8f0ed7c9b9e9bf74cd5b140873fd5061f4d248128",
+    ),
 }
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))

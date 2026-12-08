@@ -1,0 +1,2349 @@
+{
+  "schema_version": "1.0",
+  "corpus_name": "books",
+  "corpus_version": "books-v5-20261208",
+  "catalog_source_commit": "b7df1cc420127e31449a777204411bf6844f5b65",
+  "catalog_book_count": 200,
+  "mappings": [
+    {
+      "product_id": 1,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Bộ Truyện Tranh Gieo Hạt Cùng Vĩ Nhân (Tập 1-10)",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 2,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+      ],
+      "work_identifier": "work_bill_marriott_success_is_never_final_dale_van_atta",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); nhan đề song song '= Bill Marriott: Success is never final', tác giả Dale Van Atta, Lê Khánh Toàn và Nguyễn Ngọc Anh dịch, NXB Thế giới 2021, 557 tr., tủ sách Những doanh nhân vĩ đại.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 3,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo"
+      ],
+      "work_identifier": "work_heaven_official_s_blessing_tian_guan_ci_fu_mac_huong_dong_khuu_mo_xiang_tong_xiu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 4,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_grandpa_s_great_escape_david_walliams"
+      ],
+      "work_identifier": "work_grandpa_s_great_escape_david_walliams",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 5,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_byakuyako_journey_under_the_midnight_sun_higashino"
+      ],
+      "work_identifier": "work_byakuyako_journey_under_the_midnight_sun_higashino_keigo_keigo_higashino",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 6,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_nhat_ky_tarot_brigit_esselmont"
+      ],
+      "work_identifier": "work_nhat_ky_tarot_brigit_esselmont",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Brigit Esselmont, Thuý Hiền dịch, NXB Thế giới, tái bản 2022, 326 tr. Biểu ghi không ghi tên gốc tiếng Anh.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 7,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh"
+      ],
+      "work_identifier": "work_tong_on_ngu_phap_tieng_anh_trang_anh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi bộ sách ghi nhan đề 'Tổng ôn ngữ pháp tiếng Anh: Dành cho học sinh, sinh viên, người đi làm...', tác giả Trang Anh, gồm T.1 (315 tr.) và T.2 (295 tr.), NXB Hồng Đức 2025.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 8,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le"
+      ],
+      "work_identifier": "work_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tiêu đề Kinh Dịch Đạo Của Người Quân Tử, tác giả Nguyễn Hiến Lê, NXB Văn Học 2007, chủ đề triết học, Kinh Dịch",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 9,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_gia"
+      ],
+      "work_identifier": "work_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_giam_can_nguyen_quynh_nga",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề 'Eat clean: Thực đơn 14 ngày thanh lọc cơ thể và giảm cân', tác giả Nguyễn Quỳnh Nga và Deto Concept, NXB Thế giới, tái bản 2022, 157 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 10,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo 10 Cuốn: Chuyện Xóm Gà",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 11,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 12,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_p"
+      ],
+      "work_identifier": "work_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_phan",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Linh Phan, NXB Lao động 2021, 230 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 13,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+      ],
+      "work_identifier": "work_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_svaku_devojcicu_violeta_babic",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã truy vấn trực tiếp bản ghi Open Library (API JSON của work OL19979369W và edition OL27159520M): xác nhận nhan đề 'Cẩm nang con gái = a book for every girl', tác giả Violeta Babić, NXB Trẻ – First News, 2011, 151 trang. Open Library cũng có bản tiếng Serbia 'Knjiga za svaku devojčicu' của cùng tác giả (OL28170401W).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 14,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe"
+      ],
+      "work_identifier": "work_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe_diem_cao_trong_mon_toan_do_minh_triet",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Đỗ Minh Triết, NXB Thế giới, tái bản 2021, 233 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 15,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kinder_und_hausmarchen_jacob_grimm"
+      ],
+      "work_identifier": "work_kinder_und_hausmarchen_jacob_grimm",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 16,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kinder_und_hausmarchen_jacob_grimm"
+      ],
+      "work_identifier": "work_kinder_und_hausmarchen_jacob_grimm",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 17,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_luyen_nho_3300_chu_han_tap_1_pham_duong_chau"
+      ],
+      "work_identifier": "work_luyen_nho_3300_chu_han_tap_1_pham_duong_chau",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: search snippet from exact URL: Luyện nhớ 3300 chữ Hán T.1, Phạm Dương Châu, Bùi Ngọc Anh chủ biên, H.: Thanh niên, 2020, 302 trang, 26 bài học, 214 bộ thủ (không mở được trang trực tiếp: HTTP 400)",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 18,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_18_kim_sungmi"
+      ],
+      "work_identifier": "work_product_18_kim_sungmi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Hàn: 돼지꿈', tác giả Kim Sungmi, Hà Linh dịch, NXB Hà Nội 2021, 40 tr., tranh màu.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 19,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn"
+      ],
+      "work_identifier": "work_30_days_of_sex_talks_empowering_your_child_with_knowledge_of_sexual_intimacy_educate_and_empower_kids",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Anh: 30 days of sex talks...', tác giả Educate and Empower Kids, Phương Linh dịch, NXB Dân trí, tái bản 2024, 318 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 20,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+      ],
+      "work_identifier": "work_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả. Bản ghi BnF là tuyển tập 4 tác phẩm của Thu Giang Nguyễn Duy Cần, trong đó có Cái dũng của thánh nhân (NXB Trẻ, 2019).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 21,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 22,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_t"
+      ],
+      "work_identifier": "work_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_tue_an",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề 'Từ bạn đời đến bạn đạo, T.1: Yêu trong tỉnh thức', tác giả Tuệ An, NXB Dân trí, tái bản lần 3 năm 2022, 239 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 23,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+      ],
+      "work_identifier": "work_ngu_phap_tieng_anh_mai_lan_huong",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Mai Lan Hương và Nguyễn Thanh Loan, NXB Dân trí, tái bản 2026, 279 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 24,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+      ],
+      "work_identifier": "work_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_hoc_he_khong_chuyen_ly_luan_chi_mach_quang_thang_chu_bien",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tựa, chủ biên Mạch Quang Thắng, 272 trang, 6/2021, 6 chương; trang không nêu Bộ Giáo dục và Đào tạo là đơn vị biên soạn",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 25,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_1q84_haruki_murakami"
+      ],
+      "work_identifier": "work_1q84_haruki_murakami",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 26,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Tiếng Hàn Tổng Hợp Sơ Cấp 1 Dành Cho Người Việt Nam Bản In Màu - Học Kèm App",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 27,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Giáo Trình Chuẩn HSK 4 Bài Học và Giáo Trình Chuẩn HSK 4 Bài Tập ( Tặng Kèm Viết )",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 28,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi"
+      ],
+      "work_identifier": "work_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi_goc_nhin_khoa_hoc_toan_dien_va_ho_cong_hoai_phuong",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Hồ Công Hoài Phương, NXB Dân trí 2021, 346 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 29,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_coding_for_beginners_using_python_louie_stowell"
+      ],
+      "work_identifier": "work_coding_for_beginners_using_python_louie_stowell",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả. Việc bản Việt là bản dịch của cuốn này là suy đoán dựa trên tác giả và chủ đề.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 30,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kinh_dich_ngo_tat_to"
+      ],
+      "work_identifier": "work_kinh_dich_ngo_tat_to",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả. Bản ghi ghi Kinh dịch (Khai Trí, 1963) tác giả Ngô Tất Tố.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 31,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_n"
+      ],
+      "work_identifier": "work_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_nhu_y",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi ghi tác giả Nguyễn Như Ý, Trần Thị Bích Dung, Trần Bá Thọ và Nguyễn Hoàng Bảo (có tên TS. Nguyễn Hoàng Bảo), ĐTTS Trường Đại học Kinh tế TP.HCM, NXB Kinh tế TP.HCM, tái bản lần 12 năm 2018, 299 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 32,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_essential_words_for_the_ielts_lin_lougheed"
+      ],
+      "work_identifier": "work_essential_words_for_the_ielts_lin_lougheed",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả. Trang S&S là bản IELTS Essential Words của Lin Lougheed; chưa xác nhận trực tiếp từ trang Barron's.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 33,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Bộ Ehon song ngữ Anh Việt 10 cuốn - Cho bé 0-6 tuổi - Bộ sách nuôi dưỡng tâm hồn bé",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 34,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_tao_te_ching_daodejing_lao_tu_laozi"
+      ],
+      "work_identifier": "work_tao_te_ching_daodejing_lao_tu_laozi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 35,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+      ],
+      "work_identifier": "work_real_food_for_pregnancy_the_science_and_wisdom_of_optimal_prenatal_nutrition_lily_nichols",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Anh: Real food for pregnancy...', nhan đề và phụ đề khớp, tác giả Lily Nichols, Thảo Hà dịch, NXB Thanh niên - 1980 Books 2021, 355 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 36,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_se_co_cach_dung_lo_tue_nghi"
+      ],
+      "work_identifier": "work_se_co_cach_dung_lo_tue_nghi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề '= There will be a way', tác giả Tuệ Nghi (tên thật Phan Thanh Bảo Ngọc), NXB Văn học, tái bản lần 19 năm 2019, 189 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 37,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_21_nguyen_tac_tu_do_tai_chinh_brian_tracy"
+      ],
+      "work_identifier": "work_21_nguyen_tac_tu_do_tai_chinh_brian_tracy",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tựa 21 nguyên tắc tự do tài chính, tác giả Brian Tracy, dịch giả Chung Quý, NXB Công Thương; trang không nêu tên gốc tiếng Anh",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 38,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_little_women_prh"
+      ],
+      "work_identifier": "work_little_women_louisa_may_alcott",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 39,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_mummy_mummy_where_are_you_giuliano_ferri"
+      ],
+      "work_identifier": "work_mummy_mummy_where_are_you_giuliano_ferri",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); phụ đề 'Sách lật tương tác song ngữ 0 - 3 tuổi', trường 500 ghi 'Tên sách nguyên bản: Mummy, Mummy, Where are you?', tác giả Giuliano Ferri, NXB Hà Nội - Nhã Nam 2020, 19 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 40,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 41,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 42,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 43,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi"
+      ],
+      "work_identifier": "work_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_viet_chu_danh_cho_nguoi_hoc_viet_nguyen_thuy_dung",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Nguyễn Thuỳ Dung, NXB Thế giới 2021, 207 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 44,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_an_dam_khong_phai_la_cuoc_chien_me_ong_bong"
+      ],
+      "work_identifier": "work_an_dam_khong_phai_la_cuoc_chien_me_ong_bong",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Mẹ Ong Bông, Hachun Lyonnet, Bubu Hương, NXB Lao động, in lần 27 năm 2023, 387 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 45,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_beating_the_street_peter_lynch"
+      ],
+      "work_identifier": "work_beating_the_street_peter_lynch",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả. Việc bản Việt là bản dịch của sách này là suy đoán (danh mục chỉ ghi John Rothchild).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 46,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+      ],
+      "work_identifier": "work_the_way_of_the_white_clouds_lama_anagarika_govinda",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Kết quả tìm kiếm (không mở trang trực tiếp) hiển thị trang này; nội dung xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 47,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+      ],
+      "work_identifier": "work_product_47_chung_ju_yung_chung_ju_yung",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã truy vấn bản ghi Open Library (work OL19981259W, edition OL27161399M): nhan đề 'Không bao giờ là thất bại! tất cả là thử thách – người sáng lập tập đoàn Hyundai', Chung Ju Yung, người dịch Lê Huy Khoa, First News – NXB Trẻ, 2012. Đã mở thêm vi.wikipedia.org/wiki/Chung_Ju-yung: mục Tác phẩm ghi tên sách kèm nhan đề gốc 시련은 있어도 실패는 없다.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 48,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_48_giao_giao"
+      ],
+      "work_identifier": "work_product_48_giao_giao",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi tập 1 'Sát nhân thế thân' ghi tên sách tiếng Trung 赠你一夜星空, tác giả Giảo Giảo, Hàn Vũ Phi dịch, NXB Dân trí 2021, 484 tr.; thư viện có biểu ghi bộ sách.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 49,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_magie_et_religion_annamites_paul_giran"
+      ],
+      "work_identifier": "work_magie_et_religion_annamites_paul_giran",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Trang không mở được qua fetch (socket closed); đoạn trích kết quả tìm kiếm từ đúng URL này liệt kê 'Magie et religion annamites' (A. Challamel, 1912) của Paul Giran.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 50,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+      ],
+      "work_identifier": "work_bay_thanh_hung_gian_2_vi_ngu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang trên nhanam.vn: tiêu đề 'Review sách: BẢY THANH HUNG GIẢN 2 – Vĩ Ngư' (mục review độc giả do Nhã Nam đăng). Đoạn trích tìm kiếm từ trang sản phẩm tập 1 trên nhanam.vn cho thấy dịch giả Hàn Vũ Phi, NXB Hà Nội, 2021. Trang mở được không ghi phụ đề tập 2 và không ghi nhan đề gốc tiếng Trung.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 51,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_start_up_nation_hachette"
+      ],
+      "work_identifier": "work_start_up_nation_dan_senor_saul_singer",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 52,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_becoming_prh"
+      ],
+      "work_identifier": "work_becoming_michelle_obama",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 53,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+      ],
+      "work_identifier": "work_rung_cam_dau_doi_le_quoc_trieu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Lê Quốc Triều, minh hoạ Thông Nguyễn, NXB Văn học 2021, 76 tr., phiên bản bìa cứng.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 54,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+      ],
+      "work_identifier": "work_song_don_gian_cho_minh_thanh_than_shunmyo_masuno",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: nêu tựa, tác giả Shunmyo Masuno (thiền sư, trụ trì chùa Kenkoji, nhà thiết kế vườn Nhật, sinh 1953); trang không nêu tên gốc tiếng Nhật",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 55,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_gojussenchi_no_isshou_shirakawa_gin"
+      ],
+      "work_identifier": "work_gojussenchi_no_isshou_shirakawa_gin",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: dòng '50cm một cuộc đời' ghi tựa gốc ゴジュッセンチの一生, tác giả Shirakawa Gin, NXB Nhật ASCII Media Works, phát hành VN: Kim Đồng. Trang Kim Đồng (nxbkimdong.com.vn) chỉ xác nhận boxset 3 quyển, không nêu tác giả",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 56,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_a_book_for_every_boy_violeta_babic"
+      ],
+      "work_identifier": "work_a_book_for_every_boy_violeta_babic",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); nhan đề song song '= A book for every boy', tác giả Violeta Babić, minh hoạ Ana Grigorjev, Ánh Tuyết dịch, NXB TP. Hồ Chí Minh, tái bản lần 12 năm 2021, 135 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 57,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_practical_drucker_applying_the_wisdom_of_the_w"
+      ],
+      "work_identifier": "work_the_practical_drucker_applying_the_wisdom_of_the_world_s_greatest_management_thi_william_a_cohen",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy đoạn trích kết quả tìm kiếm từ đúng URL (không fetch); việc đối chiếu tên tiếng Việt với tên gốc là suy luận từ tên và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 58,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "The catalog record is a milk multipack rather than a bibliographic work."
+    },
+    {
+      "product_id": 59,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_social_contract_gutenberg"
+      ],
+      "work_identifier": "work_the_social_contract_jean_jacques_rousseau",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 60,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_the_prince_gutenberg"
+      ],
+      "work_identifier": "work_the_prince_niccolo_machiavelli",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 61,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_charlotte_s_web_e_b_white"
+      ],
+      "work_identifier": "work_charlotte_s_web_e_b_white",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên sách, tác giả E. B. White, minh họa Garth Williams.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 62,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_healing_from_hidden_abuse_shannon_thomas"
+      ],
+      "work_identifier": "work_healing_from_hidden_abuse_shannon_thomas",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Anh: Healing from hidden abuse', tác giả Shannon Thomas, Trương Tuấn dịch, NXB Dân trí 2025, 327 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 63,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_astrology_for_dummies_rae_orion"
+      ],
+      "work_identifier": "work_astrology_for_dummies_rae_orion",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang của nhà xuất bản, xác nhận tên sách và tác giả Rae Orion.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 64,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan"
+      ],
+      "work_identifier": "work_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page (JSON bản ghi work + kết quả tìm kiếm): tên 'Vừa nhắm mắt vừa mở cửa sổ', tác giả OL7608748A (ghi 'Ngọc Thuần Nguyễn'), chủ đề Vietnamese Short stories, NXB Trẻ 2012",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 65,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo 2 cuốn Giáo Trình Hán Ngữ (Sách học Tiếng Trung dành cho người Việt) Giáo Trình Hán Ngữ Tập 1 + Giáo Trình Hán Ngữ Tập 2 (Phiên bản mới - Học bằng App McBooks)",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 66,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+      ],
+      "work_identifier": "work_the_diamond_cutter_the_buddha_on_managing_your_business_and_your_life_geshe_michael_roach",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang nhà xuất bản gốc, xác nhận tên sách và các tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 67,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_c"
+      ],
+      "work_identifier": "work_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_cap_trung_cap_tuan_kiet",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề 'Trình độ sơ cấp - trung cấp', Tuấn Kiệt biên soạn, Quang Vinh hiệu đính, NXB Thanh niên 2023, 292 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 68,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_einstein_simon_schuster"
+      ],
+      "work_identifier": "work_einstein_his_life_and_universe_walter_isaacson",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 69,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+      ],
+      "work_identifier": "work_mystiques_et_magiciens_du_tibet_with_mystics_and_magicians_in_tibet_alexandra_david_neel",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên gốc tiếng Pháp (Plon, 1929) và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 70,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Sách Thành thạo Tin học văn phòng",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 71,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_devotion_suspect_x_macmillan"
+      ],
+      "work_identifier": "work_the_devotion_of_suspect_x_keigo_higashino",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 72,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_how_to_draw_almost_everything_an_illustrated_sourc"
+      ],
+      "work_identifier": "work_how_to_draw_almost_everything_an_illustrated_sourcebook_chika_miyata",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang nhà xuất bản, xác nhận tên sách và tác giả Chika Miyata.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 73,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+      ],
+      "work_identifier": "work_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung_nam_2022_quoc_hoi_nuoc_chxhcn_viet_nam",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy đoạn trích tìm kiếm từ đúng URL tệp đính kèm này: 'Luật Doanh nghiệp 2020', Luật số 59/2020/QH14. Trang vbpl.vn khi mở chỉ hiện màn hình đang tải, không đọc được nội dung.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 74,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+      ],
+      "work_identifier": "work_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nuoc_chxhcn_viet_nam",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy đoạn trích tìm kiếm từ đúng URL tệp PDF này: bản Công báo đăng Bộ luật Tố tụng dân sự, Luật số 92/2015/QH13 ngày 25/11/2015. Trang vbpl.vn khi mở chỉ hiện màn hình đang tải.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 75,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff"
+      ],
+      "work_identifier": "work_khi_moi_diem_tua_deu_mat_marci_shimoff",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page (JSON bản ghi work): tên 'Khi mọi điểm tựa đều mất', tác giả Marci Shimoff (OL2732823A), ngôn ngữ vie, NXB Tổng hợp TP.HCM và First News, chủ đề Self-realization; Happiness, mô tả về hạnh phúc",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 76,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_7_habits_simon_schuster"
+      ],
+      "work_identifier": "work_the_7_habits_of_highly_effective_people_stephen_r_covey",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 77,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+      ],
+      "work_identifier": "work_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_white_cat_shizun_nhuc_bao_bat_cat_nhuc_rou_bao_bu_chi_rou",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang loạt sách: xác nhận 'The Husky and His White Cat Shizun: Erha He Ta De Bai Mao Shizun (Novel)', tác giả Rou Bao Bu Chi Rou, Seven Seas, 11 tập, thể loại tiên hiệp đam mỹ. Open Library có bản ghi Vol. 3 (OL27687396W). Tên tiếng Việt là bản dịch sát nghĩa của nhan đề, tên tác giả là phiên âm Hán Việt; không có trang nào ghi trực tiếp bản tiếng Việt.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 78,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_phoenix_project_it_revolution"
+      ],
+      "work_identifier": "work_the_phoenix_project_gene_kim_kevin_behr_george_spafford",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 79,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_maturity_the_responsibility_of_being_oneself_osho"
+      ],
+      "work_identifier": "work_maturity_the_responsibility_of_being_oneself_osho",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Open Library, xác nhận tên sách; tác giả ghi là Bhagwan Rajneesh (tức Osho).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 80,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_sapiens_author"
+      ],
+      "work_identifier": "work_sapiens_yuval_noah_harari",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 81,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_to_binh_yen_ve_hanh_phuc_kulzsc"
+      ],
+      "work_identifier": "work_to_binh_yen_ve_hanh_phuc_kulzsc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang: thư mục ghi 'Painting Peace, Drawing Happiness', tác giả Kulzsc, NXB Phụ Nữ Việt Nam, 2022. Trang hiển thị tên dịch tiếng Anh, không hiện nhan đề tiếng Việt; việc khớp dựa trên tên tác giả, nhà xuất bản và nghĩa của nhan đề.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 82,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_82_ma_vi"
+      ],
+      "work_identifier": "work_product_82_ma_vi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi tập 2 ghi tên sách tiếng Trung 捡了东西的狼, truyện tranh, tác giả Ma Vĩ, Hana dịch, NXB Hà Nội 2025, 184 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 83,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+      ],
+      "work_identifier": "work_why_we_want_you_to_be_rich_two_men_one_message_donald_j_trump",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên sách, hai tác giả Trump và Kiyosaki, năm 2006.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 84,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_u_mot_mien_thom_vu_thuong"
+      ],
+      "work_identifier": "work_u_mot_mien_thom_vu_thuong",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang: ghi 'Ủ một miền thơm | Vũ Thượng' kèm giới thiệu ngắn; trang không ghi nhà xuất bản và năm.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 85,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Bộ Sách Khởi Nghiệp Kinh Doanh Online - Marketing và Bán Hàng Hiệu Quả Với Thương Mại Điện Tử Tại Việt Nam",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 86,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian"
+      ],
+      "work_identifier": "work_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian_tu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang sản phẩm: nhan đề 'Trúc thư dao 2 – Nước Tần gió nổi cung đình', tác giả Văn Giản Tử, dịch giả Tố Hinh, 648 trang, phát hành 2022. Mục nhà xuất bản ghi 'Đang cập nhật'; không có nhan đề gốc.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 87,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_tuong_ve_huu_nguyen_huy_thiep"
+      ],
+      "work_identifier": "work_tuong_ve_huu_nguyen_huy_thiep",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang; trang nói về bộ phim 1988 chuyển thể từ truyện ngắn cùng tên của Nguyễn Huy Thiệp, nên chỉ xác nhận truyện và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 88,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_detective_is_already_dead_nigozyu"
+      ],
+      "work_identifier": "work_the_detective_is_already_dead_nigozyu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tác giả Nigojū và tên gốc.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 89,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_saga_no_gabai_baachan_shimada_yoshichi"
+      ],
+      "work_identifier": "work_saga_no_gabai_baachan_shimada_yoshichi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở bản ghi; đây là bản dịch tiếng Trung '佐賀的超級阿嬤' ghi tác giả 島田洋七 (Shimada Yoshichi), nên xác nhận tác phẩm và tác giả qua bản dịch.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 90,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 91,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+      ],
+      "work_identifier": "work_python_lap_trinh_thuat_toan_bui_viet_ha",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Bùi Việt Hà, NXB Đại học Quốc gia Hà Nội 2022, 178 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 92,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_quy_an_truong_le"
+      ],
+      "work_identifier": "work_quy_an_truong_le",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi tập 1 ghi tác giả Trường Lê (tên thật Lê Bá Trường), NXB Dân trí 2023, 377 tr., Tủ sách Kinh dị; tập 2 có 365 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 93,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+      ],
+      "work_identifier": "work_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tung_hinh_su_luat_so_02_2021_qh1_quoc_hoi_nuoc_cong_hoa_xa_hoi_chu_nghia",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang văn bản trên Cổng Thông tin điện tử Chính phủ: xác nhận Luật số 02/2021/QH15 do Quốc hội ban hành ngày 12/11/2021, hiệu lực từ 01/12/2021, sửa đổi, bổ sung Bộ luật Tố tụng hình sự. Mục lục Thư viện Quốc gia cũng có sách 'Bộ luật Tố tụng hình sự (sửa đổi, bổ sung năm 2021)' (bản NXB Lao động, 2025).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 94,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+      ],
+      "work_identifier": "work_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulzsc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Kulzsc, NXB Phụ nữ Việt Nam 2022, 150 tr., tranh vẽ.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 95,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+      ],
+      "work_identifier": "work_once_i_was_very_very_scared_chandra_ghosh_ippen",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi ghi 'Tên sách tiếng Anh: Once I was very very scared', tác giả Chandra Ghosh Ippen, NXB Dân trí 2022, 63 tr. Đã mở thêm trang của Piplo Productions (đơn vị xuất bản của tác giả, piploproductions.com/stories) ghi bản tiếng Việt do Nhã Nam phát hành.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 96,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_socrates_express_simon_schuster"
+      ],
+      "work_identifier": "work_the_socrates_express_eric_weiner",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 97,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+      ],
+      "work_identifier": "work_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mishima_yomu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ xem đoạn trích kết quả tìm kiếm từ đúng URL này (fetch bị chuyển hướng): xác nhận tác giả Yomu Mishima và tên tác phẩm.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 98,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+      ],
+      "work_identifier": "work_la_methode_rose_premiere_annee_de_piano_ernest_van_de_velde",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở bản ghi, xác nhận tên và tác giả Ernest Van de Velde (1862-1951).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 99,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_show_your_work_alphabooks"
+      ],
+      "work_identifier": "work_show_your_work_austin_kleon",
+      "edition_identifier": null,
+      "mapping_evidence": "Alpha Books explicitly links the Vietnamese title to Show Your Work! and names Austin Kleon; no unique printing or ISBN is established.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 100,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 101,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_flour_water_salt_yeast_prh"
+      ],
+      "work_identifier": "work_flour_water_salt_yeast_ken_forkish",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 102,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_psychologie_du_peuple_annamite_paul_giran"
+      ],
+      "work_identifier": "work_psychologie_du_peuple_annamite_paul_giran",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đoạn trích kết quả tìm kiếm từ đúng URL liệt kê 'Psychologie du peuple annamite' (E. Leroux, 1904) của Paul Giran; một bài báo của Đại học Sư phạm TP.HCM nhắc bản tiếng Việt 'Tâm lí dân tộc An Nam'.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 103,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_age_of_faith_the_story_of_civilization_vol_iv"
+      ],
+      "work_identifier": "work_the_age_of_faith_the_story_of_civilization_vol_iv_will_durant",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đoạn trích kết quả tìm kiếm từ đúng URL trang nhà xuất bản xác nhận tên và tác giả (không fetch).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 104,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+      ],
+      "work_identifier": "work_best_new_true_crime_stories_small_towns_mitzi_szereto_chu_bien",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Dịch từ nguyên bản tiếng Anh: The best new true crimes small towns', tác giả Mitzi Szereto, An Trạch dịch, NXB Dân trí 2023, 286 tr., Tủ sách Kinh dị.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 105,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 106,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_a_place_of_greater_safety_hilary_mantel"
+      ],
+      "work_identifier": "work_a_place_of_greater_safety_hilary_mantel",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tiểu thuyết và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 107,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_107_tuong_tu_boi"
+      ],
+      "work_identifier": "work_product_107_tuong_tu_boi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi tập 1 ghi tên sách tiếng Trung 我死对头终于破产了, tác giả Tương Tử Bối, Thu Phương Lê dịch, NXB Hà Nội 2022, 436 tr.; tập 2 có 452 tr. Bộ có tập 3.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 108,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_morisaki_nlv"
+      ],
+      "work_identifier": "work_morisaki_shoten_no_hibi_satoshi_yagisawa",
+      "edition_identifier": null,
+      "mapping_evidence": "National Library of Vietnam bibliography PDF page 177 (viewer index 176), entry 2217, links the Vietnamese title and author to the Japanese source title; the page-count mismatch leaves the edition unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 109,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_vietnam_and_the_chinese_model_a_comparative_study"
+      ],
+      "work_identifier": "work_vietnam_and_the_chinese_model_a_comparative_study_of_nguyen_and_ch_ing_civil_gov_alexander_barton_woodside",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy kết quả tìm kiếm: tiêu đề trang nêu đủ tên sách, tác giả, Harvard University Press 1971; chưa mở trang. Đây là trang điểm sách, không phải trang của nhà xuất bản sách (nguồn yếu).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 110,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Sách Không Phải Sói Nhưng Cũng Đừng Là Cừu + Thao Túng Tâm Lý (Bộ 2 Cuốn)",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 111,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_karaoke_iko_yama_wayama"
+      ],
+      "work_identifier": "work_karaoke_iko_yama_wayama",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận manga và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 112,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom"
+      ],
+      "work_identifier": "work_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, phụ đề 'Trưởng thành theo hệ 4.0', tác giả Bloom, NXB Văn học 2022, 214 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 113,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_113_muc_qua"
+      ],
+      "work_identifier": "work_product_113_muc_qua",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); biểu ghi ghi tên sách tiếng Trung 疯人说: 精神病院医生手记, tác giả Mục Qua, Tú Phương dịch, NXB Thanh niên 2023, 439 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 114,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_even_if_this_love_disappears_from_the_world_tonigh"
+      ],
+      "work_identifier": "work_even_if_this_love_disappears_from_the_world_tonight_misaki_ichijo",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Yen Press, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 115,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 116,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+      ],
+      "work_identifier": "work_midas_touch_why_some_entrepreneurs_get_rich_and_why_most_don_t_donald_j_trump",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề 'Chạm tay hoá vàng: Tại sao một số doanh nhân trở nên giàu có - Còn những người khác thì không?', tác giả Donald J. Trump và Robert T. Kiyosaki, NXB Trẻ, in lần 9 năm 2022, 338 tr. Biểu ghi không ghi tên gốc; tên gốc Midas Touch được đối chiếu qua Open Library (Trump, Kiyosaki, 2011) và phụ đề trùng nghĩa.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 117,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+      ],
+      "work_identifier": "work_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_truc_dan_dung_mien_nam_tu_cuoi_th_truong_tran_trung_hieu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, nhóm tác giả, NXB Thế giới 2022, 286 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 118,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+      ],
+      "work_identifier": "work_do_thi_linh_di_nguyen_ngoc_thach",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, thể loại truyện ngắn, tác giả Nguyễn Ngọc Thạch, NXB Hội Nhà văn 2022, 287 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 119,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi"
+      ],
+      "work_identifier": "work_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi_rou_nhuc_bao_bat_cat_nhuc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Không mở được nội dung trang; chỉ thấy tiêu đề trang trong kết quả tìm kiếm. Tên tác giả lấy từ các kết quả tìm kiếm khác cùng cuốn. Độ tin cậy trung bình, nghi ngờ.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 120,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_co_duyen_cua_cao_minazuki_akira"
+      ],
+      "work_identifier": "work_co_duyen_cua_cao_minazuki_akira",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, truyện tranh, tác giả Minazuki Akira, Ngọc Anh dịch từ tiếng Nhật, NXB Hà Nội 2022, 164 tr. Biểu ghi không ghi tên gốc tiếng Nhật.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 121,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+      ],
+      "work_identifier": "work_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran_dang_dang_khoa",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang sách của NXB Trẻ, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 122,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 123,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+      ],
+      "work_identifier": "work_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran_dang_dang_khoa",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang sách của NXB Trẻ, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 124,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: BỘ SÁCH THỰC HÀNH VÀ PHÁT TRIỂN TRÍ THÔNG MINH CẢM XÚC TUỔI TEEN | Dành cho các con từ 10 tuổi đến 18 tuổi",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 125,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca"
+      ],
+      "work_identifier": "work_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_camus",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên tác phẩm và tác giả (nội dung trả về nói rõ tác giả Camus).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 126,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+      ],
+      "work_identifier": "work_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran_dang_dang_khoa",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang sách của NXB Trẻ, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 127,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_de_quoc_bong_toi_tieu_duong_dong_qua"
+      ],
+      "work_identifier": "work_de_quoc_bong_toi_tieu_duong_dong_qua",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, nhãn 18+, tác giả Tiêu Đường Đông Qua, dịch từ tiếng Trung (Tố Uyên, Lăng Tuyết Cầm), NXB Hà Nội 2022, 516 tr. Biểu ghi không ghi tên gốc tiếng Trung.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 128,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_va_sao_khong_the_het_yeu_em_phuong_linh"
+      ],
+      "work_identifier": "work_va_sao_khong_the_het_yeu_em_phuong_linh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, nhóm tác giả (Phương Linh, An Hi, Vincent...), NXB Phụ nữ Việt Nam 2022, 164 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 129,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_glynis_has_your_number_glynis_mccants"
+      ],
+      "work_identifier": "work_glynis_has_your_number_glynis_mccants",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Anh: Glynis has your number...', tác giả Glynis McCants, Hồ Minh Trí dịch, NXB Hồng Đức, tái bản lần 3 năm 2023, 339 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 130,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+      ],
+      "work_identifier": "work_build_an_a_team_play_to_their_strengths_and_lead_them_up_the_learning_curve_whitney_johnson",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Anh: Build an A-team...', tác giả Whitney Johnson, Đỗ Hoàng Lan dịch, NXB Lao động 2022, 299 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 131,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+      ],
+      "work_identifier": "work_bunmeiron_no_gairyaku_fukuzawa_yukichi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Dịch theo bản tiếng Nhật: 文明論之概略', tác giả Fukuzawa Yukichi, Lê Huy Vũ Nam và Nguyễn Anh Phong dịch, NXB Thế giới - Nhã Nam 2019, 443 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 132,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh"
+      ],
+      "work_identifier": "work_lam_ban_voi_bau_troi_nguyen_nhat_anh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang sách của NXB Trẻ, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 133,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+      ],
+      "work_identifier": "work_visual_guide_to_elliott_wave_trading_wayne_gorman",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); nhan đề song song '= Visual guide to elliott wave trading', tác giả Wayne Gorman, Jeffrey Kennedy, Trương Minh Huy dịch, NXB Thế giới 2020, 373 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 134,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear"
+      ],
+      "work_identifier": "work_lessons_from_madame_chic_20_stylish_secrets_i_learned_while_living_in_paris_jennifer_l_scott",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy kết quả tìm kiếm từ trang này có tên sách và tác giả; chưa mở trang. Việc khớp tên Việt với sách này dựa trên suy luận từ tên và tác giả (nghi ngờ nhẹ).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 135,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_the_big_book_of_hr_barbara_mitchell"
+      ],
+      "work_identifier": "work_the_big_book_of_hr_barbara_mitchell",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); nhan đề song song '= The big book of HR', tác giả Barbara Mitchell, Cornelia Gamlem, Lê Đức Thuận và cộng sự dịch, NXB Công Thương, tái bản lần 1 năm 2020, 611 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 136,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+      ],
+      "work_identifier": "work_the_silk_roads_a_new_history_of_the_world_peter_frankopan",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 137,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_boy_striped_pajamas_prh"
+      ],
+      "work_identifier": "work_the_boy_in_the_striped_pajamas_john_boyne",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 138,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+      ],
+      "work_identifier": "work_zhu_xian_tieu_dinh_xiao_ding",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tiểu thuyết và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 139,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_1_cho_hang_rok"
+      ],
+      "work_identifier": "work_1_cho_hang_rok",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, nhan đề tiếng Hàn 베트남인 을 위한 종합 한국어, 'Sơ cấp 1', tác giả Cho Hang Rok, Lee Mi Hye, Lê Đăng Hoan và cộng sự, NXB Hồng Đức 2026, 378 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 140,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac"
+      ],
+      "work_identifier": "work_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac_gia",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tiêu đề 'Tôi vẽ', Đông A, 300 trang, nhiều tác giả không nêu tên cụ thể, sách tự học vẽ truyện tranh",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 141,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_economix_abrams"
+      ],
+      "work_identifier": "work_economix_michael_goodwin",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 142,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_irrational_exuberance_robert_j_shiller"
+      ],
+      "work_identifier": "work_irrational_exuberance_robert_j_shiller",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tên sách và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 143,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1"
+      ],
+      "work_identifier": "work_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1_arc_academy",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tác giả Công ty cổ phần Arc Academy, dịch giả Duy Ngọc, 336 trang, từ vựng N1 theo chủ đề có câu ví dụ",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 144,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+      ],
+      "work_identifier": "work_la_dame_aux_camelias_alexandre_dumas_con_dumas_fils",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tiểu thuyết và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 145,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_herstory_50_women_and_girls_who_shook_up_the_world"
+      ],
+      "work_identifier": "work_herstory_50_women_and_girls_who_shook_up_the_world_katherine_halligan",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Chỉ thấy kết quả tìm kiếm từ trang này; tiêu đề và tác giả khớp. Chưa mở trang.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 146,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+      ],
+      "work_identifier": "work_oscar_et_la_dame_rose_eric_emmanuel_schmitt",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang Wikipedia, xác nhận tiểu thuyết và tác giả.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 147,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 148,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Fullset Ehon Nhật Bản cho bé thông minh sáng tạo: Ehon Điều Kỳ Diệu Của Hình Khối + Điều Kỳ Diệu Của Âm Thanh + Điều Kỳ Diệu Của Màu Sắc (Bộ 10 cuốn cho bé 0-6 tuổi / Bộ Sách Phát Triển Trí Tuệ & Kích Thích Thị Giác Cho",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 149,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+      ],
+      "work_identifier": "work_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_dieu_khien_con_gian_cua_tre_shoko_kanno",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Shoko Kanno, Dạ Hương dịch, NXB Lao động - Thái Hà, tái bản lần 2 năm 2021, 189 tr. Biểu ghi không ghi tên gốc tiếng Nhật.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 150,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+      ],
+      "work_identifier": "work_thien_ac_va_smartphone_dang_hoang_giang",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: search snippet from exact URL: tiêu đề 'Thiện ác và smartphone - Tác giả Đặng Hoàng Giang', 307 trang, NXB Hội Nhà Văn, mô tả về văn hóa làm nhục và căm ghét trên mạng xã hội (fetch trực tiếp trả về 404 lúc kiểm tra)",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 151,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori"
+      ],
+      "work_identifier": "work_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori_kazuo",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: tiêu đề, tác giả Inamori Kazuo, 204 trang, nội dung về triết lý kinh doanh của Inamori và đạo làm người của Saigo Takamori",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 152,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a"
+      ],
+      "work_identifier": "work_incoterms_2020_icc_rules_for_the_use_of_domestic_and_international_trade_terms_international_chamber_of_commerce_icc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 153,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi"
+      ],
+      "work_identifier": "work_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm: mục thư mục CiNii mang tên 'Kho tàng truyện cổ tích Việt Nam'; tác giả Nguyễn Đổng Chi được xác nhận bằng các kết quả thư mục khác trong cùng lần tìm.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 154,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+      ],
+      "work_identifier": "work_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc_de_khang_voi_7_ngay_uong_sinh_emma_pham",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Emma Phạm (ảnh: Grace Medina, Emma Phạm), NXB Thế giới 2022, 166 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 155,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh"
+      ],
+      "work_identifier": "work_trong_cai_khong_co_gi_khong_thich_nhat_hanh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm từ đúng URL trang sản phẩm của NXB Kim Đồng (tên sách, tác giả Thích Nhất Hạnh); không mở trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 156,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+      ],
+      "work_identifier": "work_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, 'Phóng tác: Nguyên Phong' (tên thật Vũ Văn Du), NXB TP. Hồ Chí Minh - Trí Việt 2018, 193 tr. Biểu ghi không ghi tác phẩm gốc.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 157,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+      ],
+      "work_identifier": "work_the_cartoon_introduction_to_philosophy_michael_f_patton",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 158,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_steve_jobs_simon_schuster"
+      ],
+      "work_identifier": "work_steve_jobs_walter_isaacson",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 159,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_very_easy_toeic_1_anne_taylor"
+      ],
+      "work_identifier": "work_very_easy_toeic_1_anne_taylor",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: Very Easy TOEIC 1 (3rd Edition), 4 tác giả, 240 trang, ISBN 978-1-64015-190-1",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 160,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Bộ tư duy triệu phú (Bí mật tư duy triệu phú + Người giàu có nhất thành Babylon)",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 161,
+      "mapping_status": "unmatched",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "No traceable source supports a publishable work or edition mapping in books-v1.",
+      "ambiguity_reason": null,
+      "unmatched_reason": "No authoritative source was reviewed for this catalog record in the bounded initial corpus curation."
+    },
+    {
+      "product_id": 162,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+      ],
+      "work_identifier": "work_benh_an_cua_than_linh_2_natsukawa_sosuke",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: search snippet from exact URL: 'Bệnh án của thần linh 2', tác giả Natsukawa Sosuke, dịch giả Quỳnh Quỳnh, NXB Hà Nội 2020, 388 trang (fetch trực tiếp trả về 404 lúc kiểm tra)",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 163,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+      ],
+      "work_identifier": "work_darm_mit_charme_ban_tieng_anh_gut_the_inside_story_of_our_body_s_most_underrated_giulia_enders",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 164,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Boxset 4 Cuốn: Cá Voi Đêm Bão Và Những Câu Chuyện Khác…",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 165,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_silence_the_power_of_quiet_in_a_world_full_of_nois"
+      ],
+      "work_identifier": "work_silence_the_power_of_quiet_in_a_world_full_of_noise_thich_nhat_hanh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 166,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_key_performance_indicators_developing_implementing"
+      ],
+      "work_identifier": "work_key_performance_indicators_developing_implementing_and_using_winning_kpis_david_parmenter",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 167,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+      ],
+      "work_identifier": "work_how_big_are_your_worries_little_bear_jayneen_sanders",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 168,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_de_men_kim_dong"
+      ],
+      "work_identifier": "work_de_men_phieu_luu_ky_to_hoai",
+      "edition_identifier": null,
+      "mapping_evidence": "Nhà xuất bản Kim Đồng verifies the work title and Tô Hoài; the catalog's 100th-anniversary qualifier is not confirmed, so edition identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 169,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Chinh Phục Luyện Thi Vào 10 Toán Văn Anh Theo Chủ Đề",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 170,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_status_anxiety_alain_de_botton"
+      ],
+      "work_identifier": "work_status_anxiety_alain_de_botton",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 171,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_171_kim_geon_oh"
+      ],
+      "work_identifier": "work_product_171_kim_geon_oh",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi tên sách tiếng Hàn 똑똑하고 건강한 첫 임신 출산 육아, tác giả Geon Oh Kim, Nguyễn Thuỷ Giang dịch, NXB Hồng Đức 2022, 383 tr. (biểu ghi 2026 thêm tên tiếng Anh My first pregnancy, delivery & babycare).",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 172,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_tu_dien_tieng_em_khotudien"
+      ],
+      "work_identifier": "work_tu_dien_tieng_em_khotudien",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, phụ đề 'Cuốn sách giải trí dành cho giới trẻ', tác giả Khotudien, NXB Phụ nữ Việt Nam 2024, 279 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 173,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+      ],
+      "work_identifier": "work_une_campagne_au_tonkin_charles_edouard_hocquard",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 174,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo Bộ 3 Cuốn: EHON - Thông Minh Cho Trẻ Mẫu Giáo (Gồm 3 Cuốn: Xếp Hàng Làm Gì Thế? Ai Đang Trốn Ấy Nhỉ? Kẹt Xe Lâu Quá Vậy?)",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 175,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_175_sir_luu"
+      ],
+      "work_identifier": "work_product_175_sir_luu",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'Tên sách tiếng Trung: 搜索力', tác giả Sir Lưu, Mai Dung dịch, NXB Lao động - AZ Việt Nam 2020, 277 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 176,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Bé Tô màu - Combo 11 cuốn",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 177,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+      ],
+      "work_identifier": "work_putin_innenansichten_der_macht_hubert_seipel",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp. Tên sách xuất hiện trong mục thư mục; tác giả và NXB Hoffmann und Campe được xác nhận bởi các kết quả thư mục khác.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 178,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_construction_for_landscape_architecture_robert_hol"
+      ],
+      "work_identifier": "work_construction_for_landscape_architecture_robert_holden",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); nhan đề song song '= Construction for landscape architecture', tác giả Robert Holden, Jamie Liversedge, Đỗ Hoàng Sơn dịch, NXB TP. Hồ Chí Minh 2020, 241 tr., ảnh màu.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 179,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_zero_to_one_prh"
+      ],
+      "work_identifier": "work_zero_to_one_peter_thiel_blake_masters",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 180,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_ngan_nam_ao_mu_tran_quang_duc"
+      ],
+      "work_identifier": "work_ngan_nam_ao_mu_tran_quang_duc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 181,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_blue_ocean_strategy_w_chan_kim"
+      ],
+      "work_identifier": "work_blue_ocean_strategy_w_chan_kim",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 182,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_gia"
+      ],
+      "work_identifier": "work_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_giau_dinh_duong_duong_yen_nhi",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, phụ đề '40 mâm cơm thuần chay dễ nấu giàu dinh dưỡng', tác giả Dương Yến Nhi, NXB Thế giới 2021, 164 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 183,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_animorphs_6_the_capture_k_a_applegate"
+      ],
+      "work_identifier": "work_animorphs_6_the_capture_k_a_applegate",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 184,
+      "mapping_status": "ambiguous",
+      "source_ids": [],
+      "work_identifier": null,
+      "edition_identifier": null,
+      "mapping_evidence": "The public catalog title is a bundle or set containing multiple books or named works: Combo 4 cuốn Chuyện con mèo dạy hải âu bay, Chuyện con mèo con chuột và bạn thân của nó, chuyện con ốc sên, chuyện chú chó tên là trung thành",
+      "ambiguity_reason": "A single work or edition identifier would misrepresent this multi-item catalog offer.",
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 185,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+      ],
+      "work_identifier": "work_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet_cua_bo_sach_ma_ba_dung_ma_ba_dung",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 186,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_vu_tich_truong_an"
+      ],
+      "work_identifier": "work_vu_tich_truong_an",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: search snippet from exact URL: 'Vũ tịch', phân loại tiểu thuyết lịch sử, nội dung về công chúa Lê Ngọc Bình cuối triều Lê (fetch trực tiếp bị từ chối kết nối; tên tác giả Trường An theo đoạn trích tìm kiếm)",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 187,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+      ],
+      "work_identifier": "work_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, 'Phóng tác: Nguyên Phong' (tên thật Vũ Văn Du), NXB Thế giới - Trí Việt, tái bản lần 5 năm 2020, 193 tr. Biểu ghi không ghi tác phẩm gốc.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 188,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_statistics_for_business_and_economics_david_r_ande"
+      ],
+      "work_identifier": "work_statistics_for_business_and_economics_david_r_anderson",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 189,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_thuat_yeu_duong_nguyen_duy_can"
+      ],
+      "work_identifier": "work_thuat_yeu_duong_nguyen_duy_can",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: 'Thuật Yêu Đương', tác giả Thu Giang Nguyễn Duy Cần, in lần đầu 2012, nguyên tác ra mắt 1961",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 190,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_fahrenheit_451_simon_schuster"
+      ],
+      "work_identifier": "work_fahrenheit_451_ray_bradbury",
+      "edition_identifier": null,
+      "mapping_evidence": "An authoritative source verifies the work title and creator(s); edition-specific catalog identity remains unresolved.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 191,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv"
+      ],
+      "work_identifier": "work_hundraaringen_som_klev_ut_genom_fonstret_och_forsvann_ban_tieng_anh_the_hundred_jonas_jonasson",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 192,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_to_kill_a_mockingbird_harper_lee"
+      ],
+      "work_identifier": "work_to_kill_a_mockingbird_harper_lee",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 193,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+      ],
+      "work_identifier": "work_lincoln_on_leadership_executive_strategies_for_tough_times_donald_t_phillips",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 194,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhi"
+      ],
+      "work_identifier": "work_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhieu_yeu_thuong_kulzsc",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề đầy đủ, tác giả Kulzsc, NXB Phụ nữ Việt Nam 2022, 116 tr., tranh vẽ.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 195,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_the_world_s_worst_children_2_david_walliams"
+      ],
+      "work_identifier": "work_the_world_s_worst_children_2_david_walliams",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 196,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_eat_clean_an_sach_song_khoe_emma_pham"
+      ],
+      "work_identifier": "work_eat_clean_an_sach_song_khoe_emma_pham",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: fetched page: 'Eat Clean - Ăn Sạch Sống Khỏe', tác giả Emma Phạm, NXB Thế Giới, 224 trang, 3 chương 22 mục",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 197,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_product_197_trung_tam_bethel_hearing_speaking_trai"
+      ],
+      "work_identifier": "work_product_197_trung_tam_bethel_hearing_speaking_traini",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); trường 500 ghi 'ĐTTS ghi: Trung tâm Bethel Hearing & Speaking Training. - Tên sách tiếng Trung: 爸妈带我学话: 儿童语言发展家长指导手册', Nguyễn Trang dịch, NXB Phụ nữ Việt Nam 2021, 198 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 198,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long"
+      ],
+      "work_identifier": "work_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề, tác giả Phan Bảo Long, NXB Dân trí, tái bản lần 6 năm 2023, 183 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 199,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+      ],
+      "work_identifier": "work_con_duong_tro_thanh_freelance_writer_toi_da_kiem_800_000_000_mot_nam_tu_viet_lac_linh_phan",
+      "edition_identifier": null,
+      "mapping_evidence": "A public page of an accepted kind confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Đã mở trang chi tiết biểu ghi trên mục lục Thư viện Quốc gia Việt Nam (xem cả phần ISBD/MARC21); xác nhận nhan đề và phụ đề, tác giả Linh Phan, NXB Lao động, tái bản có cập nhật năm 2022, 235 tr.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    },
+    {
+      "product_id": 200,
+      "mapping_status": "exact_work",
+      "source_ids": [
+        "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka"
+      ],
+      "work_identifier": "work_kokuhaku_ban_tieng_anh_confessions_minato_kanae_kanae_minato",
+      "edition_identifier": null,
+      "mapping_evidence": "A public publisher, library or encyclopedia page confirms the work title and creator(s); the catalog edition remains unresolved. Verification: Xác nhận qua kết quả tìm kiếm (nội dung trang thể hiện đúng tên sách và tác giả); không mở được trang trực tiếp.",
+      "ambiguity_reason": null,
+      "unmatched_reason": null
+    }
+  ]
+}

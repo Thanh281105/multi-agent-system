@@ -1,0 +1,4939 @@
+{
+ "summary": {
+  "default/all": {
+   "questions": 340,
+   "hit_rate": 0.9852941176470589,
+   "empty_rate": 0.014705882352941176,
+   "errors": 5,
+   "hit_rate_new_in_v3": 0.9833333333333333
+  },
+  "default/author": {
+   "questions": 170,
+   "hit_rate": 0.9941176470588236,
+   "empty_rate": 0.0058823529411764705,
+   "errors": 1,
+   "hit_rate_new_in_v3": 0.9933333333333333
+  },
+  "default/content": {
+   "questions": 170,
+   "hit_rate": 0.9764705882352941,
+   "empty_rate": 0.023529411764705882,
+   "errors": 4,
+   "hit_rate_new_in_v3": 0.9733333333333334
+  }
+ },
+ "rows": [
+  {
+   "tenant": "default",
+   "product_id": 2,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+   ],
+   "returned": [
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta",
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 2,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+   ],
+   "returned": [
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta",
+    "src_v4_bill_marriott_success_is_never_final_dale_van_atta"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 3,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo"
+   ],
+   "returned": [
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo",
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 3,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo"
+   ],
+   "returned": [
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo",
+    "src_v3_heaven_official_s_blessing_tian_guan_ci_fu_mac_huo"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 4,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_grandpa_s_great_escape_david_walliams"
+   ],
+   "returned": [],
+   "hit": false,
+   "error": "KnowledgePlanningError"
+  },
+  {
+   "tenant": "default",
+   "product_id": 4,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_grandpa_s_great_escape_david_walliams"
+   ],
+   "returned": [
+    "src_v3_grandpa_s_great_escape_david_walliams",
+    "src_v3_grandpa_s_great_escape_david_walliams"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 5,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino"
+   ],
+   "returned": [
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino",
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 5,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino"
+   ],
+   "returned": [
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino",
+    "src_v3_byakuyako_journey_under_the_midnight_sun_higashino"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 6,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_nhat_ky_tarot_brigit_esselmont"
+   ],
+   "returned": [
+    "src_v4_nhat_ky_tarot_brigit_esselmont"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 6,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_nhat_ky_tarot_brigit_esselmont"
+   ],
+   "returned": [
+    "src_v4_nhat_ky_tarot_brigit_esselmont"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 7,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh"
+   ],
+   "returned": [
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh",
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 7,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh"
+   ],
+   "returned": [
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh",
+    "src_v4_tong_on_ngu_phap_tieng_anh_trang_anh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 8,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le"
+   ],
+   "returned": [
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le",
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 8,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le"
+   ],
+   "returned": [
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le",
+    "src_v3_kinh_dich_dao_cua_nguoi_quan_tu_nguyen_hien_le"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 9,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_gia"
+   ],
+   "returned": [
+    "src_v4_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_gia"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 9,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_gia"
+   ],
+   "returned": [
+    "src_v4_eat_clean_thuc_don_14_ngay_thanh_loc_co_the_va_gia"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 12,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_p"
+   ],
+   "returned": [],
+   "hit": false,
+   "error": "KnowledgePlanningError"
+  },
+  {
+   "tenant": "default",
+   "product_id": 12,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_p"
+   ],
+   "returned": [
+    "src_v4_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_p",
+    "src_v4_viet_di_dung_so_tu_tay_khong_thanh_tay_viet_linh_p"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 13,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+   ],
+   "returned": [
+    "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 13,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+   ],
+   "returned": [
+    "src_v4_a_book_for_every_girl_ban_tieng_serbia_knjiga_za_s"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 14,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe"
+   ],
+   "returned": [
+    "src_v4_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 14,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe"
+   ],
+   "returned": [
+    "src_v4_tom_tat_kien_thuc_toan_pho_thong_bi_quyet_hoc_nhe"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 15,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "returned": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm",
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 15,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "returned": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm",
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 16,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "returned": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm",
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 16,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "returned": [
+    "src_v3_kinder_und_hausmarchen_jacob_grimm",
+    "src_v3_kinder_und_hausmarchen_jacob_grimm"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 17,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_luyen_nho_3300_chu_han_tap_1_pham_duong_chau"
+   ],
+   "returned": [
+    "src_v3_luyen_nho_3300_chu_han_tap_1_pham_duong_chau"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 17,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_luyen_nho_3300_chu_han_tap_1_pham_duong_chau"
+   ],
+   "returned": [
+    "src_v3_luyen_nho_3300_chu_han_tap_1_pham_duong_chau"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 18,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_18_kim_sungmi"
+   ],
+   "returned": [
+    "src_v4_product_18_kim_sungmi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 18,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_18_kim_sungmi"
+   ],
+   "returned": [
+    "src_v4_product_18_kim_sungmi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 19,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn"
+   ],
+   "returned": [
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn",
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 19,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn"
+   ],
+   "returned": [
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn",
+    "src_v4_30_days_of_sex_talks_empowering_your_child_with_kn"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 20,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+   ],
+   "returned": [
+    "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 20,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+   ],
+   "returned": [
+    "src_v3_cai_dung_cua_thanh_nhan_thu_giang_nguyen_duy_can"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 22,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_t"
+   ],
+   "returned": [
+    "src_v4_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_t"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 22,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_t"
+   ],
+   "returned": [
+    "src_v4_tu_ban_doi_den_ban_dao_tap_1_yeu_trong_tinh_thuc_t"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 23,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+   ],
+   "returned": [
+    "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 23,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+   ],
+   "returned": [
+    "src_v4_ngu_phap_tieng_anh_mai_lan_huong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 24,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+   ],
+   "returned": [
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h",
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 24,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+   ],
+   "returned": [
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h",
+    "src_v3_giao_trinh_tu_tuong_ho_chi_minh_danh_cho_bac_dai_h"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 25,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1q84_haruki_murakami"
+   ],
+   "returned": [
+    "src_v3_1q84_haruki_murakami"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 25,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1q84_haruki_murakami"
+   ],
+   "returned": [
+    "src_v3_1q84_haruki_murakami"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 28,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi"
+   ],
+   "returned": [
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi",
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 28,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi"
+   ],
+   "returned": [
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi",
+    "src_v4_quang_cao_khong_noi_lao_su_that_ve_quang_cao_duoi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 29,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_coding_for_beginners_using_python_louie_stowell"
+   ],
+   "returned": [
+    "src_v3_coding_for_beginners_using_python_louie_stowell"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 29,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_coding_for_beginners_using_python_louie_stowell"
+   ],
+   "returned": [
+    "src_v3_coding_for_beginners_using_python_louie_stowell"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 30,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinh_dich_ngo_tat_to"
+   ],
+   "returned": [
+    "src_v3_kinh_dich_ngo_tat_to",
+    "src_v3_kinh_dich_ngo_tat_to"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 30,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kinh_dich_ngo_tat_to"
+   ],
+   "returned": [
+    "src_v3_kinh_dich_ngo_tat_to",
+    "src_v3_kinh_dich_ngo_tat_to"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 31,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_n"
+   ],
+   "returned": [
+    "src_v4_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_n"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 31,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_n"
+   ],
+   "returned": [
+    "src_v4_cau_hoi_bai_tap_trac_nghiem_kinh_te_vi_mo_nguyen_n"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 32,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_essential_words_for_the_ielts_lin_lougheed"
+   ],
+   "returned": [
+    "src_v3_essential_words_for_the_ielts_lin_lougheed"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 32,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_essential_words_for_the_ielts_lin_lougheed"
+   ],
+   "returned": [
+    "src_v3_essential_words_for_the_ielts_lin_lougheed"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 34,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_tao_te_ching_daodejing_lao_tu_laozi"
+   ],
+   "returned": [
+    "src_v3_tao_te_ching_daodejing_lao_tu_laozi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 34,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_tao_te_ching_daodejing_lao_tu_laozi"
+   ],
+   "returned": [
+    "src_v3_tao_te_ching_daodejing_lao_tu_laozi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 35,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+   ],
+   "returned": [
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of",
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 35,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+   ],
+   "returned": [
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of",
+    "src_v4_real_food_for_pregnancy_the_science_and_wisdom_of"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 36,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_se_co_cach_dung_lo_tue_nghi"
+   ],
+   "returned": [
+    "src_v4_se_co_cach_dung_lo_tue_nghi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 36,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_se_co_cach_dung_lo_tue_nghi"
+   ],
+   "returned": [
+    "src_v4_se_co_cach_dung_lo_tue_nghi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 37,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_21_nguyen_tac_tu_do_tai_chinh_brian_tracy"
+   ],
+   "returned": [
+    "src_v3_21_nguyen_tac_tu_do_tai_chinh_brian_tracy"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 37,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_21_nguyen_tac_tu_do_tai_chinh_brian_tracy"
+   ],
+   "returned": [
+    "src_v3_21_nguyen_tac_tu_do_tai_chinh_brian_tracy"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 38,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_little_women_prh"
+   ],
+   "returned": [
+    "src_little_women_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 38,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_little_women_prh"
+   ],
+   "returned": [
+    "src_little_women_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 39,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_mummy_mummy_where_are_you_giuliano_ferri"
+   ],
+   "returned": [
+    "src_v4_mummy_mummy_where_are_you_giuliano_ferri"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 39,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_mummy_mummy_where_are_you_giuliano_ferri"
+   ],
+   "returned": [
+    "src_v4_mummy_mummy_where_are_you_giuliano_ferri"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 43,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi"
+   ],
+   "returned": [
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi",
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 43,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi"
+   ],
+   "returned": [
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi",
+    "src_v4_hom_nay_phai_mo_mang_mot_tua_sach_cua_ngay_ngay_vi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 44,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_an_dam_khong_phai_la_cuoc_chien_me_ong_bong"
+   ],
+   "returned": [
+    "src_v4_an_dam_khong_phai_la_cuoc_chien_me_ong_bong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 44,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_an_dam_khong_phai_la_cuoc_chien_me_ong_bong"
+   ],
+   "returned": [
+    "src_v4_an_dam_khong_phai_la_cuoc_chien_me_ong_bong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 45,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_beating_the_street_peter_lynch"
+   ],
+   "returned": [
+    "src_v3_beating_the_street_peter_lynch",
+    "src_v3_beating_the_street_peter_lynch"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 45,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_beating_the_street_peter_lynch"
+   ],
+   "returned": [
+    "src_v3_beating_the_street_peter_lynch",
+    "src_v3_beating_the_street_peter_lynch"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 46,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+   ],
+   "returned": [
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda",
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 46,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+   ],
+   "returned": [
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda",
+    "src_v3_the_way_of_the_white_clouds_lama_anagarika_govinda"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 47,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+   ],
+   "returned": [
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung",
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 47,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+   ],
+   "returned": [
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung",
+    "src_v4_product_47_chung_ju_yung_chung_ju_yung"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 48,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_48_giao_giao"
+   ],
+   "returned": [
+    "src_v4_product_48_giao_giao"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 48,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_48_giao_giao"
+   ],
+   "returned": [
+    "src_v4_product_48_giao_giao"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 49,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_magie_et_religion_annamites_paul_giran"
+   ],
+   "returned": [
+    "src_v3_magie_et_religion_annamites_paul_giran",
+    "src_v3_magie_et_religion_annamites_paul_giran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 49,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_magie_et_religion_annamites_paul_giran"
+   ],
+   "returned": [
+    "src_v3_magie_et_religion_annamites_paul_giran",
+    "src_v3_magie_et_religion_annamites_paul_giran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 50,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+   ],
+   "returned": [
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu",
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 50,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+   ],
+   "returned": [
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu",
+    "src_v4_bay_thanh_hung_gian_2_vi_ngu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 51,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_start_up_nation_hachette"
+   ],
+   "returned": [
+    "src_start_up_nation_hachette"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 51,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_start_up_nation_hachette"
+   ],
+   "returned": [
+    "src_start_up_nation_hachette"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 52,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_becoming_prh"
+   ],
+   "returned": [
+    "src_becoming_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 52,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_becoming_prh"
+   ],
+   "returned": [
+    "src_becoming_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 53,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+   ],
+   "returned": [
+    "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 53,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+   ],
+   "returned": [
+    "src_v4_rung_cam_dau_doi_le_quoc_trieu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 54,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+   ],
+   "returned": [
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno",
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 54,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+   ],
+   "returned": [
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno",
+    "src_v3_song_don_gian_cho_minh_thanh_than_shunmyo_masuno"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 55,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin"
+   ],
+   "returned": [
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin",
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 55,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin"
+   ],
+   "returned": [
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin",
+    "src_v3_gojussenchi_no_isshou_shirakawa_gin"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 56,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_a_book_for_every_boy_violeta_babic"
+   ],
+   "returned": [
+    "src_v4_a_book_for_every_boy_violeta_babic"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 56,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_a_book_for_every_boy_violeta_babic"
+   ],
+   "returned": [
+    "src_v4_a_book_for_every_boy_violeta_babic"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 57,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_practical_drucker_applying_the_wisdom_of_the_w"
+   ],
+   "returned": [
+    "src_v3_the_practical_drucker_applying_the_wisdom_of_the_w"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 57,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_practical_drucker_applying_the_wisdom_of_the_w"
+   ],
+   "returned": [
+    "src_v3_the_practical_drucker_applying_the_wisdom_of_the_w"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 59,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_social_contract_gutenberg"
+   ],
+   "returned": [
+    "src_social_contract_gutenberg"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 59,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_social_contract_gutenberg"
+   ],
+   "returned": [
+    "src_social_contract_gutenberg"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 60,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_the_prince_gutenberg"
+   ],
+   "returned": [
+    "src_the_prince_gutenberg",
+    "src_the_prince_gutenberg"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 60,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_the_prince_gutenberg"
+   ],
+   "returned": [
+    "src_the_prince_gutenberg",
+    "src_the_prince_gutenberg"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 61,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_charlotte_s_web_e_b_white"
+   ],
+   "returned": [
+    "src_v3_charlotte_s_web_e_b_white"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 61,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_charlotte_s_web_e_b_white"
+   ],
+   "returned": [
+    "src_v3_charlotte_s_web_e_b_white"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 62,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_healing_from_hidden_abuse_shannon_thomas"
+   ],
+   "returned": [
+    "src_v4_healing_from_hidden_abuse_shannon_thomas"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 62,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_healing_from_hidden_abuse_shannon_thomas"
+   ],
+   "returned": [
+    "src_v4_healing_from_hidden_abuse_shannon_thomas"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 63,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_astrology_for_dummies_rae_orion"
+   ],
+   "returned": [
+    "src_v3_astrology_for_dummies_rae_orion"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 63,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_astrology_for_dummies_rae_orion"
+   ],
+   "returned": [
+    "src_v3_astrology_for_dummies_rae_orion"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 64,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan"
+   ],
+   "returned": [
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan",
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 64,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan"
+   ],
+   "returned": [
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan",
+    "src_v3_vua_nham_mat_vua_mo_cua_so_nguyen_ngoc_thuan"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 66,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+   ],
+   "returned": [
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus",
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 66,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+   ],
+   "returned": [
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus",
+    "src_v3_the_diamond_cutter_the_buddha_on_managing_your_bus"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 67,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_c"
+   ],
+   "returned": [
+    "src_v4_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_c"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 67,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_c"
+   ],
+   "returned": [
+    "src_v4_cam_nang_huong_dan_tu_hoc_tieng_thai_trinh_do_so_c"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 68,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_einstein_simon_schuster"
+   ],
+   "returned": [
+    "src_einstein_simon_schuster",
+    "src_einstein_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 68,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_einstein_simon_schuster"
+   ],
+   "returned": [
+    "src_einstein_simon_schuster",
+    "src_einstein_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 69,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+   ],
+   "returned": [
+    "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 69,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+   ],
+   "returned": [
+    "src_v3_mystiques_et_magiciens_du_tibet_with_mystics_and_m"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 71,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_devotion_suspect_x_macmillan"
+   ],
+   "returned": [
+    "src_devotion_suspect_x_macmillan"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 71,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_devotion_suspect_x_macmillan"
+   ],
+   "returned": [
+    "src_devotion_suspect_x_macmillan"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 72,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_how_to_draw_almost_everything_an_illustrated_sourc"
+   ],
+   "returned": [
+    "src_v3_how_to_draw_almost_everything_an_illustrated_sourc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 72,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_how_to_draw_almost_everything_an_illustrated_sourc"
+   ],
+   "returned": [
+    "src_v3_how_to_draw_almost_everything_an_illustrated_sourc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 73,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+   ],
+   "returned": [
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung",
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 73,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+   ],
+   "returned": [
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung",
+    "src_v4_luat_doanh_nghiep_so_59_2020_qh14_sua_doi_bo_sung"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 74,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+   ],
+   "returned": [
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu",
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 74,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+   ],
+   "returned": [
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu",
+    "src_v4_bo_luat_to_tung_dan_su_so_92_2015_qh13_quoc_hoi_nu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 75,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff"
+   ],
+   "returned": [
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff",
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 75,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff"
+   ],
+   "returned": [
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff",
+    "src_v3_khi_moi_diem_tua_deu_mat_marci_shimoff"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 76,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_7_habits_simon_schuster"
+   ],
+   "returned": [
+    "src_7_habits_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 76,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_7_habits_simon_schuster"
+   ],
+   "returned": [
+    "src_7_habits_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 77,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+   ],
+   "returned": [
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi",
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 77,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+   ],
+   "returned": [
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi",
+    "src_v4_erha_he_ta_de_bai_mao_shizun_the_husky_and_his_whi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 78,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_phoenix_project_it_revolution"
+   ],
+   "returned": [
+    "src_phoenix_project_it_revolution"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 78,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_phoenix_project_it_revolution"
+   ],
+   "returned": [
+    "src_phoenix_project_it_revolution"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 79,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho"
+   ],
+   "returned": [
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho",
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 79,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho"
+   ],
+   "returned": [
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho",
+    "src_v3_maturity_the_responsibility_of_being_oneself_osho"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 80,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_sapiens_author"
+   ],
+   "returned": [
+    "src_sapiens_author",
+    "src_sapiens_author"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 80,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_sapiens_author"
+   ],
+   "returned": [
+    "src_sapiens_author",
+    "src_sapiens_author"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 81,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_to_binh_yen_ve_hanh_phuc_kulzsc"
+   ],
+   "returned": [
+    "src_v4_to_binh_yen_ve_hanh_phuc_kulzsc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 81,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_to_binh_yen_ve_hanh_phuc_kulzsc"
+   ],
+   "returned": [
+    "src_v4_to_binh_yen_ve_hanh_phuc_kulzsc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 82,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_82_ma_vi"
+   ],
+   "returned": [
+    "src_v4_product_82_ma_vi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 82,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_82_ma_vi"
+   ],
+   "returned": [
+    "src_v4_product_82_ma_vi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 83,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+   ],
+   "returned": [
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don",
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 83,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+   ],
+   "returned": [
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don",
+    "src_v3_why_we_want_you_to_be_rich_two_men_one_message_don"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 84,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_u_mot_mien_thom_vu_thuong"
+   ],
+   "returned": [
+    "src_v4_u_mot_mien_thom_vu_thuong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 84,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_u_mot_mien_thom_vu_thuong"
+   ],
+   "returned": [
+    "src_v4_u_mot_mien_thom_vu_thuong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 86,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian"
+   ],
+   "returned": [
+    "src_v4_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 86,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian"
+   ],
+   "returned": [
+    "src_v4_truc_thu_dao_2_nuoc_tan_gio_noi_cung_dinh_van_gian"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 87,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep"
+   ],
+   "returned": [
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep",
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 87,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep"
+   ],
+   "returned": [
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep",
+    "src_v3_tuong_ve_huu_nguyen_huy_thiep"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 88,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_detective_is_already_dead_nigozyu"
+   ],
+   "returned": [
+    "src_v3_the_detective_is_already_dead_nigozyu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 88,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_detective_is_already_dead_nigozyu"
+   ],
+   "returned": [
+    "src_v3_the_detective_is_already_dead_nigozyu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 89,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi"
+   ],
+   "returned": [
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi",
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 89,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi"
+   ],
+   "returned": [
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi",
+    "src_v3_saga_no_gabai_baachan_shimada_yoshichi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 91,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+   ],
+   "returned": [
+    "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 91,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+   ],
+   "returned": [
+    "src_v4_python_lap_trinh_thuat_toan_bui_viet_ha"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 92,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_quy_an_truong_le"
+   ],
+   "returned": [
+    "src_v4_quy_an_truong_le"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 92,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_quy_an_truong_le"
+   ],
+   "returned": [
+    "src_v4_quy_an_truong_le"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 93,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+   ],
+   "returned": [
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu",
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 93,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+   ],
+   "returned": [
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu",
+    "src_v4_luat_sua_doi_bo_sung_mot_so_dieu_cua_bo_luat_to_tu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 94,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+   ],
+   "returned": [
+    "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 94,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+   ],
+   "returned": [
+    "src_v4_yeu_nhung_ngay_nang_chang_ghet_nhung_ngay_mua_kulz"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 95,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+   ],
+   "returned": [
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen",
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 95,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+   ],
+   "returned": [
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen",
+    "src_v4_once_i_was_very_very_scared_chandra_ghosh_ippen"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 96,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_socrates_express_simon_schuster"
+   ],
+   "returned": [
+    "src_socrates_express_simon_schuster",
+    "src_socrates_express_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 96,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_socrates_express_simon_schuster"
+   ],
+   "returned": [
+    "src_socrates_express_simon_schuster",
+    "src_socrates_express_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 97,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+   ],
+   "returned": [
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis",
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 97,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+   ],
+   "returned": [
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis",
+    "src_v3_otome_game_sekai_wa_mob_ni_kibishii_sekai_desu_mis"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 98,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+   ],
+   "returned": [
+    "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 98,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+   ],
+   "returned": [
+    "src_v3_la_methode_rose_premiere_annee_de_piano_ernest_van"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 99,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_show_your_work_alphabooks"
+   ],
+   "returned": [
+    "src_show_your_work_alphabooks"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 99,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_show_your_work_alphabooks"
+   ],
+   "returned": [
+    "src_show_your_work_alphabooks"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 101,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_flour_water_salt_yeast_prh"
+   ],
+   "returned": [
+    "src_flour_water_salt_yeast_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 101,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_flour_water_salt_yeast_prh"
+   ],
+   "returned": [
+    "src_flour_water_salt_yeast_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 102,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_psychologie_du_peuple_annamite_paul_giran"
+   ],
+   "returned": [
+    "src_v3_psychologie_du_peuple_annamite_paul_giran",
+    "src_v3_psychologie_du_peuple_annamite_paul_giran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 102,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_psychologie_du_peuple_annamite_paul_giran"
+   ],
+   "returned": [
+    "src_v3_psychologie_du_peuple_annamite_paul_giran",
+    "src_v3_psychologie_du_peuple_annamite_paul_giran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 103,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_age_of_faith_the_story_of_civilization_vol_iv"
+   ],
+   "returned": [
+    "src_v3_the_age_of_faith_the_story_of_civilization_vol_iv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 103,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_age_of_faith_the_story_of_civilization_vol_iv"
+   ],
+   "returned": [
+    "src_v3_the_age_of_faith_the_story_of_civilization_vol_iv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 104,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+   ],
+   "returned": [
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer",
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 104,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+   ],
+   "returned": [
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer",
+    "src_v4_best_new_true_crime_stories_small_towns_mitzi_szer"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 106,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_a_place_of_greater_safety_hilary_mantel"
+   ],
+   "returned": [
+    "src_v3_a_place_of_greater_safety_hilary_mantel"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 106,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_a_place_of_greater_safety_hilary_mantel"
+   ],
+   "returned": [
+    "src_v3_a_place_of_greater_safety_hilary_mantel"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 107,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_107_tuong_tu_boi"
+   ],
+   "returned": [
+    "src_v4_product_107_tuong_tu_boi",
+    "src_v4_product_107_tuong_tu_boi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 107,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_107_tuong_tu_boi"
+   ],
+   "returned": [
+    "src_v4_product_107_tuong_tu_boi",
+    "src_v4_product_107_tuong_tu_boi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 108,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_morisaki_nlv"
+   ],
+   "returned": [
+    "src_morisaki_nlv",
+    "src_morisaki_nlv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 108,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_morisaki_nlv"
+   ],
+   "returned": [
+    "src_morisaki_nlv",
+    "src_morisaki_nlv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 109,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study"
+   ],
+   "returned": [
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study",
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 109,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study"
+   ],
+   "returned": [
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study",
+    "src_v3_vietnam_and_the_chinese_model_a_comparative_study"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 111,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_karaoke_iko_yama_wayama"
+   ],
+   "returned": [
+    "src_v3_karaoke_iko_yama_wayama"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 111,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_karaoke_iko_yama_wayama"
+   ],
+   "returned": [
+    "src_v3_karaoke_iko_yama_wayama"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 112,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom"
+   ],
+   "returned": [
+    "src_v4_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 112,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom"
+   ],
+   "returned": [
+    "src_v4_gia_nhu_co_ai_do_day_toi_truong_thanh_bloom"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 113,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_113_muc_qua"
+   ],
+   "returned": [
+    "src_v4_product_113_muc_qua",
+    "src_v4_product_113_muc_qua"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 113,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_113_muc_qua"
+   ],
+   "returned": [
+    "src_v4_product_113_muc_qua",
+    "src_v4_product_113_muc_qua"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 114,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh"
+   ],
+   "returned": [
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh",
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 114,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh"
+   ],
+   "returned": [
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh",
+    "src_v3_even_if_this_love_disappears_from_the_world_tonigh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 116,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+   ],
+   "returned": [
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh",
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 116,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+   ],
+   "returned": [
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh",
+    "src_v4_midas_touch_why_some_entrepreneurs_get_rich_and_wh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 117,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+   ],
+   "returned": [
+    "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 117,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+   ],
+   "returned": [
+    "src_v4_tan_man_kien_truc_nam_bo_mot_bien_khao_ve_kien_tru"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 118,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+   ],
+   "returned": [
+    "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 118,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+   ],
+   "returned": [
+    "src_v4_do_thi_linh_di_nguyen_ngoc_thach"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 119,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi"
+   ],
+   "returned": [
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi",
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 119,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi"
+   ],
+   "returned": [
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi",
+    "src_v3_the_husky_and_his_white_cat_shizun_rou_bao_bu_chi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 120,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_co_duyen_cua_cao_minazuki_akira"
+   ],
+   "returned": [
+    "src_v4_co_duyen_cua_cao_minazuki_akira"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 120,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_co_duyen_cua_cao_minazuki_akira"
+   ],
+   "returned": [
+    "src_v4_co_duyen_cua_cao_minazuki_akira"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 121,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 121,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 123,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 123,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 125,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca"
+   ],
+   "returned": [
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca",
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 125,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca"
+   ],
+   "returned": [
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca",
+    "src_v3_le_mythe_de_sisyphe_the_myth_of_sisyphus_albert_ca"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 126,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 126,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "returned": [
+    "src_v3_1111_nhat_ky_sau_van_dam_tren_yen_xe_ca_tang_tran"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 127,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_de_quoc_bong_toi_tieu_duong_dong_qua"
+   ],
+   "returned": [],
+   "hit": false,
+   "error": "KnowledgePlanningError"
+  },
+  {
+   "tenant": "default",
+   "product_id": 127,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_de_quoc_bong_toi_tieu_duong_dong_qua"
+   ],
+   "returned": [
+    "src_v4_de_quoc_bong_toi_tieu_duong_dong_qua"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 128,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_va_sao_khong_the_het_yeu_em_phuong_linh"
+   ],
+   "returned": [
+    "src_v4_va_sao_khong_the_het_yeu_em_phuong_linh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 128,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_va_sao_khong_the_het_yeu_em_phuong_linh"
+   ],
+   "returned": [
+    "src_v4_va_sao_khong_the_het_yeu_em_phuong_linh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 129,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_glynis_has_your_number_glynis_mccants"
+   ],
+   "returned": [
+    "src_v4_glynis_has_your_number_glynis_mccants"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 129,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_glynis_has_your_number_glynis_mccants"
+   ],
+   "returned": [
+    "src_v4_glynis_has_your_number_glynis_mccants"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 130,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+   ],
+   "returned": [
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t",
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 130,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+   ],
+   "returned": [
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t",
+    "src_v4_build_an_a_team_play_to_their_strengths_and_lead_t"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 131,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+   ],
+   "returned": [
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi",
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 131,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+   ],
+   "returned": [
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi",
+    "src_v4_bunmeiron_no_gairyaku_fukuzawa_yukichi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 132,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh"
+   ],
+   "returned": [
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh",
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 132,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh"
+   ],
+   "returned": [
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh",
+    "src_v3_lam_ban_voi_bau_troi_nguyen_nhat_anh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 133,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+   ],
+   "returned": [
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman",
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 133,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+   ],
+   "returned": [
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman",
+    "src_v4_visual_guide_to_elliott_wave_trading_wayne_gorman"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 134,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear"
+   ],
+   "returned": [
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear",
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 134,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear"
+   ],
+   "returned": [
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear",
+    "src_v3_lessons_from_madame_chic_20_stylish_secrets_i_lear"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 135,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_the_big_book_of_hr_barbara_mitchell"
+   ],
+   "returned": [
+    "src_v4_the_big_book_of_hr_barbara_mitchell",
+    "src_v4_the_big_book_of_hr_barbara_mitchell"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 135,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_the_big_book_of_hr_barbara_mitchell"
+   ],
+   "returned": [
+    "src_v4_the_big_book_of_hr_barbara_mitchell",
+    "src_v4_the_big_book_of_hr_barbara_mitchell"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 136,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+   ],
+   "returned": [
+    "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 136,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+   ],
+   "returned": [
+    "src_v3_the_silk_roads_a_new_history_of_the_world_peter_fr"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 137,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_boy_striped_pajamas_prh"
+   ],
+   "returned": [
+    "src_boy_striped_pajamas_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 137,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_boy_striped_pajamas_prh"
+   ],
+   "returned": [
+    "src_boy_striped_pajamas_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 138,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+   ],
+   "returned": [
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding",
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 138,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+   ],
+   "returned": [
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding",
+    "src_v3_zhu_xian_tieu_dinh_xiao_ding"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 139,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_1_cho_hang_rok"
+   ],
+   "returned": [
+    "src_v4_1_cho_hang_rok"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 139,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_1_cho_hang_rok"
+   ],
+   "returned": [
+    "src_v4_1_cho_hang_rok"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 140,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac"
+   ],
+   "returned": [
+    "src_v3_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 140,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac"
+   ],
+   "returned": [
+    "src_v3_toi_ve_phuong_phap_tu_hoc_ve_truyen_tranh_nhom_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 141,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_economix_abrams"
+   ],
+   "returned": [
+    "src_economix_abrams"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 141,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_economix_abrams"
+   ],
+   "returned": [
+    "src_economix_abrams"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 142,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_irrational_exuberance_robert_j_shiller"
+   ],
+   "returned": [
+    "src_v3_irrational_exuberance_robert_j_shiller"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 142,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_irrational_exuberance_robert_j_shiller"
+   ],
+   "returned": [
+    "src_v3_irrational_exuberance_robert_j_shiller"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 143,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1"
+   ],
+   "returned": [
+    "src_v3_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 143,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1"
+   ],
+   "returned": [
+    "src_v3_3000_tu_vung_danh_cho_ky_thi_nang_luc_nhat_ngu_n1"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 144,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+   ],
+   "returned": [
+    "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 144,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+   ],
+   "returned": [
+    "src_v3_la_dame_aux_camelias_alexandre_dumas_con_dumas_fil"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 145,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_herstory_50_women_and_girls_who_shook_up_the_world"
+   ],
+   "returned": [
+    "src_v3_herstory_50_women_and_girls_who_shook_up_the_world"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 145,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_herstory_50_women_and_girls_who_shook_up_the_world"
+   ],
+   "returned": [
+    "src_v3_herstory_50_women_and_girls_who_shook_up_the_world"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 146,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+   ],
+   "returned": [
+    "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 146,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+   ],
+   "returned": [
+    "src_v3_oscar_et_la_dame_rose_eric_emmanuel_schmitt"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 149,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+   ],
+   "returned": [
+    "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 149,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+   ],
+   "returned": [
+    "src_v4_giup_tre_xu_ly_con_cau_gian_57_bai_luyen_tap_de_di"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 150,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+   ],
+   "returned": [
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang",
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 150,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+   ],
+   "returned": [
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang",
+    "src_v3_thien_ac_va_smartphone_dang_hoang_giang"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 151,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori"
+   ],
+   "returned": [
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori",
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 151,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori"
+   ],
+   "returned": [
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori",
+    "src_v3_con_duong_di_den_thanh_cong_bang_su_tu_te_inamori"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 152,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a"
+   ],
+   "returned": [
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a",
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 152,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a"
+   ],
+   "returned": [
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a",
+    "src_v3_incoterms_2020_icc_rules_for_the_use_of_domestic_a"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 153,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi"
+   ],
+   "returned": [
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi",
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 153,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi"
+   ],
+   "returned": [
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi",
+    "src_v3_kho_tang_truyen_co_tich_viet_nam_nguyen_dong_chi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 154,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+   ],
+   "returned": [
+    "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 154,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+   ],
+   "returned": [
+    "src_v4_green_smoothies_giam_can_lam_dep_da_tang_cuong_suc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 155,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh"
+   ],
+   "returned": [
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh",
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 155,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh"
+   ],
+   "returned": [
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh",
+    "src_v3_trong_cai_khong_co_gi_khong_thich_nhat_hanh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 156,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "returned": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 156,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "returned": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 157,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+   ],
+   "returned": [
+    "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 157,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+   ],
+   "returned": [
+    "src_v3_the_cartoon_introduction_to_philosophy_michael_f_p"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 158,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_steve_jobs_simon_schuster"
+   ],
+   "returned": [
+    "src_steve_jobs_simon_schuster",
+    "src_steve_jobs_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 158,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_steve_jobs_simon_schuster"
+   ],
+   "returned": [
+    "src_steve_jobs_simon_schuster",
+    "src_steve_jobs_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 159,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_very_easy_toeic_1_anne_taylor"
+   ],
+   "returned": [
+    "src_v3_very_easy_toeic_1_anne_taylor"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 159,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_very_easy_toeic_1_anne_taylor"
+   ],
+   "returned": [
+    "src_v3_very_easy_toeic_1_anne_taylor"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 162,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+   ],
+   "returned": [
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke",
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 162,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+   ],
+   "returned": [
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke",
+    "src_v3_benh_an_cua_than_linh_2_natsukawa_sosuke"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 163,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+   ],
+   "returned": [
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story",
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 163,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+   ],
+   "returned": [
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story",
+    "src_v3_darm_mit_charme_ban_tieng_anh_gut_the_inside_story"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 165,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_silence_the_power_of_quiet_in_a_world_full_of_nois"
+   ],
+   "returned": [
+    "src_v3_silence_the_power_of_quiet_in_a_world_full_of_nois"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 165,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_silence_the_power_of_quiet_in_a_world_full_of_nois"
+   ],
+   "returned": [
+    "src_v3_silence_the_power_of_quiet_in_a_world_full_of_nois"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 166,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_key_performance_indicators_developing_implementing"
+   ],
+   "returned": [
+    "src_v3_key_performance_indicators_developing_implementing",
+    "src_v3_key_performance_indicators_developing_implementing"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 166,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_key_performance_indicators_developing_implementing"
+   ],
+   "returned": [
+    "src_v3_key_performance_indicators_developing_implementing",
+    "src_v3_key_performance_indicators_developing_implementing"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 167,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+   ],
+   "returned": [
+    "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 167,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+   ],
+   "returned": [
+    "src_v3_how_big_are_your_worries_little_bear_jayneen_sande"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 168,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_de_men_kim_dong"
+   ],
+   "returned": [
+    "src_de_men_kim_dong",
+    "src_de_men_kim_dong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 168,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_de_men_kim_dong"
+   ],
+   "returned": [
+    "src_de_men_kim_dong",
+    "src_de_men_kim_dong"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 170,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_status_anxiety_alain_de_botton"
+   ],
+   "returned": [
+    "src_v3_status_anxiety_alain_de_botton",
+    "src_v3_status_anxiety_alain_de_botton"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 170,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_status_anxiety_alain_de_botton"
+   ],
+   "returned": [
+    "src_v3_status_anxiety_alain_de_botton",
+    "src_v3_status_anxiety_alain_de_botton"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 171,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_171_kim_geon_oh"
+   ],
+   "returned": [
+    "src_v4_product_171_kim_geon_oh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 171,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_171_kim_geon_oh"
+   ],
+   "returned": [
+    "src_v4_product_171_kim_geon_oh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 172,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tu_dien_tieng_em_khotudien"
+   ],
+   "returned": [
+    "src_v4_tu_dien_tieng_em_khotudien"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 172,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_tu_dien_tieng_em_khotudien"
+   ],
+   "returned": [
+    "src_v4_tu_dien_tieng_em_khotudien"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 173,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+   ],
+   "returned": [
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard",
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 173,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+   ],
+   "returned": [
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard",
+    "src_v3_une_campagne_au_tonkin_charles_edouard_hocquard"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 175,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_175_sir_luu"
+   ],
+   "returned": [
+    "src_v4_product_175_sir_luu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 175,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_175_sir_luu"
+   ],
+   "returned": [
+    "src_v4_product_175_sir_luu"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 177,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+   ],
+   "returned": [
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel",
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 177,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+   ],
+   "returned": [
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel",
+    "src_v3_putin_innenansichten_der_macht_hubert_seipel"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 178,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_construction_for_landscape_architecture_robert_hol"
+   ],
+   "returned": [
+    "src_v4_construction_for_landscape_architecture_robert_hol",
+    "src_v4_construction_for_landscape_architecture_robert_hol"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 178,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_construction_for_landscape_architecture_robert_hol"
+   ],
+   "returned": [
+    "src_v4_construction_for_landscape_architecture_robert_hol",
+    "src_v4_construction_for_landscape_architecture_robert_hol"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 179,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_zero_to_one_prh"
+   ],
+   "returned": [
+    "src_zero_to_one_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 179,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_zero_to_one_prh"
+   ],
+   "returned": [
+    "src_zero_to_one_prh"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 180,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc"
+   ],
+   "returned": [
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc",
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 180,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc"
+   ],
+   "returned": [
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc",
+    "src_v3_ngan_nam_ao_mu_tran_quang_duc"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 181,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_blue_ocean_strategy_w_chan_kim"
+   ],
+   "returned": [
+    "src_v3_blue_ocean_strategy_w_chan_kim",
+    "src_v3_blue_ocean_strategy_w_chan_kim"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 181,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_blue_ocean_strategy_w_chan_kim"
+   ],
+   "returned": [
+    "src_v3_blue_ocean_strategy_w_chan_kim",
+    "src_v3_blue_ocean_strategy_w_chan_kim"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 182,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_gia"
+   ],
+   "returned": [
+    "src_v4_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_gia"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 182,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_gia"
+   ],
+   "returned": [
+    "src_v4_an_chay_song_lanh_40_mam_com_thuan_chay_de_nau_gia"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 183,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_animorphs_6_the_capture_k_a_applegate"
+   ],
+   "returned": [
+    "src_v3_animorphs_6_the_capture_k_a_applegate",
+    "src_v3_animorphs_6_the_capture_k_a_applegate"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 183,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_animorphs_6_the_capture_k_a_applegate"
+   ],
+   "returned": [
+    "src_v3_animorphs_6_the_capture_k_a_applegate",
+    "src_v3_animorphs_6_the_capture_k_a_applegate"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 185,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+   ],
+   "returned": [
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet",
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 185,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+   ],
+   "returned": [
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet",
+    "src_v3_danh_gia_co_vat_4_minh_nhan_mai_hoa_ten_tieng_viet"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 186,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vu_tich_truong_an"
+   ],
+   "returned": [
+    "src_v3_vu_tich_truong_an"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 186,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_vu_tich_truong_an"
+   ],
+   "returned": [
+    "src_v3_vu_tich_truong_an"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 187,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "returned": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 187,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "returned": [
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac",
+    "src_v4_hoa_sen_tren_tuyet_nguyen_phong_phong_tac"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 188,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_statistics_for_business_and_economics_david_r_ande"
+   ],
+   "returned": [
+    "src_v3_statistics_for_business_and_economics_david_r_ande",
+    "src_v3_statistics_for_business_and_economics_david_r_ande"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 188,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_statistics_for_business_and_economics_david_r_ande"
+   ],
+   "returned": [
+    "src_v3_statistics_for_business_and_economics_david_r_ande",
+    "src_v3_statistics_for_business_and_economics_david_r_ande"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 189,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_thuat_yeu_duong_nguyen_duy_can"
+   ],
+   "returned": [
+    "src_v3_thuat_yeu_duong_nguyen_duy_can"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 189,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_thuat_yeu_duong_nguyen_duy_can"
+   ],
+   "returned": [
+    "src_v3_thuat_yeu_duong_nguyen_duy_can"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 190,
+   "kind": "content",
+   "new_in_v3": false,
+   "expected": [
+    "src_fahrenheit_451_simon_schuster"
+   ],
+   "returned": [
+    "src_fahrenheit_451_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 190,
+   "kind": "author",
+   "new_in_v3": false,
+   "expected": [
+    "src_fahrenheit_451_simon_schuster"
+   ],
+   "returned": [
+    "src_fahrenheit_451_simon_schuster"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 191,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv"
+   ],
+   "returned": [
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv",
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 191,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv"
+   ],
+   "returned": [
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv",
+    "src_v3_hundraaringen_som_klev_ut_genom_fonstret_och_forsv"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 192,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_to_kill_a_mockingbird_harper_lee"
+   ],
+   "returned": [
+    "src_v3_to_kill_a_mockingbird_harper_lee",
+    "src_v3_to_kill_a_mockingbird_harper_lee"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 192,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_to_kill_a_mockingbird_harper_lee"
+   ],
+   "returned": [
+    "src_v3_to_kill_a_mockingbird_harper_lee",
+    "src_v3_to_kill_a_mockingbird_harper_lee"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 193,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+   ],
+   "returned": [
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou",
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 193,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+   ],
+   "returned": [
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou",
+    "src_v3_lincoln_on_leadership_executive_strategies_for_tou"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 194,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhi"
+   ],
+   "returned": [
+    "src_v4_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 194,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhi"
+   ],
+   "returned": [
+    "src_v4_minh_chi_la_nguoi_binh_thuong_muon_trao_di_rat_nhi"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 195,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_world_s_worst_children_2_david_walliams"
+   ],
+   "returned": [],
+   "hit": false,
+   "error": "KnowledgePlanningError"
+  },
+  {
+   "tenant": "default",
+   "product_id": 195,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_the_world_s_worst_children_2_david_walliams"
+   ],
+   "returned": [],
+   "hit": false,
+   "error": "KnowledgePlanningError"
+  },
+  {
+   "tenant": "default",
+   "product_id": 196,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham"
+   ],
+   "returned": [
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham",
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 196,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham"
+   ],
+   "returned": [
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham",
+    "src_v3_eat_clean_an_sach_song_khoe_emma_pham"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 197,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_197_trung_tam_bethel_hearing_speaking_trai"
+   ],
+   "returned": [
+    "src_v4_product_197_trung_tam_bethel_hearing_speaking_trai"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 197,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_product_197_trung_tam_bethel_hearing_speaking_trai"
+   ],
+   "returned": [
+    "src_v4_product_197_trung_tam_bethel_hearing_speaking_trai"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 198,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long"
+   ],
+   "returned": [
+    "src_v4_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 198,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long"
+   ],
+   "returned": [
+    "src_v4_bye_beo_cach_giam_7kg_trong_30_ngay_phan_bao_long"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 199,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+   ],
+   "returned": [
+    "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 199,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+   ],
+   "returned": [
+    "src_v4_con_duong_tro_thanh_freelance_writer_toi_da_kiem_8"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 200,
+   "kind": "content",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka"
+   ],
+   "returned": [
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka",
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka"
+   ],
+   "hit": true,
+   "error": null
+  },
+  {
+   "tenant": "default",
+   "product_id": 200,
+   "kind": "author",
+   "new_in_v3": true,
+   "expected": [
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka"
+   ],
+   "returned": [
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka",
+    "src_v3_kokuhaku_ban_tieng_anh_confessions_minato_kanae_ka"
+   ],
+   "hit": true,
+   "error": null
+  }
+ ]
+}
