@@ -1035,3 +1035,40 @@ async def test_the_books_just_suggested_are_the_last_list_only() -> None:
         if operation.capability == "product.compare"
     )
     assert tuple(compare.parameters["product_ids"]) == (200, 71)
+
+
+@pytest.mark.asyncio
+async def test_counted_books_from_earlier_are_the_list_last_shown() -> None:
+    from app.v2.planning import BoundedV2Planner, _extract_catalog_query
+
+    message = "Trong 3 cuốn trinh thám lúc nãy, cuốn nào được đánh giá tốt nhất?"
+    context = _remembering("Bạch Dạ Hành", (71, 200, 5))
+    context = context.model_copy(
+        update={
+            "model_context": context.model_context.model_copy(
+                update={"shown_product_ids": (71, 200, 5)}
+            )
+        }
+    )
+
+    planned = await BoundedV2Planner(runtime_mode="off").plan(message, context)
+
+    assert _extract_catalog_query(message) is None
+    reads = {
+        operation.capability: operation.parameters.get("product_ids")
+        for operation in planned.initial_operations
+    }
+    assert "product.catalog.search" not in reads
+    assert reads["product.compare"] == [71, 200, 5]
+
+
+def test_worth_reading_a_named_book_also_asks_what_buyers_said() -> None:
+    from app.v2.planning import _with_dropped_questions
+
+    restated = _with_dropped_questions(
+        'Tìm sách "Bạch Dạ Hành". Nội dung nói về gì?',
+        "Cuốn Bạch Dạ Hành có đáng đọc không?",
+        _context(),
+    )
+
+    assert restated.endswith("Khách hàng đánh giá thế nào?")

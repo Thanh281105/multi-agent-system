@@ -533,6 +533,8 @@ about a named book ("4.8 sao mà ... có đáng tin không") is not a condition.
 So sánh sách "Husky Và Sư Tôn Mèo Trắng Của Hắn tập 3" với sách "Husky Và Sư \
 Tôn Mèo Trắng Của Hắn tập 4". Then keep what they want compared.
 - Reviews of a named book: Khách hàng đánh giá sách "A" thế nào?
+- Whether a named book is worth reading or buying ("có đáng đọc không", \
+"có hay không"): Khách hàng đánh giá sách "A" thế nào? Nội dung nói về gì?
 - After the main sentence, keep every other question the shopper asked in \
 plain words: nội dung nói về gì, tác giả là ai, người dịch là ai, giá bao \
 nhiêu, dày bao nhiêu trang, khách hàng đánh giá thế nào, có phàn nàn gì không. \
@@ -2178,9 +2180,16 @@ _ANOTHER_BOOK_ONLY_PATTERN = re.compile(
 )
 
 
+# "Trong 3 cuốn trinh thám lúc nãy, ...": a counted list the shopper saw.
+_COUNTED_SHOWN_BOOKS = (
+    r"\btrong\s+(?:\d+|hai|ba|bốn|năm|mấy|các|những)\s+(?:cuốn|quyển)\b"
+    r"[^,?.!]{0,40}?\s(?:lúc\s+nãy|vừa\s+nãy|vừa\s+rồi|đó|này|kia|trên)\b"
+)
+
 # Questions about books already shown ("trong mấy cuốn đó", "2 cuốn đầu",
 # "cuốn thứ hai", "có cuốn nào ...") name no new topic; the remembered one stays.
 _SHOWN_BOOKS_REFERENCE_PATTERN = re.compile(
+    rf"{_COUNTED_SHOWN_BOOKS}|"
     r"\btrong\s+(?:mấy|số|các|những|đám)(?:\s+(?:cuốn|quyển|sách))?"
     r"\s+(?:đó|này|kia|trên)\b"
     r"|\b(?:\d+|hai|ba|bốn|năm)\s+(?:cuốn|quyển)\s+(?:đầu|cuối)\b"
@@ -2203,6 +2212,12 @@ _REFERENCE_ENTITY_PATTERN = re.compile(
     r"^(?:(?:cuốn|quyển|sách)\s+)?(?:đó|này|ấy|kia|nó)$", re.IGNORECASE
 )
 _MIN_PLAUSIBLE_PRICE_VND = 1_000
+
+_WORTH_IT_PATTERN = re.compile(
+    r"\bđáng\s+(?:đọc|mua|tiền)\b|\bnên\s+(?:đọc|mua)\s+(?:không|ko|chưa)\b"
+    r"|\bcó\s+hay\s+(?:không|ko)\b",
+    re.IGNORECASE,
+)
 
 
 def _with_dropped_questions(
@@ -2239,7 +2254,14 @@ def _with_dropped_questions(
         additions.append("Nội dung sách nói về gì?")
     if EvidenceObligationKind.PRICE in own_kinds - restated_kinds:
         additions.append("Giá bao nhiêu?")
-    if EvidenceObligationKind.REVIEW in own_kinds - restated_kinds:
+    if EvidenceObligationKind.REVIEW not in restated_kinds and (
+        EvidenceObligationKind.REVIEW in own_kinds
+        # "Cuốn A có đáng đọc không?" is answered by what buyers said.
+        or (
+            _WORTH_IT_PATTERN.search(stripped) is not None
+            and not restated.casefold().startswith("gợi ý")
+        )
+    ):
         additions.append("Khách hàng đánh giá thế nào?")
     if {"trust.analyze", "trust.compare"} & own_capabilities and not {
         "trust.analyze",
@@ -2447,7 +2469,8 @@ _SINGLE_SHOWN_BOOK_PATTERN = re.compile(
 # "Tóm lại nên mua cuốn nào trong mấy cuốn bạn vừa gợi ý?": the last list.
 _LAST_LIST_PATTERN = re.compile(
     r"\b(?:mấy|những|các)\s+(?:cuốn|quyển)\s+(?:sách\s+)?(?:bạn\s+|mình\s+)?"
-    r"(?:vừa|đó|này|ấy|kia|trên)\b|\btrong\s+số\s+đó\b",
+    r"(?:vừa|đó|này|ấy|kia|trên)\b|\btrong\s+số\s+đó\b"
+    rf"|{_COUNTED_SHOWN_BOOKS}",
     re.IGNORECASE,
 )
 
