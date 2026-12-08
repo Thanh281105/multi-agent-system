@@ -1004,7 +1004,7 @@ def _price_comparison_candidate(
     evidence: ToolEvidence,
     references: dict[str, EvidenceReference],
 ) -> _DeterministicCandidate | None:
-    """"Cuốn nào rẻ hơn" between exactly two books: say it in one line."""
+    """ "Cuốn nào rẻ hơn" between exactly two books: say it in one line."""
 
     for field in ("demo_price_vnd", "snapshot_price_vnd"):
         prices = [
@@ -1687,6 +1687,7 @@ def _tidy_fact_claims(
         and claim.fact_ids
         and all(fact_id in facts for fact_id in claim.fact_ids)
     ]
+
     def books(claim: CheckedClaim) -> set[str | None]:
         return {facts[fact_id].subject_id for fact_id in claim.fact_ids}
 
@@ -1732,6 +1733,145 @@ def _tidy_fact_claims(
     return tuple(tidy)
 
 
+_PRICE_FIELDS = ("demo_price_vnd", "snapshot_price_vnd")
+_GOOD_RATING = Decimal("4.5")
+
+
+def _number(value: object) -> Decimal | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+        return None
+    return Decimal(str(value))
+
+
+def _lists_bare_titles(claims: tuple[CheckedClaim, ...]) -> bool:
+    """A line holding only a book's name, beside lines that say something."""
+
+    fact_claims = [claim for claim in claims if claim.kind == "fact"]
+    return any(claim.fields == {"title"} for claim in fact_claims) and any(
+        claim.fields != {"title"} for claim in fact_claims
+    )
+
+
+def _answer_frame(
+    claims: tuple[CheckedClaim, ...],
+    evidence: ToolEvidence,
+) -> tuple[str | None, str | None]:
+    """A short opening and closing advice, built only from the checked facts.
+
+    Neither part carries a new value: they name books and point at the
+    cheapest or best-rated one among the facts already shown above.
+    """
+
+    facts = {fact.fact_id: fact for fact in evidence.facts}
+    references = {reference.evidence_id: reference for reference in evidence.references}
+    shown = [
+        facts[fact_id]
+        for claim in claims
+        if claim.kind == "fact"
+        for fact_id in claim.fact_ids
+        if fact_id in facts
+    ]
+    compared = {
+        next(iter(claim.fields))
+        for claim in claims
+        if claim.kind == "fact"
+        and len(claim.fact_ids) == 2
+        and len(claim.fields) == 1
+        and len({facts[f].subject_id for f in claim.fact_ids if f in facts}) == 2
+    }
+
+    def name(fact: StructuredFact) -> str:
+        return references[fact.evidence_ids[0]].title.split(" — ")[0].strip()
+
+    books: dict[str, str] = {}
+    for fact in shown:
+        if fact.subject_id and name(fact):
+            books.setdefault(fact.subject_id, name(fact))
+
+    def values_of(field: str) -> dict[str, Decimal]:
+        return {
+            fact.subject_id: number
+            for fact in shown
+            if fact.field == field
+            and fact.subject_id in books
+            and (number := _number(fact.value)) is not None
+        }
+
+    def best(fields: tuple[str, ...], *, lowest: bool) -> list[str]:
+        for field in fields:
+            values = values_of(field)
+            if len(values) < 2:
+                continue
+            target = min(values.values()) if lowest else max(values.values())
+            return [book for book, value in values.items() if value == target]
+        return []
+
+    if len(books) >= 2 and _lists_bare_titles(claims):
+        # The bare-name lines are dropped; the opening names every book.
+        names = list(books.values())
+        listed = ", ".join(names[:-1]) + " và " + names[-1]
+        opening = f"Có {len(books)} cuốn bạn có thể tham khảo: {listed}."
+    elif compared:
+        opening = None
+    elif len(books) >= 2:
+        opening = f"Có {len(books)} cuốn bạn có thể tham khảo:"
+    elif len(books) == 1:
+        opening = "Đây là thông tin về cuốn sách này:"
+    else:
+        opening = None
+
+    advice: list[str] = []
+    if len(books) >= 2:
+        cheap = (
+            [] if compared & set(_PRICE_FIELDS) else best(_PRICE_FIELDS, lowest=True)
+        )
+        cheapest = books[cheap[0]] if len(cheap) == 1 else None
+        rated = (
+            []
+            if "snapshot_rating" in compared
+            else best(("snapshot_rating",), lowest=False)
+        )
+        top = books[rated[0]] if len(rated) == 1 else None
+        if cheapest and cheapest == top:
+            advice.append(
+                f"{cheapest} vừa rẻ nhất vừa được chấm điểm cao nhất, "
+                "rất đáng cân nhắc."
+            )
+        else:
+            if cheapest:
+                advice.append(f"Nếu muốn tiết kiệm, bạn có thể chọn {cheapest}.")
+            if top:
+                advice.append(f"Nếu muốn cuốn được đánh giá cao nhất, hãy chọn {top}.")
+            elif 2 <= len(rated) < len(books):
+                # Same score: say which of them more buyers rated.
+                names = " và ".join(books[book] for book in rated)
+                sentence = f"{names} cùng được chấm điểm cao nhất"
+                counts = {
+                    book: count
+                    for book, count in values_of("snapshot_review_count").items()
+                    if book in rated
+                }
+                most = max(counts.values(), default=None)
+                leaders = [book for book, count in counts.items() if count == most]
+                if len(counts) == len(rated) and len(leaders) == 1:
+                    sentence += f"; {books[leaders[0]]} có nhiều lượt đánh giá hơn"
+                advice.append(sentence + ".")
+        advice.append("Bạn muốn xem kỹ cuốn nào thì cứ nói mình nhé.")
+    elif len(books) == 1:
+        for fact in shown:
+            number = _number(fact.value)
+            if number is None:
+                continue
+            if fact.field == "snapshot_rating" and number >= _GOOD_RATING:
+                advice.append(
+                    "Cuốn này được bạn đọc đánh giá khá tốt, "
+                    "bạn có thể yên tâm tham khảo."
+                )
+            elif fact.field == "demo_stock" and number == 0:
+                advice.append("Tiếc là cuốn này đang hết hàng ở cửa hàng.")
+    return opening, (" ".join(advice) or None)
+
+
 def _assemble_result(
     checked_claims: tuple[CheckedClaim, ...],
     evidence: ToolEvidence,
@@ -1740,6 +1880,17 @@ def _assemble_result(
     draft_repairs: int,
 ) -> GroundingResult:
     checked_claims = _tidy_fact_claims(checked_claims, evidence)
+    opening, advice = _answer_frame(checked_claims, evidence)
+    if (
+        opening is not None
+        and _lists_bare_titles(checked_claims)
+        and opening.endswith(".")
+    ):
+        checked_claims = tuple(
+            claim
+            for claim in checked_claims
+            if not (claim.kind == "fact" and claim.fields == {"title"})
+        )
     source_references = {
         reference.evidence_id: reference for reference in evidence.references
     }
@@ -1801,6 +1952,10 @@ def _assemble_result(
 
     if not public_claims:
         return _abstained_result(warnings=warnings, draft_repairs=draft_repairs)
+    answer = "\n".join(answer_lines)
+    framed = "\n\n".join(part for part in (opening, answer, advice) if part is not None)
+    if len(framed) <= _MAX_PUBLIC_ANSWER_CHARS:
+        answer = framed
     emitted_references = tuple(
         reference
         for reference in references
@@ -1808,7 +1963,7 @@ def _assemble_result(
     )
     return GroundingResult(
         outcome=DialogueOutcome.ANSWERED,
-        answer="\n".join(answer_lines),
+        answer=answer,
         claims=tuple(public_claims),
         citations=tuple(citations),
         evidence=emitted_references,
