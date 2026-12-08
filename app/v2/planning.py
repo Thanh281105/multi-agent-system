@@ -265,6 +265,16 @@ _FIELD_BOUND_PATTERN = re.compile(
     rf"(?:\s+trở (?:lên|xuống))?)\b",
     re.IGNORECASE,
 )
+# "trên 100 lượt đánh giá", "hơn ngàn người chấm": how many people rated a
+# book, never a star score or a price.
+_REVIEW_COUNT_PATTERN = re.compile(
+    r"\b(?:đã\s+|da\s+)?(?:trên|hơn|ít nhất|tối thiểu|từ|tren|hon|it nhat|"
+    r"toi thieu|tu)\s+(?P<number>[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)?\s*"
+    r"(?P<scale>nghìn|ngàn|nghin|ngan|k|trăm|tram)?\s*"
+    r"(?:lượt|người|luot|nguoi)\s+(?:đánh giá|chấm(?:\s+điểm)?|review|nhận xét|"
+    r"danh gia|cham(?:\s+diem)?|nhan xet)\b",
+    re.IGNORECASE,
+)
 _PRICE_RANGE_PATTERN = re.compile(
     r"(?P<field>giá|ngân sách)?\s*(?:từ|trong khoảng|khoảng)?\s*"
     r"(?P<minimum>[0-9][0-9.,]*)\s*(?P<min_unit>k|nghìn|triệu|tr|đồng|đ|vnd)?"
@@ -617,6 +627,7 @@ class PlannedTurn:
     max_rating: float | None = None
     min_page_count: int | None = None
     max_page_count: int | None = None
+    min_review_count: int | None = None
     entity_queries: tuple[str, ...] = ()
     exclude_product_ids: tuple[int, ...] = ()
 
@@ -639,6 +650,7 @@ class _DeterministicRequest:
     max_rating: float | None = None
     min_page_count: int | None = None
     max_page_count: int | None = None
+    min_review_count: int | None = None
     entity_queries: tuple[str, ...] = ()
     exclude_product_ids: tuple[int, ...] = ()
 
@@ -657,6 +669,7 @@ class _ParsedRequestContext:
     max_rating: float | None = None
     min_page_count: int | None = None
     max_page_count: int | None = None
+    min_review_count: int | None = None
     entity_queries: tuple[str, ...] = ()
 
 
@@ -780,6 +793,7 @@ class BoundedV2Planner:
                 max_rating=request.max_rating,
                 min_page_count=request.min_page_count,
                 max_page_count=request.max_page_count,
+                min_review_count=request.min_review_count,
                 entity_queries=request.entity_queries,
                 exclude_product_ids=request.exclude_product_ids,
             )
@@ -875,6 +889,7 @@ class BoundedV2Planner:
             max_rating=request.max_rating,
             min_page_count=request.min_page_count,
             max_page_count=request.max_page_count,
+            min_review_count=request.min_review_count,
             entity_queries=request.entity_queries,
             exclude_product_ids=request.exclude_product_ids,
         )
@@ -1339,10 +1354,29 @@ def _spoken_amounts(message: str) -> str:
     return _TRAILING_MAX_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
 
 
+def _review_count_bound(message: str) -> tuple[str, int | None]:
+    """Take "trên N lượt đánh giá" out of the message as a rating count."""
+
+    found: int | None = None
+    for match in _REVIEW_COUNT_PATTERN.finditer(message):
+        number, scale = match.group("number"), (match.group("scale") or "").casefold()
+        if number is None and not scale:
+            continue
+        value = int(number.replace(".", "")) if number else 1
+        value *= {"trăm": 100, "tram": 100, "": 1}.get(scale, 1_000)
+        if value >= 1:
+            found = max(found or 0, value)
+    if found is None:
+        return message, None
+    stripped = " ".join(_REVIEW_COUNT_PATTERN.sub(" ", message).split())
+    return stripped or message, found
+
+
 def _parse_request_context(message: str) -> _ParsedRequestContext:
     cleaned = _spoken_amounts(" ".join(message.split()).strip())
     if not cleaned:
         raise PlanningError("message_empty")
+    cleaned, min_review_count = _review_count_bound(cleaned)
     lowered = cleaned.casefold()
     candidate_limit, candidate_explicit, count_error = _candidate_limit(lowered)
     price_error: str | None = None
@@ -1433,6 +1467,7 @@ def _parse_request_context(message: str) -> _ParsedRequestContext:
         max_page_count=int(bounds["max_page_count"])
         if "max_page_count" in bounds
         else None,
+        min_review_count=min_review_count,
         entity_queries=_extract_entity_queries(cleaned),
     )
 
@@ -1468,7 +1503,13 @@ def context_constraints_from_message(message: str) -> tuple[ContextConstraint, .
             constraints.append(
                 ContextConstraint(key="max_price_vnd", value=parsed.max_price_vnd)
             )
-    for key in ("min_rating", "max_rating", "min_page_count", "max_page_count"):
+    for key in (
+        "min_rating",
+        "max_rating",
+        "min_page_count",
+        "max_page_count",
+        "min_review_count",
+    ):
         value = getattr(parsed, key)
         if value is not None:
             constraints.append(ContextConstraint(key=key, value=value))
@@ -1564,6 +1605,9 @@ def _deterministic_request(
     )
     max_page_count = _historical_pages(
         parsed_context.max_page_count, historical.get("max_page_count")
+    )
+    min_review_count = _historical_review_count(
+        parsed_context.min_review_count, historical.get("min_review_count")
     )
     memory_conflict = (
         (min_price is not None and max_price is not None and min_price > max_price)
@@ -1764,6 +1808,7 @@ def _deterministic_request(
             or max_rating is not None
             or min_page_count is not None
             or max_page_count is not None
+            or min_review_count is not None
         )
         if needs_candidates:
             if is_multi_constraint:
@@ -1896,6 +1941,7 @@ def _deterministic_request(
         and max_rating is None
         and min_page_count is None
         and max_page_count is None
+        and min_review_count is None
     ):
         catalog_query = "sách"
     return _DeterministicRequest(
@@ -1914,6 +1960,7 @@ def _deterministic_request(
         max_rating=max_rating,
         min_page_count=min_page_count,
         max_page_count=max_page_count,
+        min_review_count=min_review_count,
         entity_queries=parsed_context.entity_queries,
     )
 
@@ -2337,7 +2384,7 @@ def _reconcile_restated(
             mine = getattr(own, key)
             if mine is not None and getattr(restated, key) is not None:
                 updates[key] = mine
-        for key in ("min_page_count", "max_page_count"):
+        for key in ("min_page_count", "max_page_count", "min_review_count"):
             if getattr(own, key) is not None:
                 updates[key] = getattr(own, key)
         for key in ("min_price_vnd", "max_price_vnd"):
@@ -2408,6 +2455,7 @@ _REMEMBERED_LABELS = {
     "min_rating": "rating ít nhất",
     "min_page_count": "từ số trang",
     "max_page_count": "dưới số trang",
+    "min_review_count": "số lượt đánh giá ít nhất",
 }
 
 
@@ -2559,6 +2607,14 @@ def _historical_rating(current: float | None, remembered: object) -> float | Non
     return None
 
 
+def _historical_review_count(current: int | None, remembered: object) -> int | None:
+    if current is not None:
+        return current
+    if type(remembered) is int and remembered >= 1:
+        return remembered
+    return None
+
+
 def _historical_pages(current: int | None, remembered: object) -> int | None:
     if current is not None:
         return current
@@ -2589,6 +2645,7 @@ def _request_from_plan(planned: PlannedTurn) -> _DeterministicRequest:
         max_rating=planned.max_rating,
         min_page_count=planned.min_page_count,
         max_page_count=planned.max_page_count,
+        min_review_count=planned.min_review_count,
         entity_queries=planned.entity_queries,
         exclude_product_ids=planned.exclude_product_ids,
     )
@@ -2614,7 +2671,9 @@ def _operation_payload(
             "max_page_count": request.max_page_count,
             "candidate_limit": request.candidate_limit,
         }
-        # Only present when non-empty so existing operation keys are unchanged.
+        # Only present when set so existing operation keys are unchanged.
+        if request.min_review_count is not None:
+            payload["min_review_count"] = request.min_review_count
         if request.exclude_product_ids:
             payload["exclude_product_ids"] = list(request.exclude_product_ids)
         return payload

@@ -719,3 +719,23 @@ def test_invalid_typed_catalog_bounds_are_rejected(
 ) -> None:
     with pytest.raises(ValidationError):
         CatalogSearchInput.model_validate(parameters)
+
+
+@pytest.mark.asyncio
+async def test_rating_count_bound_reaches_actual_catalog(
+    actual_catalog_sessions: sessionmaker[Session],
+) -> None:
+    tools = read_tools(actual_catalog_sessions)
+    planned = await BoundedV2Planner().plan(
+        "Tìm 3 sách trên 1.000 lượt đánh giá", planning_context(tools)
+    )
+    assert planned.clarification_code is None
+    assert planned.min_review_count == 1_000 and planned.min_price_vnd is None
+    result = await tools.execute(planned.initial_operations[0], tool_access())
+    assert result.status == TaskStatus.SUCCESS
+    candidates = ProductResult.model_validate(result.output).products
+    assert candidates
+    with actual_catalog_sessions() as session:
+        for row in candidates:
+            product = session.get(Product, row.product_id)
+            assert product is not None and product.source_review_count >= 1_000

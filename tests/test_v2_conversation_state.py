@@ -26,6 +26,7 @@ def test_hard_constraint_keys_are_the_parser_supported_set() -> None:
             "max_rating",
             "min_page_count",
             "max_page_count",
+            "min_review_count",
             "catalog_query",
             "candidate_limit",
         }
@@ -279,3 +280,9 @@ def test_books_just_compared_become_the_list_to_count() -> None:
         listed, [67, 17], selected=[], turn_id="t2", shown=[67, 17]
     )
     assert compared.shown_product_ids == (67, 17)
+
+
+def test_dropping_the_rating_count_condition_keeps_the_star_filter() -> None:
+    assert removal_keys_from_message("bỏ điều kiện lượt đánh giá") == frozenset(
+        {"min_review_count"}
+    )

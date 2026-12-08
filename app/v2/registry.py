@@ -70,6 +70,9 @@ class CatalogSearchInput(V2Contract):
     max_rating: float | None = Field(default=None, ge=0, le=5)
     min_page_count: int | None = Field(default=None, strict=True, ge=1, le=20_000)
     max_page_count: int | None = Field(default=None, strict=True, ge=1, le=20_000)
+    min_review_count: int | None = Field(
+        default=None, strict=True, ge=1, le=10_000_000
+    )
     candidate_limit: int = Field(
         default=MAX_CANDIDATES,
         strict=True,
@@ -86,6 +89,8 @@ class CatalogSearchInput(V2Contract):
         data: dict[str, Any] = handler(self)
         if not data.get("exclude_product_ids"):
             data.pop("exclude_product_ids", None)
+        if data.get("min_review_count") is None:
+            data.pop("min_review_count", None)
         return data
 
     @model_validator(mode="after")
@@ -103,6 +108,7 @@ class CatalogSearchInput(V2Contract):
                 self.max_rating is not None,
                 self.min_page_count is not None,
                 self.max_page_count is not None,
+                self.min_review_count is not None,
             )
         ):
             raise ValueError("catalog search requires a query or catalog filter")

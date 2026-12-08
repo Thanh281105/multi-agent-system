@@ -1463,6 +1463,8 @@ def _grounding_requirements(
                 required_fields.append("snapshot_rating")
             if planned.min_page_count is not None or planned.max_page_count is not None:
                 required_fields.append("page_count")
+            if planned.min_review_count is not None:
+                required_fields.append("snapshot_review_count")
             requirements.extend(
                 EvidenceRequirement(kind=kind, subject_id=subject, field=required_field)
                 for subject in subjects

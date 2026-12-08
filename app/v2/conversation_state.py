@@ -43,6 +43,7 @@ HARD_CONSTRAINT_KEYS: frozenset[str] = frozenset(
         "max_rating",
         "min_page_count",
         "max_page_count",
+        "min_review_count",
         "catalog_query",
         "candidate_limit",
     }
@@ -123,10 +124,12 @@ def _fold(message: str) -> str:
 
 _REMOVAL_PATTERN = re.compile(
     r"\b(?:bỏ|không cần|xóa|xoá)\s+(?:hết\s+|cả\s+)?(?:giới hạn|điều kiện)"
-    r"(?:\s+về)?\s+(?P<field>đánh giá|rating|số trang|chủ đề|từ khóa|từ khoá|giá)"
+    r"(?:\s+về)?\s+(?P<field>lượt đánh giá|đánh giá|rating|số trang|chủ đề|"
+    r"từ khóa|từ khoá|giá)"
 )
 _REMOVAL_FIELDS: dict[str, frozenset[str]] = {
     "giá": frozenset({"min_price_vnd", "max_price_vnd"}),
+    "lượt đánh giá": frozenset({"min_review_count"}),
     "đánh giá": frozenset({"min_rating", "max_rating"}),
     "rating": frozenset({"min_rating", "max_rating"}),
     "số trang": frozenset({"min_page_count", "max_page_count"}),

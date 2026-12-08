@@ -161,6 +161,7 @@ class EcommerceRepository:
         publisher: str | None = None,
         min_page_count: int | None = None,
         max_page_count: int | None = None,
+        min_review_count: int | None = None,
         books_only: bool = False,
         source_ids: tuple[int, ...] | None = None,
         title_only: bool = False,
@@ -216,6 +217,8 @@ class EcommerceRepository:
                 filters.append(Product.page_count >= min_page_count)
             if max_page_count is not None:
                 filters.append(Product.page_count <= max_page_count)
+            if min_review_count is not None:
+                filters.append(Product.source_review_count >= min_review_count)
 
             statement = (
                 select(Product)

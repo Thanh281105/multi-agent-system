@@ -350,6 +350,7 @@ class V2ReadTools:
                     max_rating=request.max_rating,
                     min_page_count=request.min_page_count,
                     max_page_count=request.max_page_count,
+                    min_review_count=request.min_review_count,
                     books_only=True,
                     source_ids=self.catalog_snapshot.source_ids,
                     limit=request.candidate_limit,
@@ -661,6 +662,7 @@ class V2ReadTools:
                 max_rating=request.max_rating,
                 min_page_count=request.min_page_count,
                 max_page_count=request.max_page_count,
+                min_review_count=request.min_review_count,
                 limit=6,
             )
             exact = [
@@ -1287,6 +1289,11 @@ def _matches_sandbox_catalog(
             return False
         if maximum is not None and (value is None or value > maximum):
             return False
+    if (
+        request.min_review_count is not None
+        and product.source_review_count < request.min_review_count
+    ):
+        return False
     return True
 
 

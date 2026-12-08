@@ -201,3 +201,47 @@ def test_vague_quantity_is_not_part_of_the_topic(message: str) -> None:
 
     values = {c.key: c.value for c in context_constraints_from_message(message)}
     assert values.get("catalog_query") == "thiếu nhi"
+
+
+@pytest.mark.asyncio
+async def test_rating_count_is_a_count_not_a_price_or_star_score() -> None:
+    planned = await planner.plan(
+        'Gợi ý sách "truyện dài" dưới 100.000 đồng trên 1.000 lượt đánh giá', ctx()
+    )
+    assert planned.clarification_code is None
+    assert (planned.min_price_vnd, planned.max_price_vnd) == (None, 100_000)
+    assert planned.min_rating is None
+    assert planned.min_review_count == 1_000
+    search = planned.initial_operations[0].parameters
+    assert search["min_review_count"] == 1_000
+
+
+@pytest.mark.parametrize(
+    ("message", "count"),
+    [
+        ("tô màu cho người lớn mà được hơn ngàn người chấm", 1_000),
+        ("sach tieng hoa nao tren 100 nguoi danh gia", 100),
+        ("kỹ năng sống đã hơn 200 lượt chấm chưa", 200),
+        ("kiếm sách ít nhất 50 người đánh giá", 50),
+    ],
+)
+@pytest.mark.asyncio
+async def test_everyday_rating_count_wordings(message: str, count: int) -> None:
+    planned = await planner.plan(message, ctx())
+    assert planned.min_review_count == count
+
+
+@pytest.mark.asyncio
+async def test_remembered_rating_count_is_kept_on_a_price_follow_up() -> None:
+    planned = await planner.plan(
+        "Gợi ý sách dưới 150.000 đồng",
+        ctx(min_review_count=100, catalog_query="làm đẹp"),
+    )
+    assert planned.min_review_count == 100
+    assert planned.initial_operations[0].parameters["min_review_count"] == 100
+
+
+def test_search_without_rating_count_keeps_its_canonical_keys() -> None:
+    dumped = CatalogSearchInput(query="kinh tế").model_dump(mode="json")
+    assert "min_review_count" not in dumped
+    assert CatalogSearchInput(min_review_count=5).min_review_count == 5
