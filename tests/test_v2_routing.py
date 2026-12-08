@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -18,6 +19,7 @@ from app.v2.routing import (
     RuleRouterV1,
     RuleRouterV2,
     RuleRouterV3,
+    RuleRouterV4,
     Topology,
     build_router,
     router_source_sha256,
@@ -223,7 +225,7 @@ def test_fixed_router_and_build_router_modes() -> None:
     forced = FixedRouter(Topology.SINGLE).route(case, None, turn_id="t1")
     assert (forced.topology, forced.rule_id) == (Topology.SINGLE, "forced")
     assert forced.reason_vi
-    assert isinstance(build_router("hybrid"), RuleRouterV3)
+    assert isinstance(build_router("hybrid"), RuleRouterV4)
     assert build_router("single").route(case, None, turn_id="t1").topology == "single"
     assert (
         build_router("multi").route(planned(), None, turn_id="t1").topology == "multi"
@@ -256,3 +258,51 @@ def test_rule_router_v3_keeps_every_turn_on_the_single_agent(case: PlannedTurn) 
     assert decision.features["entity_count"] == len(case.entity_queries)
     greeting = planned(intent="conversation.greeting")
     assert RuleRouterV3().route(greeting, None, turn_id="t1").rule_id == "no_execution"
+
+
+@pytest.mark.parametrize(
+    ("text", "entities", "topology", "rule_id"),
+    [
+        ("Nhà Giả Kim giá bao nhiêu?", (), "single", "single_first"),
+        (
+            "Khách hàng đánh giá Ruột Ơi Là Ruột thế nào, có phàn nàn gì không?",
+            (),
+            "single",
+            "single_first",
+        ),
+        ("Gợi ý sách thiếu nhi không quá 100 nghìn", (), "single", "single_first"),
+        (
+            "Nhà Giả Kim nói về gì, có đáng đọc không, người mua chê gì không?",
+            (),
+            "multi",
+            "multi_question",
+        ),
+        (
+            "Sách kỹ năng nào tốt, giá bao nhiêu, ai viết?",
+            (),
+            "multi",
+            "multi_question",
+        ),
+        ("So sánh A với B", ("A", "B"), "multi", "named_comparison"),
+    ],
+)
+def test_rule_router_v4_sends_many_part_questions_to_the_team(
+    text: str, entities: tuple[str, ...], topology: str, rule_id: str
+) -> None:
+    case = replace(
+        planned(services=["product"], entity_queries=entities),
+        query=text,
+        parsed_text=text,
+    )
+    decision = RuleRouterV4().route(case, ConversationState(), turn_id="t1")
+    assert (decision.topology, decision.rule_id, decision.router_version) == (
+        topology,
+        rule_id,
+        "rules-v4.0",
+    )
+    assert decision.reason_vi
+    greeting = replace(
+        planned(intent="conversation.greeting"),
+        parsed_text="Chào bạn, bạn là ai, làm được gì, giá bao nhiêu?",
+    )
+    assert RuleRouterV4().route(greeting, None, turn_id="t1").rule_id == "no_execution"

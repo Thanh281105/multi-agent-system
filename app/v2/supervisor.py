@@ -215,6 +215,9 @@ class V2ReadSupervisor:
         planned = await self.planner.plan(message, context)
         if self.state_store_factory is None:
             decision = self.router.route(planned, None, turn_id=turn_id)
+            planned = await self._widened_for_multi_agent(
+                planned, decision, message, context
+            )
             computation = await self._run_planned(
                 planned,
                 decision,
@@ -258,6 +261,9 @@ class V2ReadSupervisor:
             self._update_memory, conversation_id, context, merge_turn
         )
         decision = self.router.route(planned, memory, turn_id=turn_id)
+        planned = await self._widened_for_multi_agent(
+            planned, decision, message, context
+        )
         computation = await self._run_planned(
             planned,
             decision,
@@ -397,6 +403,19 @@ class V2ReadSupervisor:
                 self.state_store_factory(session).purge_expired()
         except Exception:  # noqa: BLE001 - cleanup must never fail a turn
             pass
+
+    async def _widened_for_multi_agent(
+        self,
+        planned: PlannedTurn,
+        decision: RoutingDecision,
+        message: str,
+        context: PlanningContext,
+    ) -> PlannedTurn:
+        """On the multi-agent path, check the plan covers the whole message."""
+        if decision.topology is not Topology.MULTI or not self.continuation_enabled:
+            return planned
+        widened = await self.planner.widen_plan(message, planned, context)
+        return planned if widened is None else widened
 
     async def _run_planned(
         self,

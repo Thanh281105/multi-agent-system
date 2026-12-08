@@ -43,7 +43,7 @@ from app.v2.execution import (
     ModelRuntimeExpertReasoner,
 )
 from app.v2.planning import BoundedV2Planner
-from app.v2.routing import FixedRouter, RuleRouterV3, Topology
+from app.v2.routing import FixedRouter, RuleRouterV4, Topology
 from app.v2.runtime import V2ServiceGraph
 from app.v2.supervisor import GroundedAnswerProducer as SupervisorAnswerProducer
 from app.v2.supervisor import V2ReadSupervisor
@@ -117,7 +117,10 @@ class HybridModelCallRecorder:
                 metadata.fallback_reason or ""
             ).startswith("answer_repair"):
                 raise HybridConfigurationError("hybrid_fallback_observed")
-            if metadata.stage == "v2_expert_reasoning" and self.variant_id == "sa_rag":
+            if (
+                metadata.stage in {"v2_expert_reasoning", "v2_coverage_check"}
+                and self.variant_id == "sa_rag"
+            ):
                 raise HybridConfigurationError("single_agent_expert_call_observed")
             if (
                 metadata.stage == "knowledge_query_plan"
@@ -145,12 +148,12 @@ class HybridVariantRuntime:
     router_version: str
 
 
-def _router_for(variant_id: HybridVariantId) -> FixedRouter | RuleRouterV3:
+def _router_for(variant_id: HybridVariantId) -> FixedRouter | RuleRouterV4:
     if variant_id == "sa_rag":
         return FixedRouter(Topology.SINGLE)
     if variant_id == "ma_rag":
         return FixedRouter(Topology.MULTI)
-    return RuleRouterV3()
+    return RuleRouterV4()
 
 
 class HybridVariantComposer:

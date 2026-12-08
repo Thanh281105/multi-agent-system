@@ -1072,3 +1072,60 @@ def test_worth_reading_a_named_book_also_asks_what_buyers_said() -> None:
     )
 
     assert restated.endswith("Khách hàng đánh giá thế nào?")
+
+
+class _CoverageRuntime(_UnderstandingRuntime):
+    """Understanding call plus a coverage check naming the given missing parts."""
+
+    def __init__(self, understanding: dict[str, Any], missing: tuple[str, ...]):
+        super().__init__(understanding)
+        self.missing = missing
+
+    async def generate_structured(self, **kwargs: Any) -> StructuredModelResult[Any]:
+        from app.v2.planning import ModelCoverageCheck
+
+        if kwargs["schema"] is ModelCoverageCheck:
+            self.stages.append(kwargs["stage"])
+            return StructuredModelResult(
+                value=ModelCoverageCheck(missing=self.missing),  # type: ignore[arg-type]
+                metadata=_metadata(),
+            )
+        return await super().generate_structured(**kwargs)
+
+
+@pytest.mark.asyncio
+async def test_coverage_check_adds_the_reads_a_restatement_dropped() -> None:
+    runtime = _CoverageRuntime(
+        {"kind": "book_request", "restated_request": 'Tìm sách "Nhà Giả Kim"'},
+        ("content",),
+    )
+    # No content words the parser knows, so only the check notices the ask.
+    message = "Nhà Giả Kim hành trình của cậu bé chăn cừu đi đâu?"
+    planner = _planner(runtime)
+    with provider_budget_scope(_budget_context()):
+        planned = await planner.plan(message, _context())
+        widened = await planner.widen_plan(message, planned, _context())
+    assert widened is not None
+    added = set(widened.desired_capabilities) - set(planned.desired_capabilities)
+    assert "knowledge.retrieve" not in planned.desired_capabilities
+    assert "knowledge.retrieve" in added
+    assert widened.catalog_query == planned.catalog_query
+    # One understanding call, one check; planning again calls no model.
+    assert runtime.stages.count("v2_message_understanding") == 1
+    assert runtime.stages.count("v2_coverage_check") == 1
+
+
+@pytest.mark.asyncio
+async def test_coverage_check_keeps_the_plan_when_nothing_is_missing() -> None:
+    runtime = _CoverageRuntime(
+        {
+            "kind": "book_request",
+            "restated_request": 'Tìm sách "Nhà Giả Kim". Nội dung nói về gì?',
+        },
+        ("content",),
+    )
+    message = "Nhà Giả Kim kể về chuyện gì?"
+    planner = _planner(runtime)
+    with provider_budget_scope(_budget_context()):
+        planned = await planner.plan(message, _context())
+        assert await planner.widen_plan(message, planned, _context()) is None

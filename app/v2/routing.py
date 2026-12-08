@@ -11,18 +11,20 @@ input always gives the same decision. Changing a rule means changing
 from __future__ import annotations
 
 import hashlib
+import re
 from pathlib import Path
 from typing import Literal, Protocol
 
 from app.v2.contracts import RoutingDecision, Topology
 from app.v2.conversation_state import CONSTRAINT_CONFLICT, ConversationState
-from app.v2.planning import PlannedTurn
+from app.v2.planning import PlannedTurn, _fold_accents
 from app.v2.registry import ServiceId
 from app.v2.runtime_contracts import EvidenceObligationKind
 
 RULES_V1 = "rules-v1.1"
 RULES_V2 = "rules-v2.0"
 RULES_V3 = "rules-v3.0"
+RULES_V4 = "rules-v4.0"
 EXPERT_SERVICES: frozenset[str] = frozenset(
     {ServiceId.PRODUCT, ServiceId.REVIEW, ServiceId.TRUST, ServiceId.MARKET}
 )
@@ -38,6 +40,7 @@ __all__ = [
     "RuleRouterV1",
     "RuleRouterV2",
     "RuleRouterV3",
+    "RuleRouterV4",
     "Topology",
     "TurnRouter",
     "build_router",
@@ -65,7 +68,16 @@ _REASONS = {
     "named_comparison": "cần đối chiếu nhiều cuốn sách được nêu tên",
     "single_first": "một tác tử đủ cho loại câu này",
     "single_measured": "đo trên dữ liệu thật, nhóm tác tử không trả lời tốt hơn",
+    "multi_question": "câu hỏi gồm nhiều ý, cần kiểm tra đủ ý",
 }
+# Question words, matched without accents ("thế nào" -> "the nao").
+_QUESTION_MARKERS = re.compile(
+    r"\b(?:bao nhieu|the nao|ra sao|la ai|ai viet|ai dich|la gi|ve gi"
+    r"|gi khong|khong(?! qua)|nao)\b"
+)
+# "Khách hàng đánh giá thế nào, có phàn nàn gì không?" is one review question
+# in two clauses; a third question word means the shopper asked more.
+_MULTI_QUESTION_MARKERS = 3
 
 
 def _experts(planned: PlannedTurn) -> tuple[str, ...]:
@@ -227,6 +239,63 @@ class RuleRouterV3:
         )
 
 
+def _question_count(planned: PlannedTurn) -> int:
+    texts = (planned.query, planned.parsed_text or "")
+    return max(
+        len(_QUESTION_MARKERS.findall(_fold_accents(text).casefold()))
+        for text in texts
+    )
+
+
+class RuleRouterV4:
+    """Multi-agent for turns that ask several things or name several books.
+
+    The multi-agent path re-checks the plan against the message (a coverage
+    check that may add reads the single-agent plan missed) and lets each
+    expert pick its findings. That only pays off when there is more than one
+    thing to cover; simple lookups stay on the cheaper single-agent path.
+    """
+
+    router_version = RULES_V4
+
+    def route(
+        self,
+        planned: PlannedTurn,
+        state: ConversationState | None,
+        *,
+        turn_id: str,
+    ) -> RoutingDecision:
+        del state, turn_id
+        experts = _experts(planned)
+        no_execution = (
+            planned.clarification_code is not None
+            or planned.intent.startswith(_NO_EXECUTION_INTENT_PREFIXES)
+        )
+        questions = _question_count(planned)
+        features: dict[str, int | str | bool] = {
+            "experts": ",".join(experts),
+            "expert_count": len(experts),
+            "entity_count": len(planned.entity_queries),
+            "question_count": questions,
+            "no_execution": no_execution,
+        }
+        if no_execution:
+            rule_id, topology = "no_execution", Topology.SINGLE
+        elif len(planned.entity_queries) >= 2:
+            rule_id, topology = "named_comparison", Topology.MULTI
+        elif questions >= _MULTI_QUESTION_MARKERS:
+            rule_id, topology = "multi_question", Topology.MULTI
+        else:
+            rule_id, topology = "single_first", Topology.SINGLE
+        return RoutingDecision(
+            topology=topology,
+            rule_id=rule_id,
+            reason_vi=_REASONS[rule_id],
+            router_version=self.router_version,
+            features=features,
+        )
+
+
 class FixedRouter:
     rule_id = "forced"
     router_version = "fixed"
@@ -253,7 +322,7 @@ class FixedRouter:
 
 def build_router(mode: Literal["hybrid", "single", "multi"]) -> TurnRouter:
     if mode == "hybrid":
-        return RuleRouterV3()
+        return RuleRouterV4()
     if mode in {"single", "multi"}:
         return FixedRouter(Topology(mode))
     raise ValueError(f"unknown routing mode: {mode!r}")

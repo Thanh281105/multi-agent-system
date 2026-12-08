@@ -572,6 +572,41 @@ e.g. "Gợi ý sách dưới 150.000 đồng".
 For greeting and out_of_scope, set restated_request to an empty string."""
 
 
+CoverageAspect = Literal["content", "reviews", "catalog"]
+
+
+class ModelCoverageCheck(V2Contract):
+    """Parts of a shopper message the planned reads leave unanswered.
+
+    The model only names parts from a fixed list; each part becomes a fixed
+    question that goes through the deterministic parser again.
+    """
+
+    missing: tuple[CoverageAspect, ...] = Field(default=(), max_length=3)
+
+
+_COVERAGE_CLAUSES: dict[str, str] = {
+    "content": "Nội dung nói về gì?",
+    "reviews": "Khách hàng đánh giá thế nào, có phàn nàn gì không?",
+    "catalog": "Giá bao nhiêu, tác giả là ai?",
+}
+
+_COVERAGE_INSTRUCTIONS = """\
+You check a plan made for the latest Vietnamese message sent to a book \
+shopping assistant. The input lists the shopper's message (earlier messages \
+may come first, for context only), how the message was understood, and which \
+kinds of information the plan will read. Name only the kinds the latest \
+message clearly asks for but the plan does not read:
+- "content": what a book is about, its story, characters, original title, \
+awards, author background, who it suits, or what is inside it.
+- "reviews": what buyers say: praise, complaints, translation, paper and \
+printing, whether it is worth the money, whether the seller is trustworthy.
+- "catalog": price, author, page count, rating score or publisher.
+Return an empty list when the plan already reads everything asked, when the \
+message is a greeting, or when you are unsure. Never add a kind the shopper \
+did not ask about."""
+
+
 @dataclass(frozen=True, slots=True)
 class PlannedProposal:
     """Server-parsed action semantics; never model-authored action input."""
@@ -630,6 +665,9 @@ class PlannedTurn:
     min_review_count: int | None = None
     entity_queries: tuple[str, ...] = ()
     exclude_product_ids: tuple[int, ...] = ()
+    # The wording the deterministic parser read: the model restatement when
+    # one was used, otherwise the shopper's message.
+    parsed_text: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -697,7 +735,19 @@ class BoundedV2Planner:
         self.rag_enabled = rag_enabled
         self.message_understanding = message_understanding
 
-    async def plan(self, message: str, context: PlanningContext) -> PlannedTurn:
+    async def plan(
+        self,
+        message: str,
+        context: PlanningContext,
+        *,
+        widened_text: str | None = None,
+    ) -> PlannedTurn:
+        """Plan the reads for a turn.
+
+        ``widened_text`` is an earlier parse plus fixed questions added by the
+        coverage check; it replaces the model restatement and the template
+        choice, so planning again calls no model.
+        """
         if _is_thanks_only(message):
             return replace(
                 _conversation_greeting_turn(
@@ -723,13 +773,23 @@ class BoundedV2Planner:
                 }
             )
         request = _deterministic_request(message, context)
+        parsed_text = message
         # A restatement may drop "cuốn thứ hai" or add questions from earlier
         # turns; the shopper's own words already name the books.
-        understood = (
-            None
-            if picked_shown_book
-            else await self._understand_message(message, request, context)
-        )
+        understood: ModelMessageUnderstanding | None
+        if widened_text is not None:
+            understood = None
+            if picked_shown_book:
+                request = _deterministic_request(widened_text, context)
+            else:
+                understood = ModelMessageUnderstanding(
+                    kind="book_request", restated_request=widened_text[:500]
+                )
+            parsed_text = widened_text
+        elif picked_shown_book:
+            understood = None
+        else:
+            understood = await self._understand_message(message, request, context)
         if understood is not None:
             if understood.kind == "greeting":
                 return _conversation_greeting_turn(
@@ -753,6 +813,7 @@ class BoundedV2Planner:
                     request,
                     suggestion=restated_text.casefold().startswith("gợi ý"),
                 )
+                parsed_text = restated_text
                 # A restatement may only refine a read request, never turn it
                 # into a write proposal the user did not ask for.
                 if restated.proposal is None:
@@ -796,6 +857,7 @@ class BoundedV2Planner:
                 min_review_count=request.min_review_count,
                 entity_queries=request.entity_queries,
                 exclude_product_ids=request.exclude_product_ids,
+                parsed_text=parsed_text,
             )
 
         if request.proposal is not None:
@@ -813,6 +875,7 @@ class BoundedV2Planner:
             self.runtime_mode != "off"
             and policy_request.capabilities
             and not picked_shown_book
+            and widened_text is None
         ):
             choice, fallback_reason = await self._model_choice(policy_request, context)
             if (
@@ -892,7 +955,74 @@ class BoundedV2Planner:
             min_review_count=request.min_review_count,
             entity_queries=request.entity_queries,
             exclude_product_ids=request.exclude_product_ids,
+            parsed_text=parsed_text,
         )
+
+    async def widen_plan(
+        self,
+        message: str,
+        planned: PlannedTurn,
+        context: PlanningContext,
+    ) -> PlannedTurn | None:
+        """Multi-agent coverage check: plan again when a part goes unread.
+
+        A model compares the message with the kinds of information the plan
+        reads and names what is missing from a fixed list. Each missing kind
+        adds a fixed question to the parsed wording, which is planned again
+        without any other model call. None keeps the original plan.
+        """
+        if (
+            planned.parsed_text is None
+            or planned.clarification_code is not None
+            or planned.proposal is not None
+            or planned.intent.startswith(("conversation.", "general."))
+            or self.runtime_mode not in {"hybrid", "required"}
+            or self.model_runtime is None
+            or current_provider_budget() is None
+        ):
+            return None
+        covered = _covered_aspects(planned.desired_capabilities)
+        input_text = "\n".join(
+            (
+                _understanding_input(message, context),
+                f"Understood as: {planned.parsed_text}",
+                "Plan reads: " + (", ".join(sorted(covered)) or "nothing"),
+            )
+        )
+        try:
+            generated = await self.model_runtime.generate_structured(
+                stage="v2_coverage_check",
+                agent_id="supervisor",
+                model=self.model,
+                instructions=_COVERAGE_INSTRUCTIONS,
+                input_text=input_text,
+                schema=ModelCoverageCheck,
+                max_output_tokens=_MODEL_OUTPUT_TOKEN_BOUND,
+                reasoning_effort=self.reasoning_effort,
+            )
+        except asyncio.CancelledError:
+            raise
+        except BudgetError:
+            raise
+        except ModelRuntimeError as exc:
+            mark_model_call_fallback(exc.metadata, "v2_plan_without_coverage_check")
+            return None
+        missing = [
+            aspect
+            for aspect in dict.fromkeys(generated.value.missing)
+            if aspect not in covered
+        ]
+        if not missing:
+            return None
+        widened_text = " ".join(
+            (planned.parsed_text, *(_COVERAGE_CLAUSES[aspect] for aspect in missing))
+        )
+        widened = await self.plan(message, context, widened_text=widened_text)
+        if widened.clarification_code is not None or set(
+            widened.desired_capabilities
+        ) <= set(planned.desired_capabilities):
+            return None
+        return widened
 
     def _apply_rag_policy(
         self, request: _DeterministicRequest
@@ -1518,6 +1648,19 @@ def context_constraints_from_message(message: str) -> tuple[ContextConstraint, .
             ContextConstraint(key="catalog_query", value=parsed.catalog_query)
         )
     return tuple(constraints)
+
+
+def _covered_aspects(capabilities: tuple[str, ...]) -> set[str]:
+    covered: set[str] = set()
+    for capability in capabilities:
+        service = capability.split(".", 1)[0]
+        if service == "knowledge":
+            covered.add("content")
+        elif service in {"review", "trust"}:
+            covered.add("reviews")
+        elif service in {"product", "market"}:
+            covered.add("catalog")
+    return covered
 
 
 def _deterministic_request(
