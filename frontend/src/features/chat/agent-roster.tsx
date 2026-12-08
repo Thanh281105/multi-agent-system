@@ -118,29 +118,29 @@ export function AgentRoster({
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {agent.role}
                   </span>
-                </span>
-              </div>
-              <div className="absolute top-[3.35rem] left-[3.2rem] flex items-center gap-1.5">
-                {status === "success" ? (
-                  <CircleCheck
-                    aria-hidden="true"
-                    className="size-3 text-success"
-                  />
-                ) : status === "cancelled" ? (
-                  <Ban aria-hidden="true" className="size-3 text-destructive" />
-                ) : (
-                  <CircleDashed
-                    aria-hidden="true"
-                    className={cn(
-                      "size-3 text-muted-foreground",
-                      active && "animate-spin text-accent",
+                  <span className="mt-1 flex items-center gap-1.5">
+                    {status === "success" ? (
+                      <CircleCheck
+                        aria-hidden="true"
+                        className="size-3 text-success"
+                      />
+                    ) : status === "cancelled" ? (
+                      <Ban aria-hidden="true" className="size-3 text-destructive" />
+                    ) : (
+                      <CircleDashed
+                        aria-hidden="true"
+                        className={cn(
+                          "size-3 text-muted-foreground",
+                          active && "animate-spin text-accent",
+                        )}
+                      />
                     )}
-                  />
-                )}
-                <span className="text-xs font-medium text-muted-foreground">
-                  {status === "pending"
-                    ? "Chờ chạy"
-                    : rosterStatusLabels[status]}
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {status === "pending"
+                        ? "Chờ chạy"
+                        : rosterStatusLabels[status]}
+                    </span>
+                  </span>
                 </span>
               </div>
             </li>

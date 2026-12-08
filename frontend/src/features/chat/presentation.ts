@@ -407,9 +407,19 @@ export function friendlyCapability(capability: string): string {
   return labels[capability] ?? humanizeIdentifier(capability)
 }
 
+const serviceLabels: Record<string, string> = {
+  product: "Danh mục sách",
+  catalog: "Danh mục sách",
+  knowledge: "Nội dung sách",
+  review: "Đánh giá độc giả",
+  trust: "Tín hiệu tin cậy",
+  market: "Thống kê danh mục",
+}
+
 export function friendlyService(service: string | null): string {
   if (!service) return "Dịch vụ theo tiến trình"
-  return humanizeIdentifier(service)
+  const label = serviceLabels[service.replace(/_service$/, "")]
+  return label ?? humanizeIdentifier(service)
 }
 
 export function formatDuration(value: number): string {
@@ -792,10 +802,11 @@ export function selectRosterItems(
     ...route.map((step, index) => ({
       id: step.stepId,
       name: friendlyCapability(step.capability),
-      role:
-        friendlyService(step.service) +
-        " · " +
-        friendlyCapability(step.capability),
+      role: step.service
+        ? friendlyService(step.service) +
+          " · " +
+          friendlyCapability(step.capability)
+        : friendlyCapability(step.capability),
       index: String(index + 1).padStart(2, "0"),
       status: step.status,
       icon: iconForCapability(step.capability),
