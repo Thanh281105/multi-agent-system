@@ -1679,6 +1679,11 @@ def _conflicting_obligations(results: tuple[ExpertResult, ...]) -> set[str]:
     owners: dict[tuple[str, str], set[str]] = {}
     for result in results:
         for fact in result.evidence.facts:
+            # Quotes are picked per reader (reviews quote praise and complaints,
+            # trust only complaints) and a ranking score depends on the books
+            # ranked together, so differing values there are not a conflict.
+            if fact.field.startswith("review_quote_") or fact.field == "ranking_score":
+                continue
             # Subject-less market buckets are independent source records, while
             # product facts with the same subject/field must agree.
             key = (fact.subject_id or fact.evidence_ids[0], fact.field)

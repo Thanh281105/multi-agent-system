@@ -551,6 +551,32 @@ async def test_review_and_trust_use_same_bounded_sample_without_authenticity_cla
 
 
 @pytest.mark.asyncio
+async def test_review_and_trust_quotes_of_one_book_are_not_a_conflict(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    """Review reading quotes praise and complaints, trust only complaints: the
+    picked quotes differ, but the sources do not disagree about the book."""
+    from app.v2.supervisor import _conflicting_obligations
+
+    tools = read_tools(tool_sessions)
+    review = await tools.execute(
+        operation_for(tools, "review.retrieve", {"product_ids": [1]}), tool_access()
+    )
+    trust = await tools.execute(
+        operation_for(tools, "trust.analyze", {"product_ids": [1]}), tool_access()
+    )
+    review = review.model_copy(
+        update={"operation": review.operation.model_copy(
+            update={"obligation_ids": ("obl_review",)})}
+    )
+    trust = trust.model_copy(
+        update={"operation": trust.operation.model_copy(
+            update={"obligation_ids": ("obl_trust",)})}
+    )
+    assert _conflicting_obligations((review, trust)) == set()
+
+
+@pytest.mark.asyncio
 async def test_no_reviews_are_reported_as_empty_sample(
     tool_sessions: sessionmaker[Session],
 ) -> None:
