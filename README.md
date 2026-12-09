@@ -135,6 +135,35 @@ Mỗi profile có `products.jsonl`, `reviews.jsonl`, `manifest.json` và
 database mixed/legacy hoặc snapshot khác. Chi tiết/checksum nằm trong
 [docs/data.md](docs/data.md).
 
+## Chạy demo chatbot (Windows PowerShell)
+
+Cần Docker Desktop đang chạy, `.venv` và `frontend/node_modules` đã cài, và
+`.env` đã có cấu hình (database, API key, `V2_CORPUS_VERSION_ID`,
+`V2_INDEX_MANIFEST_ID`). Backend tự đọc `.env`. Ví dụ dưới dùng cổng `8010`;
+nếu cổng `8000` trống thì có thể dùng `8000` và bỏ `VITE_API_PROXY_TARGET`.
+
+Terminal 1: database và backend.
+
+```powershell
+cd C:\Users\Thanh\Desktop\DACNTT\multi-agent-system
+docker compose up -d
+$env:PYTHONIOENCODING = "utf-8"
+$env:V2_ROUTING_MODE = "hybrid"
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8010
+```
+
+Terminal 2: giao diện.
+
+```powershell
+cd C:\Users\Thanh\Desktop\DACNTT\multi-agent-system\frontend
+$env:VITE_API_PROXY_TARGET = "http://127.0.0.1:8010"
+npm run dev -- --host 127.0.0.1 --port 5173
+```
+
+Mở `http://127.0.0.1:5173`. Khi `MODEL_RUNTIME_MODE` khác `off`, mỗi câu hỏi
+gọi OpenAI và tốn phí. Tắt bằng `Ctrl+C` ở hai terminal, rồi
+`docker compose stop`.
+
 ## PostgreSQL/Redis local cho dev và test
 
 `compose.yaml` chỉ chạy PostgreSQL và Redis disposable cho máy dev, publish tại
