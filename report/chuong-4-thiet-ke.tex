@@ -233,7 +233,7 @@ The system supports two ways of planning:
     \item \textbf{Proposed by the model.} The model proposes the plan. After initial results are available, the system is allowed to extend the plan exactly once, for example adding a retrieval step when information is found to be missing.
 \end{itemize}
 
-The second way is more flexible but costs an additional model call. The final version of the chatbot, measured in round 4, uses it.
+The second way is more flexible but costs an additional model call. The chatbot measured in rounds 4 and 5 uses it.
 
 \section{Document Retrieval}
 \label{sec:rag}
@@ -306,11 +306,11 @@ Three rules govern this memory. The system \emph{never silently relaxes} a condi
 \section{Per-Turn Hybrid Routing}
 \label{sec:dinh-tuyen-lai}
 
-The team path makes more model calls than the single agent, so it is not worth using for every turn. Instead of choosing one organisation for the whole system, can the system choose, \emph{for each turn}, whether a single agent is enough or the specialists are needed? The final version of the system therefore contains a \textbf{router} that sits between planning and execution, as shown in Figure~\ref{fig:dinh-tuyen-lai}.
+The team path makes more model calls than the single agent, so it is not worth using for every turn. Instead of choosing one organisation for the whole system, can the system choose, \emph{for each turn}, whether a single agent is enough or the specialists are needed? The system therefore contains a \textbf{router} that sits between planning and execution, as shown in Figure~\ref{fig:dinh-tuyen-lai}.
 
 \hinh{dinh-tuyen-lai}{Per-turn routing between the single-agent path and the multi-agent path}{fig:dinh-tuyen-lai}
 
-The router is a fixed set of rules (version \texttt{rules-v1}). It reads only the planned turn and the conversation state, so the same input always gives the same decision. The rules are applied in order and the first one that matches decides (Table~\ref{tab:luat-dinh-tuyen}).
+The router is a fixed set of rules. The version measured in round 4, \texttt{rules-v1}, is described here. Round 5 replaced it with \texttt{rules-v2}, which sends only comparisons of two or more named books to the team, and finally with \texttt{rules-v3}, which sends every turn to the single agent because the team never answered significantly better (Section~\ref{sec:d5-sa-ma}). The router reads only the planned turn and the conversation state, so the same input always gives the same decision. The rules are applied in order and the first one that matches decides (Table~\ref{tab:luat-dinh-tuyen}).
 
 \begin{table}[!htbp]
 \caption{The routing rules of version rules-v1, applied in order}
@@ -341,7 +341,7 @@ Both paths share everything else: the same plan, tools, catalogue, knowledge bas
 
 In round 4 this meant on average 2.86 model calls per turn for SA, 3.48 for MA and 3.18 for the Hybrid. Every routing decision is stored with the turn together with the rule that fired and a short reason in Vietnamese, and the web interface shows the user which path answered (``one assistant'' or ``a team of specialists'') and why. The same switch can also force every turn onto one path, which is how the always-MA and always-SA setups in round 4 are produced (Section~\ref{sec:dot-4}).
 
-The rules were written from the design of the specialists, not tuned on benchmark results. Whether they choose the right path is a question for measurement, answered in Section~\ref{sec:ket-qua-dot-4}.
+The rules were written from the design of the specialists, not tuned on benchmark results. Whether they choose the right path is a question for measurement, answered in Sections~\ref{sec:kq-dinh-tuyen} and~\ref{sec:d5-sa-ma}.
 
 \section{Security and Authorisation}
 
@@ -424,4 +424,4 @@ This layout serves the ``evidence first'' principle: users see not only the answ
 
 \section{Chapter Summary}
 
-Evidence Atlas is a single application consisting of a gateway, an orchestration core, four fixed specialists and a database. A turn goes through nine steps. The language model reads the question, proposes the plan, rewrites retrieval queries, selects evidence in the specialist steps (multi-agent path only), writes the explanation and checks claims against their passages; all decisions on permissions, limits, figures and citations are held by the program. A rule-based router sends each turn to the single agent or to the specialists, and the two paths differ only in whether a specialist selects the evidence of each read. Retrieval merges keyword and semantic rankings over a pinned knowledge base, answers must pass two checks before reaching the user, and the system chooses to say ``insufficient evidence'' rather than guess. The next chapter presents how the team evaluates this design.
+Evidence Atlas is a single application consisting of a gateway, an orchestration core, four fixed specialists and a database. A turn goes through nine steps. The language model reads the question, proposes the plan, rewrites retrieval queries, selects evidence in the specialist steps (multi-agent path only), writes the explanation and checks claims against their passages; all decisions on permissions, limits, figures and citations are held by the program. A rule-based router sends each turn to the single agent or to the specialists (in the final version, every turn goes to the single agent), and the two paths differ only in whether a specialist selects the evidence of each read. Retrieval merges keyword and semantic rankings over a pinned knowledge base, answers must pass two checks before reaching the user, and the system chooses to say ``insufficient evidence'' rather than guess. The next chapter presents how the team evaluates this design.
