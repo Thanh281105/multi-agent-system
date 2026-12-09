@@ -132,6 +132,8 @@ def _review_quote_entries(
             (f"review_quote_{len(entries) + 1}", f"{row.rating}/5: “{text}”", None)
         )
     return entries
+
+
 MARKET_EVIDENCE_BUCKET_LIMIT = 8
 
 
@@ -1147,12 +1149,43 @@ def _relaxed_topic_rows(
     if worded:
         return [row for _score, _index, row in worded]
     words = set(fold_text(query).split()) - _FUZZY_STOPWORDS
+    padded = f" {fold_text(query)} "
 
-    def named(category: str) -> bool:
+    def named(category: str) -> int:
+        """How much of the category the question names: all its words, or
+        parts of two words or more written as phrases ("ngôn tình" for
+        "Truyện ngôn tình", "phóng sự" for "Phóng sự - Ký sự - Bút ký")."""
+
         held = [w for w in fold_text(category).split() if w not in _FUZZY_STOPWORDS]
-        return len(held) >= 2 and all(word in words for word in held)
+        score = (
+            len(" ".join(held))
+            if len(held) >= 2 and all(word in words for word in held)
+            else 0
+        )
+        parts = 0
+        for part in _CATEGORY_PART_SPLIT.split(category):
+            part_words = fold_text(part).split()
+            if len(part_words) >= 3 and part_words[0] in {"sach", "truyen"}:
+                part_words = part_words[1:]
+            phrase = " ".join(part_words)
+            if (
+                len(part_words) >= 2
+                and phrase not in _GENERIC_CATEGORY_PARTS
+                and f" {phrase} " in padded
+            ):
+                parts += len(phrase)
+        return max(score, parts)
 
-    return [row for row in rows if named(row[0].category)]
+    scores = [named(row[0].category) for row in rows]
+    top = max(scores, default=0)
+    return [
+        row for row, score in zip(rows, scores, strict=True) if top and score == top
+    ]
+
+
+_CATEGORY_PART_SPLIT = re.compile(r"\s*[-–—,]\s*")
+# Category parts too common in questions to name a category by themselves.
+_GENERIC_CATEGORY_PARTS = frozenset({"kien thuc"})
 
 
 _BOOK_EMBEDDING_BATCH = 256

@@ -474,6 +474,18 @@ def test_marketing_is_not_a_market_question() -> None:
         ("Sách nấu ăn 200 nghìn trở xuống", {"max": 200000}),
         ("bỏ mấy cuốn từ 400 trang trở lên đi", {"minp": None, "maxp": 399}),
         ("bỏ những cuốn dưới 200 trang", {"minp": 200, "maxp": None}),
+        # Spoken and accent-free amounts from held-out shopper questions.
+        ("tim sach tieu su hoi ky tam duoi 120 ngan, shop goi y vai cuon voi",
+         {"max": 120000}),
+        ("khoi nghiep thi co sach nao duoi 2 tram, tu 4.8 sao tro len khong",
+         {"max": 200000}),
+        ("sach ky nang song gia mem, tram mot do lai co cuon nao hay ko",
+         {"max": 110000}),
+        ("giáo trình đại học, cuốn nào rẻ rẻ dưới trăm nghìn thôi", {"max": 100000}),
+        ("sach bai hoc kinh doanh tam 170 ngan do xuong co cuon nao shop",
+         {"max": 170000}),
+        ("sach trinh tham duoi tram ruoi", {"max": 150000}),
+        ("ngan sach duoi 450k", {"max": 450000}),
     ],
 )
 def test_trailing_price_and_dropped_page_bounds(

@@ -184,13 +184,20 @@ _UPPER_BOUND_OPERATORS = frozenset(
         "max",
     }
 )
-# Spoken prices: "dưới 1 trăm" is 100.000 đồng, "trăm rưỡi" is 150.000 đồng.
+# Spoken prices: "dưới 1 trăm" is 100.000 đồng, "trăm rưỡi" is 150.000 đồng,
+# "trăm mốt" 110.000 đồng and "dưới trăm nghìn" 100.000 đồng; also typed
+# without accents ("2 tram", "tram mot do lai").
 _SPOKEN_HUNDREDS_PATTERN = re.compile(
-    r"(?:(?P<count>[0-9]{1,2})\s*)?trăm(?:\s+(?P<half>rưỡi|rưởi))?"
-    r"(?:\s*(?:nghìn|ngàn|k)\b)?(?!\s*(?:trang|sao|lượt|đánh giá|nhận xét|người))",
+    r"(?:(?P<count>[0-9]{1,2})\s*)?\b(?:trăm|tram)\b"
+    r"(?:\s+(?P<half>rưỡi|rưởi|ruoi)|\s+(?P<ten>mốt|mot)\b)?"
+    r"(?:\s*(?P<thousand>nghìn|ngàn|nghin|ngan|k)\b)?"
+    r"(?!\s*(?:trang|sao|lượt|đánh giá|nhận xét|người|luot|danh gia|nhan xet|nguoi))",
     re.IGNORECASE,
 )
-_THOUSAND_WORD_PATTERN = re.compile(r"(?<=[0-9])\s*ngàn\b", re.IGNORECASE)
+# "120 ngàn", "120 ngan", "120 nghin" (but not "ngân sách" typed as "ngan sach").
+_THOUSAND_WORD_PATTERN = re.compile(
+    r"(?<=[0-9])\s*(?:ngàn|ngan|nghin)\b(?!\s*sach)", re.IGNORECASE
+)
 # "bỏ mấy cuốn từ 400 trang trở lên" removes the long books: keep the rest.
 _DROPPED_PAGE_BOUND_PATTERN = re.compile(
     r"\b(?:bỏ|loại|trừ|bớt)\s+(?:đi\s+)?(?:mấy|những|các|hết)?\s*"
@@ -253,7 +260,7 @@ _BUDGET_PRICE_PATTERN = re.compile(
 )
 _TRAILING_MAX_PRICE_PATTERN = re.compile(
     r"(?P<amount>[0-9][0-9.,]*\s*(?:k|nghìn|triệu|tr|đồng|đ)\b)\s*"
-    r"(?:đổ lại|đổ xuống|trở xuống|trở lại)",
+    r"(?:đổ lại|đổ xuống|trở xuống|trở lại|do lai|do xuong|tro xuong|tro lai)",
     re.IGNORECASE,
 )
 _FIELD_BOUND_PATTERN = re.compile(
@@ -1480,18 +1487,19 @@ class BoundedV2Planner:
 
 def _spoken_amounts(message: str) -> str:
     def hundreds(match: re.Match[str]) -> str:
-        count, half = match.group("count"), match.group("half")
-        if count is None and half is None:
+        count, half, ten = match.group("count"), match.group("half"), match.group("ten")
+        if not (count or half or ten or match.group("thousand")):
             return match.group()
-        return f"{int(count or 1) * 100 + (50 if half else 0)}k"
+        extra = 50 if half else 10 if ten else 0
+        return f"{int(count or 1) * 100 + extra}k"
 
     message = _SLANG_AMOUNT_PATTERN.sub(_slang_amount, message)
+    message = _THOUSAND_WORD_PATTERN.sub(" nghìn", message)
+    message = _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
     message = _ACCENTLESS_BOUND_PATTERN.sub(
         lambda match: _ACCENTLESS_BOUND_WORDS[match.group("word").casefold()] + " ",
         message,
     )
-    message = _THOUSAND_WORD_PATTERN.sub(" nghìn", message)
-    message = _SPOKEN_HUNDREDS_PATTERN.sub(hundreds, message)
     message = _DROPPED_PAGE_BOUND_PATTERN.sub(_kept_page_bound, message)
     message = _BUDGET_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
     return _TRAILING_MAX_PRICE_PATTERN.sub(r"dưới \g<amount>", message)
