@@ -551,6 +551,32 @@ async def test_review_and_trust_use_same_bounded_sample_without_authenticity_cla
 
 
 @pytest.mark.asyncio
+async def test_review_and_trust_quotes_of_one_book_are_not_a_conflict(
+    tool_sessions: sessionmaker[Session],
+) -> None:
+    """Review reading quotes praise and complaints, trust only complaints: the
+    picked quotes differ, but the sources do not disagree about the book."""
+    from app.v2.supervisor import _conflicting_obligations
+
+    tools = read_tools(tool_sessions)
+    review = await tools.execute(
+        operation_for(tools, "review.retrieve", {"product_ids": [1]}), tool_access()
+    )
+    trust = await tools.execute(
+        operation_for(tools, "trust.analyze", {"product_ids": [1]}), tool_access()
+    )
+    review = review.model_copy(
+        update={"operation": review.operation.model_copy(
+            update={"obligation_ids": ("obl_review",)})}
+    )
+    trust = trust.model_copy(
+        update={"operation": trust.operation.model_copy(
+            update={"obligation_ids": ("obl_trust",)})}
+    )
+    assert _conflicting_obligations((review, trust)) == set()
+
+
+@pytest.mark.asyncio
 async def test_no_reviews_are_reported_as_empty_sample(
     tool_sessions: sessionmaker[Session],
 ) -> None:
@@ -863,6 +889,46 @@ def test_relaxed_topic_rows_find_a_paraphrased_title_or_a_padded_category():
     # A single category word is not enough, and unrelated words find nothing.
     assert _relaxed_topic_rows("truyện cười", rows) == []
     assert _relaxed_topic_rows("sách nấu ăn", rows) == []
+
+
+def test_relaxed_topic_rows_find_the_category_a_chatty_question_names():
+    from types import SimpleNamespace
+
+    from app.v2.tools import _relaxed_topic_rows
+
+    def row(name, category):
+        product = SimpleNamespace(
+            name=name, category=category, publisher="", description=name, authors=[]
+        )
+        return (product, SimpleNamespace(demo_price_vnd=100_000))
+
+    memoir = row("Steve Jobs", "Tiểu sử - Hồi ký")
+    romance = row("Yêu em từ cái nhìn đầu tiên", "Truyện ngôn tình")
+    report = row("Nhật ký trong tù", "Phóng sự - Ký sự - Bút ký")
+    exam = row("Đề thi thử", "Sách Luyện Thi Đại Học - Cao Đẳng")
+    textbook = row("Giải tích 1", "Giáo Trình Đại Học - Cao Đẳng")
+    accounting = row("Kế toán quản trị", "Sách tài chính, kế toán")
+    money = row("Tiền tệ học", "Sách tài chính, tiền tệ")
+    rows = [memoir, romance, report, exam, textbook, accounting, money]
+    assert _relaxed_topic_rows(
+        "tim sach tieu su hoi ky tam, shop goi y vai cuon voi", rows
+    ) == [memoir]
+    assert _relaxed_topic_rows(
+        "tối nào cũng đọc ngôn tình trước khi ngủ, shop có bộ nào", rows
+    ) == [romance]
+    assert _relaxed_topic_rows(
+        "dạo này thích đọc phóng sự với ký sự, shop gợi ý thử", rows
+    ) == [report]
+    # The category named most fully wins over one sharing a part.
+    assert _relaxed_topic_rows(
+        "mở mục luyện thi đại học - cao đẳng ra coi giúp, mấy cuốn", rows
+    ) == [exam]
+    assert _relaxed_topic_rows(
+        "sinh viên năm nhất cần mua giáo trình đại học, cuốn nào rẻ rẻ", rows
+    ) == [textbook]
+    assert _relaxed_topic_rows(
+        "phong ke toan cty can 1 cuon tai chinh ke toan", rows
+    ) == [accounting]
 
 
 def test_relaxed_topic_rows_keep_every_book_of_an_author_named_loosely():

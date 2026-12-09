@@ -46,8 +46,13 @@
 \noindent\hfill\begin{minipage}{9cm}\centering
 \textbf{Ho Chi Minh City, 4 December 2026}\\
 Authors\\
-(Signature and full name)\\[2.2cm]
-Hoàng Xuân Thành \qquad\qquad Trần Gia Lạc
+(Signature and full name)\\[0.9cm]
+\begin{tabular}{@{}c@{\hspace{0.8cm}}c@{}}
+\makebox[4cm]{Thành} & \makebox[4cm]{Lạc}
+\end{tabular}\\[0.5cm]
+\begin{tabular}{@{}c@{\hspace{0.8cm}}c@{}}
+\makebox[4cm]{Hoàng Xuân Thành} & \makebox[4cm]{Trần Gia Lạc}
+\end{tabular}
 \end{minipage}\par}
 
 % Line break inside unnumbered titles (titles are upper-cased automatically, so a robust command is needed)
@@ -83,15 +88,15 @@ The descriptions of the design, data, evaluation method and all result figures i
 
 This project builds \textbf{Evidence Atlas}, an agentic chatbot that gives book purchase advice in Vietnamese. Users ask questions in natural language; the chatbot plans its own steps, calls tools to find and compare books and to summarise buyer reviews, remembers the shopper's conditions across turns, and answers with cited sources so that readers can verify every claim. It works on a cleaned public book dataset (200 titles, 1,773 reviews) and a knowledge base of authoritative sources (20 titles in the main evaluation, extended to 104 titles in a final round and then to 170).
 
-The chatbot has two ways to answer: a single agent that uses all the tools, and a team of four specialist agents (product, review, trust and market) coordinated by an orchestrator. A rule-based router chooses one of the two for each turn: simple requests go to the single agent, while requests that need several kinds of expertise, comparisons, review analysis or a change of conditions go to the team. Answers are grounded in evidence: catalogue facts and reviews come from tools, facts about works come from retrieval-augmented generation (RAG) over the knowledge base, and every claim is checked against its source before it reaches the user. When the evidence is insufficient, the chatbot says so or asks back instead of guessing. The language model proposes plans, selects evidence and writes explanations; access rights, step limits, catalogue figures and source attribution are enforced by the program.
+The chatbot has two ways to answer: a single agent that uses all the tools, and a team of four specialist agents (product, review, trust and market) coordinated by an orchestrator. A rule-based router chooses one of the two for each turn. The first version sent requests that need several kinds of expertise, comparisons, review analysis or a change of conditions to the team; because the team never answered significantly better, the final version sends every turn to the single agent. Answers are grounded in evidence: catalogue facts and reviews come from tools, facts about works come from retrieval-augmented generation (RAG) over the knowledge base, and every claim is checked against its source before it reaches the user. When the evidence is insufficient, the chatbot says so or asks back instead of guessing. The language model proposes plans, selects evidence and writes explanations; access rights, step limits, catalogue figures and source attribution are enforced by the program.
 
-The team evaluated the chatbot in four rounds with a total of 3,904 answers, including an extra run without retrieval, and in a fifth round after fixing the main weaknesses. The main findings are:
+The team evaluated the chatbot in four rounds with a total of 3,324 valid answers, and in a fifth round after fixing the main weaknesses (an extra round-4 run without retrieval turned out to be invalid and is not counted). The main findings are:
 
 \begin{itemize}
     \item \textbf{Retrieval helps when questions depend on the knowledge base.} In the development rounds, turning retrieval off lowered the task completion rate by 36.11 percentage points (95\% confidence interval from $-51.23$ to $-21.60$), and the drop was reproduced in a later round. An extra run on the main test set that showed no effect turned out to have had no working retrieval because of an account bug; after the fix, the fifth round measured a significant gain of 3.9--7.1 percentage points.
     \item \textbf{The Hybrid chatbot balances accuracy and cost.} In the main evaluation (92 conversations, 1,575 graded turns), the Hybrid chatbot reached 24.57\% task completion, close to MA (25.90\%) and above SA (22.86\%). It used 13\% fewer tokens than MA and answered faster (median 3.66 s versus 4.28 s). The accuracy differences are within the margin of error, and the saving falls short of the 30\% target set in advance.
     \item \textbf{The router sent 45\% of turns to the team of specialists}, but its choices were no better than chance, mainly because the two paths were usually right or wrong together on the same turn. In the fifth round a simpler router sent only comparisons of named books (about 9\%) to the team and stayed within 0.6 percentage points of MA with 18--21\% fewer tokens; since the team's wins did not repeat between runs, the final router sends every turn to the single agent.
-    \item \textbf{Natural questions remain hard.} The completion rate fell sharply when templated questions were replaced by naturally phrased ones, in every setup. Better title matching in the fifth round raised single-lookup completion on a new question set from 17\% to 53\%; on a second unseen set the setups reached 32--34\%, and two further fixes raised the hybrid chatbot to 47\% on a rerun of that set, which is optimistic because the fixes were chosen after seeing its failures; a third unseen set gave 30--32\%, 9.4 percentage points above the code before the fifth round on the same set, and a fourth gave 28--30\%. A last fix chosen from the fourth set's failures raised the hybrid chatbot to 39--43\% on the third and fourth sets. This is not a clean measure: a fifth unseen set, asked on the extended knowledge base, gave 28.3\%, so on new questions the level stays near 28--30\%.
+    \item \textbf{Natural questions remain hard.} The completion rate fell sharply when templated questions were replaced by naturally phrased ones, in every setup. In the fifth round, fixes to question understanding were checked on unseen question sets written after each fix: the Hybrid chatbot reached 30.3\%, 27.9\% and 28.3\% on the third, fourth and fifth sets, against 20.9\% for the code before the fifth round on the same third set (+9.4 percentage points). Reruns of sets already used to choose fixes gave up to 39--47\%, but these figures are optimistic and are not used as results. Comparisons and questions needing several specialists remain below 10\%.
 \end{itemize}
 
 The report also documents the data review process and the remaining limitations of the project.

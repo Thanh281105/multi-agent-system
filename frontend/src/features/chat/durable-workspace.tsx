@@ -225,7 +225,7 @@ export function DurableWorkspace({
           ) : durable.phase === "failed" ? (
             <Alert variant="destructive">
               <AlertCircle />
-              <AlertTitle>Không tải được workspace v2</AlertTitle>
+              <AlertTitle>Không tải được cuộc trò chuyện</AlertTitle>
               <AlertDescription>
                 {durable.failure?.message ?? "Hãy kiểm tra quyền truy cập và thử lại."}
               </AlertDescription>
@@ -298,7 +298,7 @@ export function DurableWorkspace({
               size="icon"
               className="size-11 active:scale-[0.98]"
               disabled={busy || durable.phase !== "ready" || !state.online}
-              aria-label="Gửi tin nhắn v2"
+              aria-label="Gửi tin nhắn"
             >
               <Send />
             </Button>
@@ -337,7 +337,7 @@ function DurableHeader({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 id="durable-conversation-title" className="truncate font-display text-xl font-semibold">
-            {conversation?.title ?? "Evidence Atlas v2"}
+            {conversation?.title ?? "Cuộc trò chuyện mới"}
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
             {conversation ? `${modeLabels[conversation.mode]} · lịch sử bền vững` : "Đang chuẩn bị hội thoại"}
